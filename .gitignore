@@ -1,0 +1,8 @@
+/build*/
+/corpus_*/
+crash-*
+leak-*
+timeout-*
+oom-*
+__pycache__/
+*.pyc

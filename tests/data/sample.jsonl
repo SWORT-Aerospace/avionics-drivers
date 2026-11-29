@@ -1,0 +1,11 @@
+{"msg":"NAV-PVT","itow_ms":345600000,"fix_type":3,"fix_ok":true,"num_sv":17,"lat_deg":45.5891000,"lon_deg":-122.7417000,"hmsl_m":53.200,"h_acc_m":1.200,"v_acc_m":1.900,"vel_n_m_s":10.500,"vel_e_m_s":-2.300,"vel_d_m_s":-0.150,"p_dop":1.32}
+{"msg":"NAV-STATUS","itow_ms":345600000,"gps_fix":3,"fix_ok":true,"spoof_state":"none"}
+{"msg":"MON-RF","blocks":[{"block_id":0,"jamming_state":"ok","jam_ind":12,"agc_cnt":2600,"noise_per_ms":81,"ant_status":2},{"block_id":1,"jamming_state":"ok","jam_ind":9,"agc_cnt":2710,"noise_per_ms":79,"ant_status":2}]}
+{"msg":"ACK-ACK","cls":6,"id":138}
+{"msg":"UBX","cls":10,"id":9,"len":60}
+{"msg":"NAV-STATUS","itow_ms":345602000,"gps_fix":3,"fix_ok":true,"spoof_state":"indicated"}
+{"msg":"MON-RF","blocks":[{"block_id":0,"jamming_state":"critical","jam_ind":201,"agc_cnt":410,"noise_per_ms":140,"ant_status":2},{"block_id":1,"jamming_state":"warning","jam_ind":95,"agc_cnt":980,"noise_per_ms":120,"ant_status":2}]}
+{"msg":"NAV-PVT","itow_ms":345602000,"fix_type":3,"fix_ok":false,"num_sv":6,"lat_deg":45.5900000,"lon_deg":-122.7400000,"hmsl_m":61.800,"h_acc_m":18.500,"v_acc_m":31.000,"vel_n_m_s":25.000,"vel_e_m_s":9.000,"vel_d_m_s":-4.000,"p_dop":6.55}
+{"msg":"ACK-NAK","cls":6,"id":138}
+{"msg":"UBX","cls":1,"id":7,"len":84,"error":"invalid data"}
+{"msg":"stats","frames":10,"checksum_errors":1,"length_errors":1,"bytes_discarded":142,"bytes_pending":30}

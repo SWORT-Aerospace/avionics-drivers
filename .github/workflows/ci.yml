@@ -1,0 +1,110 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Every gate here was run locally before the first commit. A gate command is
+# never piped through another command: a pipe would hide its exit status.
+jobs:
+  host:
+    name: host (${{ matrix.cc }}, ${{ matrix.build }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        build: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_BUILD_TYPE=${{ matrix.build }}
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug -DSWORT_SANITIZE=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+
+  valgrind:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build valgrind
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build
+      - name: memcheck every test and the tool
+        run: |
+          for t in icm42688 bmp390 ubx isa; do
+            valgrind -q --error-exitcode=9 --leak-check=full ./build/test_$t > /dev/null
+          done
+          valgrind -q --error-exitcode=9 ./build/ubxdump tests/data/sample.ubx > /dev/null
+
+  fuzz:
+    name: libFuzzer (smoke)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18 libclang-rt-18-dev
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DSWORT_FUZZ=ON
+          -DSWORT_BUILD_TESTS=OFF -DSWORT_BUILD_TOOLS=OFF -DSWORT_BUILD_LINUX_PORT=OFF
+      - run: cmake --build build
+      - name: UBX parser and decoders, 120 s
+        run: |
+          mkdir -p corpus_ubx && cp tests/data/sample.ubx corpus_ubx/
+          ./build/fuzz_ubx_parser -max_total_time=120 -max_len=4096 corpus_ubx
+      - name: ICM-42688-P FIFO parser, 60 s
+        run: |
+          mkdir -p corpus_fifo
+          ./build/fuzz_icm42688_fifo -max_total_time=60 -max_len=2048 corpus_fifo
+
+  static:
+    name: cppcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - run: >
+          cppcheck --std=c11 --enable=warning,style,performance,portability
+          --inline-suppr --error-exitcode=1 --quiet -Iinclude src ports tools tests/fuzz
+
+  cross:
+    name: cross (${{ matrix.cpu }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [cortex-m7, cortex-m4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - run: >
+          cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
+          -DSWORT_CPU=${{ matrix.cpu }} -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - name: symbol gate (no heap, no stdio, no hidden runtime)
+        run: tools/check_symbols.sh build/libswort_avionics.a arm-none-eabi-nm
+      - name: size report
+        run: arm-none-eabi-size -t build/libswort_avionics.a
+
+  generated:
+    name: generated files are current
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: regenerate and diff
+        run: |
+          python3 tests/reference/bmp390_reference.py > tests/bmp390_vectors.h
+          python3 tests/data/make_sample.py tests/data
+          git diff --exit-code tests/bmp390_vectors.h tests/data/sample.ubx tests/data/sample.jsonl
