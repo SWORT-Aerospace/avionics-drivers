@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * Bosch Sensortec BMP390 driver. Register map, calibration layout and the
  * compensation formula, with datasheet references, are in

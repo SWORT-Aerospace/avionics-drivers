@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
 cmake_minimum_required(VERSION 3.20)
 project(swort_avionics_drivers VERSION 0.1.0 LANGUAGES C)
 
@@ -10,12 +12,14 @@ option(SWORT_BUILD_TOOLS "Build host tools (ubxdump)" ON)
 option(SWORT_BUILD_LINUX_PORT "Build the Linux spidev/i2c-dev register-bus port" ON)
 option(SWORT_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(SWORT_FUZZ "Build libFuzzer targets (clang only)" OFF)
+option(SWORT_BUILD_SHARED "Build libswort_avionics.so for the Python harness binding" ON)
 
 # Cross builds have no host to run tests or tools on.
 if(CMAKE_CROSSCOMPILING)
   set(SWORT_BUILD_TESTS OFF)
   set(SWORT_BUILD_TOOLS OFF)
   set(SWORT_BUILD_LINUX_PORT OFF)
+  set(SWORT_BUILD_SHARED OFF)
 endif()
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(SWORT_BUILD_LINUX_PORT OFF)
@@ -39,6 +43,17 @@ target_include_directories(swort_avionics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/inc
 target_compile_options(swort_avionics PRIVATE ${SWORT_WARNINGS})
 if(NOT CMAKE_CROSSCOMPILING)
   target_link_libraries(swort_avionics PUBLIC m)
+endif()
+
+# The same sources as a shared library, for the Python harness's ctypes
+# binding: analysis tools decode captures with the code the MCU runs.
+if(SWORT_BUILD_SHARED)
+  add_library(swort_avionics_shared SHARED
+    src/status.c src/icm42688.c src/bmp390.c src/ubx.c src/isa.c)
+  set_target_properties(swort_avionics_shared PROPERTIES OUTPUT_NAME swort_avionics)
+  target_include_directories(swort_avionics_shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_compile_options(swort_avionics_shared PRIVATE ${SWORT_WARNINGS})
+  target_link_libraries(swort_avionics_shared PUBLIC m)
 endif()
 
 if(SWORT_SANITIZE)

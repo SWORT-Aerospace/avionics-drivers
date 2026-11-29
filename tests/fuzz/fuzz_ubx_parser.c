@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * libFuzzer target for the UBX parser and every decoder.
  *

@@ -5,7 +5,11 @@
 ```sh
 cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
 cmake -S . -B build-asan -G Ninja -DCMAKE_C_COMPILER=clang -DSWORT_SANITIZE=ON && cmake --build build-asan && ctest --test-dir build-asan
+python3 -m venv .venv && .venv/bin/pip install -e "harness[dev]" && .venv/bin/pytest harness
 ```
+
+Every new source file starts with an SPDX header
+(`SPDX-License-Identifier: Apache-2.0`); CI fails without one.
 
 CI runs these plus valgrind, the fuzzers, cppcheck, both Cortex-M cross
 builds with the symbol gate, and the generated-file check. A red CI is not
@@ -36,6 +40,23 @@ standard; it is what makes each driver as trustworthy as the existing ones.
 - [ ] `docs/VERIFICATION.md` gains rows for what is verified and an entry
       under "Not yet verified" for anything hardware-dependent.
 - [ ] `CHANGELOG.md` has an entry.
+
+## Adding a detector or a fault kind to the harness
+
+A detector is accepted when:
+
+- [ ] it is causal: it uses only the current tick and earlier ones;
+- [ ] it reports `applicable` honestly, even when its verdict says HEALTHY;
+- [ ] a synthetic-flight test in `harness/tests/` shows what it sees and
+      what it is blind to;
+- [ ] its blind spot is stated in its docstring and in the README's
+      detector table.
+
+For a fault kind, follow [Adding a fault kind](docs/harness/HARNESS.md#adding-a-fault-kind).
+A parameter name must cite the ArduPilot source file it comes from.
+
+Results from the protocol double are never presented as measurements. Only
+records from a real SITL binary are, and they carry the binary's SHA-256.
 
 ## Changing a register sequence
 

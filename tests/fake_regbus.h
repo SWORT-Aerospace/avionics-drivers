@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * A fake register-file device behind swort_regbus_t.
  *

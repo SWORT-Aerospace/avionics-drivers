@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
+#
+# Fly the harness against a REAL ArduPilot autopilot. Manual only: it builds
+# ArduCopter SITL (GPLv3) from a pinned release tag, inside this job, and
+# never uploads or publishes the binary.
+name: sitl
+on:
+  workflow_dispatch:
+    inputs:
+      ardupilot_tag:
+        description: ArduPilot release tag to build
+        default: Copter-4.7.3
+
+permissions:
+  contents: read
+
+jobs:
+  sitl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      TAG: ${{ inputs.ardupilot_tag }}
+      AP: ${{ github.workspace }}/../ardupilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: build ArduCopter SITL
+        run: |
+          git clone --depth 1 --branch "$TAG" https://github.com/ArduPilot/ardupilot.git "$AP"
+          cd "$AP"
+          git submodule update --init --depth 1 modules/mavlink modules/waf \
+            modules/DroneCAN/DSDL modules/DroneCAN/dronecan_dsdlc \
+            modules/DroneCAN/pydronecan modules/DroneCAN/libcanard
+          pip install 'empy==3.3.4' pexpect ptyprocess future
+          ./waf configure --board sitl
+          ./waf copter -j"$(nproc)"
+          grep THISFIRMWARE ArduCopter/version.h
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build -G Ninja && cmake --build build
+      - run: pip install -e "harness[dev]"
+      - name: probe the binary
+        run: gfh probe --sitl "$AP/build/sitl/bin/arducopter" --defaults "$AP/Tools/autotest/default_params/copter.parm"
+      - name: real-autopilot test
+        env:
+          GFH_SITL_BINARY: ${{ github.workspace }}/../ardupilot/build/sitl/bin/arducopter
+          GFH_SITL_DEFAULTS: ${{ github.workspace }}/../ardupilot/Tools/autotest/default_params/copter.parm
+        run: pytest harness -m sitl -v -rs

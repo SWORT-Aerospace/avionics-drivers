@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.2.0 (2026-11-29)
+
+Adds the GNSS fault harness and releases the repository under Apache-2.0.
+
+- `harness/`: the `gnss_fault_harness` package and the `gfh` CLI.
+  - Fault schedules that define their own ground truth: denial, link loss,
+    step, ramp, constellation and jamming.
+  - A parameter map probed on the running autopilot: the ArduPilot 4.7.3
+    `SIM_GPS1_*` family and the ArduCopter 3.3 `SIM_GPS_*` family.
+  - A SITL launcher and MAVLink driver with fire-and-confirm parameter
+    writes, ticks on the simulated clock, and an injection-reached-receiver
+    check in every summary.
+  - JSON Lines flight records, offline scoring, and a pluggable detector
+    interface that separates verdict from applicability.
+  - Four open baselines: `fix_status`, `ekf_innovation`, `raw_fused` and
+    `receiver_integrity`.
+  - Metrics: T_NA, T_UH, T_FH and T_SOFH, false-alarm time and latency,
+    with bootstrap and Wilson intervals over flights.
+  - TOML campaigns hashed into every record. `coverage_map.toml` holds
+    9 arms × 4 flights.
+  - `gfh capture` scores real u-blox logs through the C UBX parser, loaded
+    with ctypes.
+- Drivers: `ubx_parser_stats()`, `ubx_parser_pending()` and
+  `ubx_parser_sizeof()` for foreign-function use, and the
+  `libswort_avionics.so` shared-library target.
+- Licensing: Apache-2.0 `LICENSE` and `NOTICE`, and an SPDX header on every
+  source file (CI-checked).
+- CI: harness tests on Python 3.11 and 3.13 against the freshly built
+  shared library, a header check, and a manual `sitl` workflow that builds
+  ArduCopter 4.7.3 SITL and runs the real-autopilot test.
+- Found while checking the CLI on the golden capture: a fixed 0.5 s
+  outage threshold treated every 1 Hz receiver capture as one long outage.
+  The threshold now adapts to the record (2.5 times the median interval,
+  never under 0.5 s), the score table shows `gap_s`, and a regression test
+  covers 1 Hz data. The CLI also now exits quietly when its output pipe
+  closes.
+- Mutation check before release:
+  - Swapping the latitude and longitude glitch parameters failed the
+    end-to-end test, but not the parameter-mapping unit test, whose two
+    offsets happened to convert to the same number of degrees. That test
+    now uses distinct values and fails on the swap too.
+  - Widening one ctypes field failed the binding tests.
+
 ## 0.1.0 (2026-11-29)
 
 First release. Host-verified; not yet run on hardware.

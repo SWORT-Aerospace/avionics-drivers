@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
 name: ci
 on:
   push:
@@ -95,6 +97,34 @@ jobs:
         run: tools/check_symbols.sh build/libswort_avionics.a arm-none-eabi-nm
       - name: size report
         run: arm-none-eabi-size -t build/libswort_avionics.a
+
+  harness:
+    name: harness (py${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      # The capture tests bind to the shared library just built from this tree.
+      - run: cmake -S . -B build -G Ninja && cmake --build build
+      - run: pip install -e "harness[dev]"
+      - run: pytest harness -v -rs
+      - name: CLI smoke
+        run: |
+          gfh plan harness/campaigns/coverage_map.toml
+          gfh capture tests/data/sample.ubx
+
+  headers:
+    name: license headers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/check_headers.sh
 
   generated:
     name: generated files are current

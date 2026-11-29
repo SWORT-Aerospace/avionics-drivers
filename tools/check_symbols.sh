@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
 # Fail if the target library depends on anything outside an explicit allowlist.
 #
 #   tools/check_symbols.sh build-m7/libswort_avionics.a arm-none-eabi-nm

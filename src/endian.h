@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * Private byte-order helpers. Every conversion from wire bytes to a signed
  * integer goes through here, so none of the drivers depends on

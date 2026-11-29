@@ -1,0 +1,15 @@
+SWORT avionics drivers and GNSS fault-injection harness
+Copyright 2026 SWORT LLC
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository does not contain or redistribute ArduPilot. The harness
+drives an ArduPilot SITL binary that the user builds or obtains separately;
+ArduPilot is licensed under the GNU GPL version 3 by its authors. The
+harness uses only ArduPilot's public parameter names and MAVLink interface.
+
+pymavlink (GNU LGPL version 3) is an optional runtime dependency of the
+harness. It is imported, never bundled.
+
+The GNSS fault-injection methods and the four exposure metrics are derived
+from the SWORT CSIA research programme (work packages C6 to C8).

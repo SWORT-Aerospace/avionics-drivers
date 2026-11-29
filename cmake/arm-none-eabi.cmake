@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
 # Cross-compile for bare-metal Arm Cortex-M with the GNU Arm Embedded toolchain.
 #
 #   cmake -S . -B build-m7 -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DSWORT_CPU=cortex-m7

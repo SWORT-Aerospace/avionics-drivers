@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * libFuzzer target for the ICM-42688-P FIFO parser: arbitrary bytes, as a
  * corrupted SPI transfer would deliver them, must never read or write out of

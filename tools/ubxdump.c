@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * ubxdump: decode a raw UBX capture into JSON Lines.
  *
@@ -157,11 +159,11 @@ int main(int argc, char **argv)
     if (in != stdin) {
         fclose(in);
     }
-    const ubx_stats_t *s = &parser.stats;
+    const ubx_stats_t *s = ubx_parser_stats(&parser);
     printf("{\"msg\":\"stats\",\"frames\":%u,\"checksum_errors\":%u,\"length_errors\":%u,"
            "\"bytes_discarded\":%u,\"bytes_pending\":%u}\n",
            (unsigned)s->frames, (unsigned)s->checksum_errors, (unsigned)s->length_errors,
-           (unsigned)s->bytes_discarded, (unsigned)(parser.tail - parser.head));
+           (unsigned)s->bytes_discarded, (unsigned)ubx_parser_pending(&parser));
     if (read_error) {
         fprintf(stderr, "ubxdump: read error\n");
         return 1;

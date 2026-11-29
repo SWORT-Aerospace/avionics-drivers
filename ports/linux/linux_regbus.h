@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * swort_regbus_t for Linux userspace: spidev and i2c-dev.
  *

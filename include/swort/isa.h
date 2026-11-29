@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * International Standard Atmosphere (ISO 2533 / US Standard Atmosphere 1976),
  * troposphere layer only.

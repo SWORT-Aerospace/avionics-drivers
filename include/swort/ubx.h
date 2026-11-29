@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * u-blox UBX binary protocol: a streaming frame parser, a frame encoder, and
  * decoders for the messages a navigation integrity monitor needs.
@@ -102,6 +104,16 @@ size_t ubx_parser_write(ubx_parser_t *p, const uint8_t *data, size_t len);
  * Worst-case work per call is bounded by the bytes buffered.
  */
 swort_status_t ubx_parser_next(ubx_parser_t *p, ubx_frame_t *frame);
+
+/* Link statistics since the last ubx_parser_init(). Never NULL for a valid parser. */
+const ubx_stats_t *ubx_parser_stats(const ubx_parser_t *p);
+
+/* Bytes buffered that do not yet form a complete frame. */
+size_t ubx_parser_pending(const ubx_parser_t *p);
+
+/* sizeof(ubx_parser_t) for this build, for foreign-function interfaces that
+ * must allocate a parser without the C headers (it depends on UBX_MAX_PAYLOAD). */
+size_t ubx_parser_sizeof(void);
 
 /* The 8-bit Fletcher checksum UBX uses, over class, id, length and payload. */
 void ubx_checksum(const uint8_t *data, size_t len, uint8_t *ck_a, uint8_t *ck_b);

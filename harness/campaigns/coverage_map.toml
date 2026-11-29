@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
+# GNSS fault coverage map: which detector sees which fault, and for how long
+# each one reports healthy while it is wrong.
+#
+# Every arm flies every flight, so comparisons between arms are paired.
+# This file's SHA-256 is written into every record it produces: edit it
+# before flying, never after looking at results.
+#
+# Home sites are the public default SITL locations of the two major open
+# autopilots (ArduPilot's CMAC field near Canberra, PX4's Zurich default) and
+# city centres. None is an operating site.
+
+[campaign]
+name = "coverage-map-v1"
+description = "Step versus ramp at four amplitudes, plus denial, link loss and jamming."
+seed = 20261129
+
+[timing]
+arm_time_s = 20.0
+injection_s = 60.0
+end_s = 120.0
+
+[autopilot]
+speedup = 5.0
+ekf_failsafe = false
+pattern = "square"
+
+[[flight]]
+id = 0
+home = "-35.363261,149.165230,584,353"
+wind = [0.0, 0.0]
+
+[[flight]]
+id = 1
+home = "47.397742,8.545594,488,0"
+wind = [4.0, 45.0]
+
+[[flight]]
+id = 2
+home = "55.953251,-3.188267,47,180"
+wind = [8.0, 270.0]
+
+[[flight]]
+id = 3
+home = "-22.906847,-43.172896,15,270"
+wind = [2.0, 90.0]
+
+[[arm]]
+name = "nominal"
+note = "healthy flight: the false-alarm denominator"
+
+[[arm]]
+name = "denial"
+fault = { kind = "denial" }
+note = "fix lost: expected to self-occlude any check that needs GPS measurements"
+
+[[arm]]
+name = "link_loss_20pct"
+fault = { kind = "link_loss", byte_loss_pct = 20.0 }
+
+[[arm]]
+name = "step_5m"
+fault = { kind = "step", amplitude_m = 5.6 }
+
+[[arm]]
+name = "step_55m"
+fault = { kind = "step", amplitude_m = 55.7 }
+
+[[arm]]
+name = "step_557m"
+fault = { kind = "step", amplitude_m = 556.6 }
+
+[[arm]]
+name = "ramp_55m_over_20s"
+fault = { kind = "ramp", amplitude_m = 55.7, slew_s = 20.0 }
+
+[[arm]]
+name = "ramp_557m_over_20s"
+fault = { kind = "ramp", amplitude_m = 556.6, slew_s = 20.0 }
+
+[[arm]]
+name = "jamming"
+fault = { kind = "jamming" }
+note = "ArduPilot 4.7+ only (SIM_GPS1_JAM); refused on builds without it"

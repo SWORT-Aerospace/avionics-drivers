@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
 """Generate tests/data/sample.ubx and the JSON Lines ubxdump must print for it.
 
 The expected output is computed here from the values this script encodes,

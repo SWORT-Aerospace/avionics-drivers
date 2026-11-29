@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * u-blox UBX protocol parser, encoder and decoders. Message layouts and
  * sources are in docs/devices/UBX.md.
@@ -34,6 +36,21 @@ size_t ubx_parser_write(ubx_parser_t *p, const uint8_t *data, size_t len)
     memcpy(&p->buf[p->tail], data, n);
     p->tail += n;
     return n;
+}
+
+const ubx_stats_t *ubx_parser_stats(const ubx_parser_t *p)
+{
+    return (p == NULL) ? NULL : &p->stats;
+}
+
+size_t ubx_parser_pending(const ubx_parser_t *p)
+{
+    return (p == NULL) ? 0u : p->tail - p->head;
+}
+
+size_t ubx_parser_sizeof(void)
+{
+    return sizeof(ubx_parser_t);
 }
 
 void ubx_checksum(const uint8_t *data, size_t len, uint8_t *ck_a, uint8_t *ck_b)

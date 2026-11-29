@@ -6,3 +6,6 @@ timeout-*
 oom-*
 __pycache__/
 *.pyc
+*.egg-info/
+.gfh-probe/
+runs/

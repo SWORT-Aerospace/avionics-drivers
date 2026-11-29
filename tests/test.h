@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 SWORT LLC */
 /*
  * A deliberately tiny test harness: no dependencies, so the tests build
  * anywhere the library builds. A failed check prints its location and the

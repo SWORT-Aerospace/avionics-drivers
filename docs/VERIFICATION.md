@@ -1,10 +1,11 @@
 # Verification record
 
-Version 0.1.0. This records what has been verified, how, and what has not.
-"Verified" here always means on a host or in a cross build; nothing in this
-version has touched a physical sensor.
+Version 0.2.0. This records what has been verified, how, and what has not.
+"Verified" always means on a host or in a cross build. In this version,
+nothing has touched a physical sensor, and the harness has not flown a real
+ArduPilot binary.
 
-## Verified
+## Verified: drivers
 
 | Claim | Method | Where |
 |---|---|---|
@@ -34,9 +35,49 @@ version has touched a physical sensor.
 | No heap, stdio, assert or exit on target | `nm` allowlist on the Cortex-M7 and M4 archives | `tools/check_symbols.sh` |
 | No undefined behaviour or leaks on the tested paths | ASan, UBSan, valgrind memcheck | CI jobs `sanitizers`, `valgrind` |
 
+## Verified: GNSS fault harness
+
+All in `harness/tests/`, run on Python 3.11 and 3.13 in CI.
+
+| Claim | Method | Where |
+|---|---|---|
+| Ground truth equals the schedule, including a ramp at 0 m at onset and restoration after `end_s` | Direct | `test_faults_params.py` |
+| Invalid faults and campaigns are refused | Parametrised invalid inputs | `test_invalid_faults_are_refused`, `test_invalid_campaigns_are_refused` |
+| Knobs map to the right parameter, in the right units, for both families; jamming is refused where absent | North and east offsets chosen to give distinct degree values, so a swapped latitude and longitude fails | `test_current_family_param_values`, `test_legacy_family_*` |
+| The metres-per-degree constant is ArduPilot's | Equality with `LATLON_TO_M` | `test_metres_per_degree_is_ardupilots_constant` |
+| The four quantities, false alarm and latency | A 10-tick sequence where every quantity has a distinct value, counted by hand | `test_four_quantities_by_hand` |
+| Outages are excluded, not counted as healthy, at any record rate | Gapped sequences at 10 Hz and 1 Hz | `test_monitored_window_and_gaps`, `test_gap_threshold_adapts_to_the_record_rate` |
+| Denial self-occludes the EKF check; a retained-fix glitch never does | Synthetic denial and glitch flights | `test_denial_self_occludes_the_ekf_check_but_a_glitch_never_does` |
+| Each baseline's coverage and blind spot | Synthetic flights | `test_raw_fused_*`, `test_fix_status_*`, `test_receiver_integrity_*` |
+| Records round-trip and keep `None` distinct from 0; bad records are refused | Direct | `test_record_round_trip_*`, `test_reader_rejects_bad_records` |
+| The live loop works end to end: connect, parameter table, writes with readback, GUIDED, arm, takeoff, pattern, injection, record, score | Against a MAVLink protocol double over TCP, in both parameter families | `test_autopilot_protocol.py` |
+| An injected step reaches the receiver stream at the commanded size | Double reports raw minus truth 55.7 m for a 55.7 m command | `test_step_fault_end_to_end` |
+| An unsupported fault is refused before anything is written | Jamming on the legacy family | `test_unsupported_fault_is_refused_before_flying` |
+| The ctypes binding decodes exactly what the C tool decodes | Field-by-field against the golden capture's independently computed decode | `test_capture.py` |
+| The tests have teeth | Mutation check: swapping the latitude/longitude parameters and widening one ctypes field each fail the suite | recorded in the 0.2.0 changelog |
+
+The protocol double (`harness/tests/fake_autopilot.py`) is a test fixture,
+not a simulator. Its estimator is deliberately crude. Nothing it produces is
+evidence about ArduPilot or about any detector.
+
 ## Not yet verified
 
 These are open, in roughly the order they should close.
+
+**Harness**
+
+A. **No real ArduPilot binary has been flown by this package.** The
+   protocol double proves the harness's side of the conversation; only a
+   real binary proves ArduPilot's. To close: run the manual `sitl` CI
+   workflow, which builds Copter-4.7.3 and runs `harness/tests/test_sitl.py`,
+   then fly `coverage_map.toml` and commit the records and scores.
+B. **ArduCopter 3.3 under this package.** The CSIA research scripts flew
+   3.3. This package is a rewrite and has not.
+C. **The 4.7.3 parameter names and units** were read from the 4.7.3 source
+   (`libraries/SITL/SIM_GPS.cpp`) and are confirmed only by item A.
+D. **Behaviour of `SIM_GPS1_JAM`** has been read from source, not observed.
+
+**Drivers**
 
 1. **No driver has run against a physical device.** Everything above
    establishes that the code does what the author intended. Only hardware
