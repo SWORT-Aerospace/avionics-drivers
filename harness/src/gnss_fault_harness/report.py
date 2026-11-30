@@ -41,13 +41,13 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
     ap = card.autopilot
     ap_line = e(f"{ap.get('firmware', ap.get('binary', 'unknown'))}  ·  "
                 f"parameter family {ap.get('family', '?')}")
-    headline = ("—" if card.headline_excursion_m is None
+    headline = (", " if card.headline_excursion_m is None
                 else f"{card.headline_excursion_m:.0f} m")
 
     rows = []
     for s in card.scenarios:
         vc = VERDICT_COLOR.get(s.verdict, "#636c76")
-        exc = "—" if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
+        exc = ", " if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
         rows.append(f"""<tr>
   <td class="k">{e(s.key)}</td>
   <td><b>{e(s.name)}</b><div class="thr">{e(s.threat)}</div></td>
@@ -72,7 +72,7 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GNSS Resilience Scorecard — {e(card.vehicle)}</title>
+<title>GNSS Resilience Scorecard, {e(card.vehicle)}</title>
 <style>
   :root {{ --ink:#0b1b33; --muted:#5b6b82; --line:#e3e8ef; --bg:#f6f8fb; }}
   * {{ box-sizing:border-box; }}
@@ -118,7 +118,7 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
 {valid_banner}
 
 <div class="hero">
-  <div class="grade" style="background:{gcolor}">{e(g if len(g)==1 else '—')}</div>
+  <div class="grade" style="background:{gcolor}">{e(g if len(g)==1 else ', ')}</div>
   <div class="hmeta">
     <h1>{e(card.vehicle)}</h1>
     <div class="sub">{ap_line}</div>

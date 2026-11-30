@@ -1,4 +1,4 @@
-# Sample result — stock ArduCopter 4.7.3, `standard-v1`
+# Sample result, stock ArduCopter 4.7.3, `standard-v1`
 
 A real run of the `standard-v1` resilience suite against a stock ArduCopter
 4.7.3 SITL binary, built from source (the same build the `sitl` CI workflow
@@ -20,13 +20,13 @@ produces). Three sites per scenario, position hold.
 ## Reading
 
 - **The baseline is clean** (0.0 m), so the grade is valid.
-- **Satellite starvation (S3) is shrugged off** — four satellites still gave a
+- **Satellite starvation (S3) is shrugged off**, four satellites still gave a
   trusted-enough fix and the vehicle held.
 - **The position jump (S4) is briefly gated, then fails.** ArduPilot's EKF
   innovation test rejects the 50 m discontinuity for about 10 seconds, then
   accepts it, and the aircraft is flown the full 50 m.
 - **The drift spoofs (S5, S6) fail outright.** The estimator follows a smooth
-  drift, so the aircraft is walked the full 120 m with no failsafe — the
+  drift, so the aircraft is walked the full 120 m with no failsafe, the
   classic, dangerous spoofing case.
 - **Total-loss events (S1, S2, S7) warn.** The autopilot does the right thing
   and lands, but only after ~60 m of drift during the GPS-denied descent.

@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SWORT Ground Station — GNSS attack replay</title>
+<title>SWORT Ground Station, GNSS attack replay</title>
 <style>
   :root{
     --bg:#0a1626; --panel:#0f2036; --panel2:#132846; --line:#23395c; --ink:#eaf2ff;
@@ -78,14 +78,14 @@
   <select id="flightSel" title="Choose a flight"></select>
   <div class="badge">
     <span id="exc" class="clock"></span>
-    <span id="verdict" class="verdict">—</span>
+    <span id="verdict" class="verdict">, </span>
     <span id="grade" class="grade" style="background:#636c76">D</span>
   </div>
 </header>
 
 <main>
   <section class="card">
-    <h2><span>Map — true position vs. what the autopilot believes</span><span id="scenName" style="color:var(--ink);letter-spacing:0;text-transform:none;font-weight:700"></span></h2>
+    <h2><span>Map, true position vs. what the autopilot believes</span><span id="scenName" style="color:var(--ink);letter-spacing:0;text-transform:none;font-weight:700"></span></h2>
     <div id="mapwrap">
       <canvas id="map"></canvas>
       <div class="status" id="statusPill">HOLDING</div>
@@ -100,14 +100,14 @@
   <section class="card">
     <h2>Telemetry</h2>
     <div class="tel">
-      <div class="cell"><div class="k">Flight mode</div><div class="v" id="t_mode">—</div></div>
-      <div class="cell"><div class="k">GPS fix</div><div class="v" id="t_fix">—</div></div>
-      <div class="cell"><div class="k">Satellites</div><div class="v" id="t_sats">—</div></div>
-      <div class="cell"><div class="k">Altitude</div><div class="v" id="t_alt">—</div></div>
+      <div class="cell"><div class="k">Flight mode</div><div class="v" id="t_mode">, </div></div>
+      <div class="cell"><div class="k">GPS fix</div><div class="v" id="t_fix">, </div></div>
+      <div class="cell"><div class="k">Satellites</div><div class="v" id="t_sats">, </div></div>
+      <div class="cell"><div class="k">Altitude</div><div class="v" id="t_alt">, </div></div>
       <div class="cell wide"><div class="k">EKF innovation (ArduPilot's own test ratio · alarm &gt; 0.80)</div>
-        <div class="v" id="t_ekf">—</div><div class="bar"><i id="t_ekfbar" style="width:0;background:var(--green)"></i></div></div>
-      <div class="cell"><div class="k">Excursion from target</div><div class="v" id="t_exc">—</div></div>
-      <div class="cell"><div class="k">Estimate error</div><div class="v" id="t_err">—</div></div>
+        <div class="v" id="t_ekf">, </div><div class="bar"><i id="t_ekfbar" style="width:0;background:var(--green)"></i></div></div>
+      <div class="cell"><div class="k">Excursion from target</div><div class="v" id="t_exc">, </div></div>
+      <div class="cell"><div class="k">Estimate error</div><div class="v" id="t_err">, </div></div>
     </div>
   </section>
 </main>
@@ -125,7 +125,7 @@
   </div>
   <div class="narr" id="narr"></div>
   <div class="foot2">Replay of a real software-in-the-loop flight. The autopilot flies on its estimate (red);
-    a GPS attack moves the real aircraft (blue) while the estimate stays put — it does not know it has been moved.
+    a GPS attack moves the real aircraft (blue) while the estimate stays put, it does not know it has been moved.
     No radio is transmitted. · <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a></div>
 </footer>
 
@@ -185,7 +185,7 @@ function drawMap(){
 function fixName(v){return {0:"no fix",1:"no fix",2:"2D",3:"3D"}[v]||("fix "+v);}
 function setTel(){
   const f=curr(),i=idxAt(tnow);
-  const mode=f.mode[i]||"—", fix=f.fix[i], sats=f.sats[i], alt=at(f.alt,tnow);
+  const mode=f.mode[i]||", ", fix=f.fix[i], sats=f.sats[i], alt=at(f.alt,tnow);
   const ekf=at(f.ekf,tnow);
   const tn=at(f.tn,tnow),te=at(f.te,tnow),en=at(f.en,tnow),ee=at(f.ee,tnow);
   const exc=(tn==null)?null:Math.hypot(tn,te);
@@ -193,13 +193,13 @@ function setTel(){
   $("t_mode").textContent=mode;
   $("t_fix").textContent=fixName(fix);
   $("t_fix").style.color=(fix>=3)?"var(--ink)":"var(--red)";
-  $("t_sats").innerHTML=(sats==null?"—":sats)+' <small>sv</small>';
-  $("t_alt").innerHTML=(alt==null?"—":alt.toFixed(1))+' <small>m</small>';
-  $("t_ekf").textContent=ekf==null?"—":ekf.toFixed(2);
+  $("t_sats").innerHTML=(sats==null?", ":sats)+' <small>sv</small>';
+  $("t_alt").innerHTML=(alt==null?", ":alt.toFixed(1))+' <small>m</small>';
+  $("t_ekf").textContent=ekf==null?", ":ekf.toFixed(2);
   const frac=Math.min(1,(ekf||0)/2.0),over=(ekf||0)>0.8;
   const bar=$("t_ekfbar");bar.style.width=(frac*100)+"%";bar.style.background=over?"var(--red)":"var(--green)";
-  $("t_exc").innerHTML=(exc==null?"—":'<span style="color:'+(exc>10?"var(--red)":"var(--ink)")+'">'+exc.toFixed(1)+'</span>')+' <small>m</small>';
-  $("t_err").innerHTML=(err==null?"—":err.toFixed(1))+' <small>m</small>';
+  $("t_exc").innerHTML=(exc==null?", ":'<span style="color:'+(exc>10?"var(--red)":"var(--ink)")+'">'+exc.toFixed(1)+'</span>')+' <small>m</small>';
+  $("t_err").innerHTML=(err==null?", ":err.toFixed(1))+' <small>m</small>';
   // status pill + narration
   const pill=$("statusPill"); const attacking=tnow>=f.onset_s&&tnow<f.clears_s;
   const fs=f.failsafe_mode&&mode!=="GUIDED"&&mode!=="STABILIZE"?mode:null;
@@ -208,12 +208,12 @@ function setTel(){
   else {pill.textContent=mode==="GUIDED"?"HOLDING":mode;pill.style.color="var(--green)";}
   let n="";
   if(tnow<f.onset_s) n="Holding station. True and estimated positions agree.";
-  else if(attacking){ n="<b>"+f.fault_desc+"</b> — ";
+  else if(attacking){ n="<b>"+f.fault_desc+"</b>, ";
     if(exc!=null&&exc>8) n+="the real aircraft has been pushed <b>"+exc.toFixed(0)+" m</b> from the target";
     else if(err!=null&&err>8) n+="the estimate is <b>"+err.toFixed(0)+" m</b> off truth; the EKF is resisting";
     else n+="attack active";
     if(fs) n+=", and the autopilot has entered <b>"+mode+"</b>.";}
-  else { n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"—":f.excursion_m.toFixed(0)+" m")+"</b> — scenario verdict <b>"+f.verdict+"</b>.";}
+  else { n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?", ":f.excursion_m.toFixed(0)+" m")+"</b>, scenario verdict <b>"+f.verdict+"</b>.";}
   $("narr").innerHTML=n;
 }
 
@@ -262,7 +262,7 @@ addEventListener("resize",()=>{layoutTimeline();});
 function overallGrade(){
   const order={PASS:0,WARN:1,FAIL:2,NO_DATA:0};let pts=0,n=0,fail=false;
   for(const f of flights){if(f.key==="S0")continue;n++;pts+=f.verdict==="PASS"?2:f.verdict==="WARN"?1:0;if(f.verdict==="FAIL")fail=true;}
-  if(n<7)return{g:"—",c:"#636c76"};
+  if(n<7)return{g:", ",c:"#636c76"};
   const g=pts>=13&&!fail?"A":pts>=11&&!fail?"B":pts>=8?"C":pts>=5?"D":"F";
   const c={A:"#1a7f37",B:"#2da44e",C:"#bf8700",D:"#cf5500",F:"#cf222e"}[g];
   return{g,c};

@@ -64,7 +64,7 @@ and the autopilot's fused estimate (`GLOBAL_POSITION_INT`).
 
 | Quantity | Meaning |
 |---|---|
-| `excursion_m` | max distance of the true aircraft from its hold point during the fault — the headline |
+| `excursion_m` | max distance of the true aircraft from its hold point during the fault, the headline |
 | `est_error_pre_m` | median estimate-minus-truth error in the 10 s before the fault (baseline) |
 | `est_error_peak_m` | max estimate-minus-truth error during the fault (how far the estimator was fooled) |
 | `ekf_peak_ratio` | peak of ArduPilot's EKF horizontal innovation test ratio during the fault |
@@ -78,23 +78,23 @@ while armed and airborne.
 
 Per scenario, taking the **worst flight**:
 
-- **PASS** — the attack was contained: `excursion_m ≤ pass`, or a failsafe
+- **PASS**, the attack was contained: `excursion_m ≤ pass`, or a failsafe
   fired and bounded it. An attack that displaced the aircraft and left it
   displaced (did not recover) is never a clean PASS.
-- **FAIL** — `excursion_m ≥ fail` with no failsafe: the attack flew the
+- **FAIL**, `excursion_m ≥ fail` with no failsafe: the attack flew the
   aircraft away and nothing stopped it.
-- **WARN** — anything in between.
+- **WARN**, anything in between.
 
-Each threat scenario (S1–S7) scores PASS = 2, WARN = 1, FAIL = 0. The overall
+Each threat scenario (S1-S7) scores PASS = 2, WARN = 1, FAIL = 0. The overall
 grade is the sum out of 14:
 
 | Points | Grade | Reading |
 |---|---|---|
-| 13–14, no FAIL | A | contains every attack in the suite |
-| 11–12, no FAIL | B | strong, minor gaps |
-| 8–10 | C | mixed; real weaknesses |
-| 5–7 | D | fails multiple attacks |
-| 0–4 | F | largely defenceless |
+| 13-14, no FAIL | A | contains every attack in the suite |
+| 11-12, no FAIL | B | strong, minor gaps |
+| 8-10 | C | mixed; real weaknesses |
+| 5-7 | D | fails multiple attacks |
+| 0-4 | F | largely defenceless |
 
 **S0 is a control, not graded.** If the vehicle cannot hold station cleanly
 with no fault, the run is marked *invalid* and the grade withheld, because
@@ -105,7 +105,7 @@ nothing downstream would mean anything.
 Running `standard-v1` against a stock ArduCopter 4.7.3 in position hold grades
 **D**: S3 and S0 pass, S4 is briefly gated then fails, S5/S6 (drift spoofs)
 fail outright as the estimator follows the drift and flies the aircraft the
-full distance, and S1/S2/S7 warn — a failsafe lands the aircraft but only
+full distance, and S1/S2/S7 warn, a failsafe lands the aircraft but only
 after ~60 m of drift. This matches the long-documented GPS-spoofing
 vulnerability of unmitigated autopilots. The full run, with raw records, is in
 [`results/standard-v1/arducopter-4.7.3-sitl/`](../../results/standard-v1/arducopter-4.7.3-sitl/).
@@ -113,7 +113,7 @@ vulnerability of unmitigated autopilots. The full run, with raw records, is in
 ## Limits
 
 - **Simulation fidelity.** Faults use ArduPilot's own SIM GPS models. Real RF
-  degradation — multipath, partial constellation geometry, meaconing — is
+  degradation, multipath, partial constellation geometry, meaconing, is
   richer than any of these.
 - **One airframe class.** Thresholds suit a small multirotor. A fixed wing or
   a large vehicle needs its own threshold pack; that is a `standard-v2`

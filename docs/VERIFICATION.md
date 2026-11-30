@@ -64,7 +64,7 @@ evidence about ArduPilot or about any detector.
 
 | Claim | Method | Where |
 |---|---|---|
-| The `standard-v1` suite is frozen, complete (S0–S7), and deterministically hashed | Direct | `test_resilience.py::test_suite_is_frozen_and_complete` |
+| The `standard-v1` suite is frozen, complete (S0-S7), and deterministically hashed | Direct | `test_resilience.py::test_suite_is_frozen_and_complete` |
 | Scenarios fly in position hold, with coherent pass/fail thresholds | Direct | `test_scenarios_fly_in_position_hold`, `test_every_scenario_has_coherent_thresholds` |
 | Vehicle-response scoring: contained attack passes, large excursion fails, a failsafe caps at WARN, non-recovery blocks a clean pass, no hold reference is NO_DATA | Hand-built hold flights with known excursions | `test_resilience.py` response tests |
 | Grading: all-contained → A; the stock-autopilot pattern → D; dirty baseline → invalid | Hand-built scorecards | `test_grade_*`, `test_invalid_when_baseline_dirty` |

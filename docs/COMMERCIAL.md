@@ -10,8 +10,8 @@ prove it is gone.
 ## The problem this addresses
 
 Stock autopilots are vulnerable to GPS spoofing and jamming. The kit measures
-exactly how vulnerable — a stock ArduCopter in position hold grades **D**,
-flown 50–120 m off by a sustained spoof with no alarm. For a commercial
+exactly how vulnerable, a stock ArduCopter in position hold grades **D**,
+flown 50-120 m off by a sustained spoof with no alarm. For a commercial
 operator, an insurer, a competition organiser or a defence customer, "how
 resilient is this aircraft's navigation, and can you prove it?" is a real,
 unanswered question. The kit answers it, repeatably.
@@ -26,9 +26,9 @@ reviewer can re-score the records independently.
 
 ### Hardware bench interposer
 A board that sits between a real GNSS receiver and your flight controller and
-replays the same scenarios on the wire into the real airframe — the same
+replays the same scenarios on the wire into the real airframe, the same
 grade, on hardware rather than SITL, with no RF transmitted. (Designed; not
-yet built — see the roadmap.)
+yet built, see the roadmap.)
 
 ### Custom scenario packs
 Threat profiles for your mission and environment: urban-canyon multipath,
@@ -39,7 +39,7 @@ can re-run yourself.
 ### Resilience engineering
 Closing the gaps the kit finds. This includes integrating the
 [CSIA trust layer](https://github.com/SWORT-Aerospace/csia-trust-layer) as an
-on-vehicle mitigation and re-scoring to show the before/after — the kit grades
+on-vehicle mitigation and re-scoring to show the before/after, the kit grades
 the same airframe with and without the fix.
 
 ## How the pieces fit
@@ -65,7 +65,7 @@ the same airframe with and without the fix.
 
 ## Contact
 
-**contact@swort.net** — put `RESILIENCE KIT` in the subject. Do not include
+**contact@swort.net**, put `RESILIENCE KIT` in the subject. Do not include
 export-controlled or program-sensitive detail in a first email; SWORT will
 arrange an appropriate channel.
 

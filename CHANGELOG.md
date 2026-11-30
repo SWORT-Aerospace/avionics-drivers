@@ -1,8 +1,19 @@
 # Changelog
 
+## 0.4.1 (2026-11-30)
+
+- Rewrote the README to be short and precise, with clear Installation, Usage
+  and "how the grade works" (the math) sections, plus a plain comparison to
+  related GNSS-security work and the CSIA methods the scoring descends from.
+- Verified the math: the committed grade recomputes to D (5 of 14), the
+  headline excursion is the true maximum, and the metres-per-degree geometry
+  reproduces 111.32 m north and 55.66 m east at 60 degrees latitude.
+- Removed every em and en dash from the repository's text.
+- Wired the GitHub Pages URL into the README and the ground-station readme.
+
 ## 0.4.0 (2026-11-30)
 
-Adds the **SWORT Ground Station** — a self-contained web replay of a GNSS
+Adds the **SWORT Ground Station**, a self-contained web replay of a GNSS
 attack flight, SWORT's answer to a vendor ground station (compare AheadX
 SPACE UAV), built around the one view that matters for resilience: the true
 aircraft position versus what its autopilot believes.
@@ -22,10 +33,10 @@ aircraft position versus what its autopilot believes.
 
 Turns the fault engine into a product: the **SWORT GNSS Resilience Kit**, a
 GPS crash-test bench that grades an aircraft's autopilot, not a monitor. This
-is the deliberate split from CSIA — a tester, not a watcher.
+is the deliberate split from CSIA, a tester, not a watcher.
 
 - `srk` CLI: `list`, `test`, `score`, `report`.
-- `standard-v1` frozen scenario suite (S0–S7): GPS loss, link degradation,
+- `standard-v1` frozen scenario suite (S0-S7): GPS loss, link degradation,
   constellation starvation, position jump, slow/fast drift spoof, jamming.
   All fly in position hold, where a GPS attack actually moves the aircraft.
 - Vehicle-response scoring from the simulator's ground truth: physical
@@ -34,8 +45,8 @@ is the deliberate split from CSIA — a tester, not a watcher.
 - Self-contained HTML scorecard with grade badge, per-scenario explanations,
   logo and embedded figures; reproducible figure generator.
 - **Real result committed.** The full suite was flown against ArduCopter
-  4.7.3 SITL (built from source): grade **D** — spoof scenarios fly the stock
-  autopilot 50–120 m off with no failsafe. Records, scorecard and figures in
+  4.7.3 SITL (built from source): grade **D**, spoof scenarios fly the stock
+  autopilot 50-120 m off with no failsafe. Records, scorecard and figures in
   `results/standard-v1/arducopter-4.7.3-sitl/`.
 - Logo and banner assets; `CITATION.cff`; `SCENARIOS.md` (suite spec) and
   `COMMERCIAL.md` (offering). README re-led around the product.
@@ -43,7 +54,7 @@ is the deliberate split from CSIA — a tester, not a watcher.
   CLI); the `sitl` CI workflow now flies the suite and uploads the scorecard.
 - The position hold was changed from a zero-velocity command to a true
   position target after a review found the velocity hold hid the danger of
-  position spoofing — the exact weakness the kit exists to expose.
+  position spoofing, the exact weakness the kit exists to expose.
 
 ## 0.2.0 (2026-11-29)
 
@@ -94,7 +105,7 @@ First release. Host-verified; not yet run on hardware.
 
 - `swort_regbus_t` register-bus contract and `swort_status_t` error model.
 - ICM-42688-P: init with identity check, range and rate configuration,
-  register sampling, FIFO drain and parse (packets 1–3; packet 4 skipped).
+  register sampling, FIFO drain and parse (packets 1-3; packet 4 skipped).
 - BMP390 and BMP388: init with identity, error-register and calibration
   checks, normal mode, floating-point compensation, SPI dummy-byte handling,
   range plausibility.
