@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.2 (2026-11-30)
+
+- Restyled the ground station to the SWORT brand: black and gray, the real
+  hexagon emblem, monospace labels, a platform tail number, a build serial,
+  and a Distribution Statement A header and footer.
+- Made it more useful, drawing on the CSIA assurance approach: an
+  evidence-backed Assessment panel (what is happening and the likely cause,
+  not a single score), Vehicle health and Navigation integrity read out
+  separately, a provenance line, and a map legend that states the true track
+  is not known to the autopilot. True track is now white, estimate amber.
+- New README banner: the real SWORT emblem with a catalog-style spec row.
+
 ## 0.4.1 (2026-11-30)
 
 - Rewrote the README to be short and precise, with clear Installation, Usage

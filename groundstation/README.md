@@ -8,8 +8,8 @@ it is.**
 
 Open [`index.html`](index.html) in any browser. No install, no server, no
 network. It ships with the eight `standard-v1` flights already loaded; pick a
-scenario, press play, and watch the attack move the real aircraft (blue)
-while the estimate (red) stays near the target.
+scenario, press play, and watch the attack move the real aircraft (white
+track) while the estimate (amber track) stays near the target.
 
 <p align="center">
   <img src="../docs/figures/groundstation.png" alt="SWORT Ground Station replaying a slow-drift spoof" width="92%">
@@ -17,12 +17,19 @@ while the estimate (red) stays near the target.
 
 ## What it shows
 
-- **Map**, true track vs. estimated track in metres from the hold point,
-  with a live "it thinks it's here / it's actually here" connector.
-- **Telemetry**, mode, fix, satellites, altitude, the EKF innovation ratio
-  against ArduPilot's 0.80 alarm, live excursion and estimate error.
+- **Map**, true track vs. estimate track in metres from the hold point, with
+  a live connector between where the aircraft is and where it believes it is.
+  The legend is explicit that the true track is not known to the autopilot.
+- **Assessment**, an evidence-backed status (for example NAV COMPROMISED)
+  that states the displacement, that the autopilot still reports nominal, the
+  EKF innovation against the 0.80 alarm, and the likely cause, rather than a
+  single opaque score.
+- **Vehicle** and **Navigation integrity** are read out separately, because
+  an aircraft can be flying normally while its position solution is unusable.
 - **Timeline**, scrub through the flight; attack, failsafe and clear are
   marked.
+- **Header and footer** carry a platform tail number, a build serial, a
+  distribution statement, and the provenance of the replay.
 
 ## Replay your own flight
 

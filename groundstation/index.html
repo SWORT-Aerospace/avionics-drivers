@@ -5,305 +5,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SWORT Ground Station, GNSS attack replay</title>
+<title>SWORT Ground Station</title>
 <style>
   :root{
-    --bg:#0a1626; --panel:#0f2036; --panel2:#132846; --line:#23395c; --ink:#eaf2ff;
-    --muted:#8ba6cc; --blue:#3b9bff; --red:#ff5a5f; --amber:#ffb020; --green:#35d07f;
-    --target:#9fb6d6;
+    --bg:#0b0c0d; --panel:#121417; --panel2:#171a1e; --line:#282c31; --line2:#333942;
+    --ink:#e8eaed; --mut:#868d95; --dim:#5f666e;
+    --olive:#8d9b4f; --amber:#d4a53c; --red:#c6412e; --ok:#7f9a4e;
+    --true:#e9ecef; --est:#d4a53c; --mono:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  body{background:var(--bg);color:var(--ink);
+       font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        display:flex;flex-direction:column;min-height:100vh}
-  a{color:var(--blue)}
-  header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);
-         background:linear-gradient(180deg,#0d1d33,#0a1626);flex-wrap:wrap}
-  header .ttl{font-size:12px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
-  header select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
-                padding:7px 10px;font-size:14px;font-weight:600}
+  a{color:var(--amber)}
+  .strip{display:flex;justify-content:space-between;gap:12px;padding:7px 18px;border-bottom:1px solid var(--line);
+         background:#090a0b;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--dim)}
+  .strip b{color:var(--mut);font-weight:600}
+  header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header img.emb{height:34px;filter:grayscale(1)}
+  .brand{line-height:1.05}
+  .brand .n{font-weight:800;letter-spacing:1.5px;font-size:16px}
+  .brand .s{font-size:9px;letter-spacing:3px;color:var(--mut);font-weight:700}
+  .kick{font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--mut);text-transform:uppercase}
+  header select{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:4px;
+                padding:7px 10px;font-size:14px;font-weight:600;font-family:var(--mono)}
   .badge{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .verdict{padding:5px 14px;border-radius:20px;font-weight:800;font-size:13px;letter-spacing:.5px;color:#06111f}
-  .grade{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-         font-weight:800;font-size:20px;color:#fff}
-  main{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:14px;padding:14px;min-height:0}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-  .card h2{margin:0;padding:10px 14px;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;
-           border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-  #mapwrap{position:relative;flex:1;min-height:340px}
+  .verdict{padding:5px 13px;border:1px solid;border-radius:3px;font-weight:800;font-size:12px;letter-spacing:1px;font-family:var(--mono)}
+  .grade{width:38px;height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+         font-weight:800;font-size:20px;color:#0b0c0d}
+  main{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:12px;padding:12px;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+  .card h2{margin:0;padding:9px 13px;font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--mut);
+           text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card h2 .r{color:var(--ink);letter-spacing:0;text-transform:none;font-family:inherit;font-weight:700}
+  #mapwrap{position:relative;flex:1;min-height:360px}
   canvas{display:block;width:100%;height:100%}
-  .maplegend{position:absolute;left:12px;bottom:12px;background:#0a1626cc;border:1px solid var(--line);
-             border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.7}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-  .status{position:absolute;right:12px;top:12px;background:#0a1626cc;border:1px solid var(--line);border-radius:10px;
-          padding:8px 12px;font-weight:700;letter-spacing:.5px}
-  .tel{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:auto}
-  .cell{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
-  .cell .k{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
-  .cell .v{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
-  .cell .v small{font-size:13px;color:var(--muted);font-weight:600}
+  .legend{position:absolute;left:12px;bottom:12px;background:#0b0c0dcc;border:1px solid var(--line);border-radius:5px;
+          padding:8px 11px;font-size:12px;line-height:1.7;font-family:var(--mono)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+  .status{position:absolute;right:12px;top:12px;background:#0b0c0dcc;border:1px solid var(--line2);border-radius:4px;
+          padding:7px 12px;font-weight:800;letter-spacing:1px;font-family:var(--mono);font-size:13px}
+  .right{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+  .assess .body{padding:12px 14px}
+  .assess .st{font-family:var(--mono);font-weight:800;font-size:17px;letter-spacing:1px;margin-bottom:8px}
+  .assess ul{margin:0;padding-left:16px}
+  .assess li{margin:3px 0;color:#c2c8cf;font-size:13px}
+  .tel{padding:11px 13px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cell{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:9px 11px}
+  .cell .k{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+  .cell .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .cell .v small{font-size:12px;color:var(--mut);font-weight:600}
   .cell.wide{grid-column:1/3}
-  .bar{height:8px;border-radius:5px;background:#0a1626;margin-top:9px;overflow:hidden;border:1px solid var(--line)}
-  .bar > i{display:block;height:100%;border-radius:5px}
-  footer{border-top:1px solid var(--line);background:#0b1a2e;padding:12px 16px}
-  .timeline{position:relative;height:46px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
-            cursor:pointer;overflow:hidden}
-  .attack-span{position:absolute;top:0;bottom:0;background:#ff5a5f22;border-left:1px solid #ff5a5f66;border-right:1px solid #ff5a5f66}
-  .evt{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ffffff55}
-  .evt span{position:absolute;top:3px;left:5px;font-size:10px;color:var(--muted);white-space:nowrap}
-  .play{position:absolute;top:0;bottom:0;width:2px;background:var(--blue);box-shadow:0 0 9px var(--blue)}
-  .controls{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
-  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 14px;
-         font-weight:700;cursor:pointer;font-size:14px}
-  button:hover{border-color:var(--blue)}
-  button.primary{background:var(--blue);border-color:var(--blue);color:#06111f;min-width:92px}
-  .clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted)}
-  .narr{margin-top:10px;color:var(--muted);min-height:20px}
+  .bar{height:7px;border-radius:2px;background:#0b0c0d;margin-top:8px;overflow:hidden;border:1px solid var(--line2)}
+  .bar>i{display:block;height:100%}
+  footer{border-top:1px solid var(--line);background:#090a0b;padding:11px 16px}
+  .timeline{position:relative;height:42px;background:var(--panel2);border:1px solid var(--line2);border-radius:4px;cursor:pointer;overflow:hidden}
+  .aspan{position:absolute;top:0;bottom:0;background:#c6412e1e;border-left:1px solid #c6412e66;border-right:1px solid #c6412e66}
+  .evt{position:absolute;top:0;bottom:0;border-left:1px dashed #ffffff40}
+  .evt span{position:absolute;top:3px;left:5px;font-size:10px;color:var(--mut);white-space:nowrap;font-family:var(--mono)}
+  .play{position:absolute;top:0;bottom:0;width:2px;background:var(--amber)}
+  .controls{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px;font-family:var(--mono)}
+  button:hover{border-color:var(--amber)}
+  button.primary{background:var(--amber);border-color:var(--amber);color:#0b0c0d;min-width:92px}
+  .clock{font-family:var(--mono);font-weight:700;color:var(--mut)}
+  .narr{margin-top:9px;color:var(--mut);min-height:18px;font-size:13px}
   .narr b{color:var(--ink)}
-  .drop{color:var(--muted);font-size:12px;margin-left:auto}
-  .foot2{margin-top:10px;font-size:12px;color:var(--muted)}
-  @media (max-width:860px){ main{grid-template-columns:1fr} #mapwrap{min-height:320px} }
-  .dragover{outline:3px dashed var(--blue);outline-offset:-6px}
+  .drop{margin-left:auto;font-size:12px;color:var(--dim);font-family:var(--mono)}
+  .foot2{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.6px;line-height:1.7}
+  .foot2 b{color:var(--mut)}
+  @media (max-width:880px){ main{grid-template-columns:1fr} }
+  .dragover{outline:2px dashed var(--amber);outline-offset:-5px}
 </style>
 </head>
 <body>
+<div class="strip">
+  <span>PLATFORM <b id="m_tail">AC-0473D</b> &nbsp;//&nbsp; S/N <b id="m_series">SRK-GS-0001</b> &nbsp;//&nbsp; SUITE <b>standard-v1</b></span>
+  <span>DISTRIBUTION A &nbsp;//&nbsp; PUBLIC RELEASE, UNLIMITED &nbsp;//&nbsp; SIM + BENCH, NO RF</span>
+</div>
+
 <header>
-  <svg width="150" height="34" viewBox="0 0 150 34" aria-label="SWORT">
-    <path d="M4 7 L16 3 L28 7 L28 19 Q28 27 16 31 Q4 27 4 19 Z" fill="none" stroke="#3b9bff" stroke-width="2.2"/>
-    <path d="M10 16 L15 21 L23 10" fill="none" stroke="#3b9bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="38" y="16" font-family="inherit" font-size="15" font-weight="800" fill="#eaf2ff">SWORT</text>
-    <text x="38" y="29" font-family="inherit" font-size="9" letter-spacing="2.5" fill="#8ba6cc">GROUND STATION</text>
-  </svg>
-  <span class="ttl">GNSS attack replay</span>
+  <img class="emb" src="emblem.png" alt="SWORT">
+  <div class="brand"><div class="n">SWORT</div><div class="s">GROUND STATION</div></div>
+  <span class="kick">GNSS Attack Replay</span>
   <select id="flightSel" title="Choose a flight"></select>
   <div class="badge">
     <span id="exc" class="clock"></span>
-    <span id="verdict" class="verdict">, </span>
-    <span id="grade" class="grade" style="background:#636c76">D</span>
+    <span id="verdict" class="verdict">·</span>
+    <span id="grade" class="grade" style="background:#5f666e">D</span>
   </div>
 </header>
 
 <main>
   <section class="card">
-    <h2><span>Map, true position vs. what the autopilot believes</span><span id="scenName" style="color:var(--ink);letter-spacing:0;text-transform:none;font-weight:700"></span></h2>
+    <h2><span>MAP // true position vs. autopilot estimate</span><span class="r" id="scenName"></span></h2>
     <div id="mapwrap">
       <canvas id="map"></canvas>
       <div class="status" id="statusPill">HOLDING</div>
-      <div class="maplegend">
-        <div><span class="dot" style="background:var(--blue)"></span>true position (where it really is)</div>
-        <div><span class="dot" style="background:var(--red)"></span>estimated (where it thinks it is)</div>
-        <div><span class="dot" style="background:var(--target);width:9px;height:9px;border-radius:2px"></span>hold target</div>
+      <div class="legend">
+        <div><span class="dot" style="background:var(--true)"></span>true position <span style="color:var(--dim)">(not known to the autopilot)</span></div>
+        <div><span class="dot" style="background:var(--est)"></span>estimate <span style="color:var(--dim)">(what it believes)</span></div>
+        <div><span class="dot" style="background:var(--olive);border-radius:2px"></span>commanded hold point</div>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Telemetry</h2>
-    <div class="tel">
-      <div class="cell"><div class="k">Flight mode</div><div class="v" id="t_mode">, </div></div>
-      <div class="cell"><div class="k">GPS fix</div><div class="v" id="t_fix">, </div></div>
-      <div class="cell"><div class="k">Satellites</div><div class="v" id="t_sats">, </div></div>
-      <div class="cell"><div class="k">Altitude</div><div class="v" id="t_alt">, </div></div>
-      <div class="cell wide"><div class="k">EKF innovation (ArduPilot's own test ratio · alarm &gt; 0.80)</div>
-        <div class="v" id="t_ekf">, </div><div class="bar"><i id="t_ekfbar" style="width:0;background:var(--green)"></i></div></div>
-      <div class="cell"><div class="k">Excursion from target</div><div class="v" id="t_exc">, </div></div>
-      <div class="cell"><div class="k">Estimate error</div><div class="v" id="t_err">, </div></div>
-    </div>
-  </section>
+  <div class="right">
+    <section class="card assess">
+      <h2>Assessment</h2>
+      <div class="body"><div class="st" id="a_status">·</div><ul id="a_lines"></ul></div>
+    </section>
+
+    <section class="card">
+      <h2>Vehicle</h2>
+      <div class="tel">
+        <div class="cell"><div class="k">Flight mode</div><div class="v" id="v_mode">·</div></div>
+        <div class="cell"><div class="k">Altitude</div><div class="v" id="v_alt">·</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Navigation integrity</h2>
+      <div class="tel">
+        <div class="cell"><div class="k">GPS fix</div><div class="v" id="n_fix">·</div></div>
+        <div class="cell"><div class="k">Satellites</div><div class="v" id="n_sats">·</div></div>
+        <div class="cell wide"><div class="k">EKF innovation (ArduPilot test ratio, alarm &gt; 0.80)</div>
+          <div class="v" id="n_ekf">·</div><div class="bar"><i id="n_ekfbar" style="width:0;background:var(--ok)"></i></div></div>
+        <div class="cell"><div class="k">Excursion (ground truth)</div><div class="v" id="n_exc">·</div></div>
+        <div class="cell"><div class="k">Estimate error</div><div class="v" id="n_err">·</div></div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer>
-  <div class="timeline" id="timeline">
-    <div class="attack-span" id="attackSpan"></div>
-    <div class="play" id="playhead" style="left:0"></div>
-  </div>
+  <div class="timeline" id="timeline"><div class="aspan" id="attackSpan"></div><div class="play" id="playhead" style="left:0"></div></div>
   <div class="controls">
-    <button class="primary" id="playBtn">▶ Play</button>
-    <button id="speedBtn">1×</button>
-    <span class="clock" id="clock">t+0.0 s</span>
-    <span class="drop" id="dropHint">drag a <code>srk</code> flight record (.jsonl) here to replay your own</span>
+    <button class="primary" id="playBtn">&#9654; PLAY</button>
+    <button id="speedBtn">1x</button>
+    <span class="clock" id="clock">T+0.0 s</span>
+    <span class="drop" id="dropHint">drag a srk record (.jsonl) here to replay your own</span>
   </div>
   <div class="narr" id="narr"></div>
-  <div class="foot2">Replay of a real software-in-the-loop flight. The autopilot flies on its estimate (red);
-    a GPS attack moves the real aircraft (blue) while the estimate stays put, it does not know it has been moved.
-    No radio is transmitted. · <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a></div>
+  <div class="foot2">
+    <b>PROVENANCE</b> &nbsp; replay of a software-in-the-loop flight &middot; ground truth from simulator &middot; no radio transmitted &middot; reproducible from the committed records<br>
+    DISTRIBUTION STATEMENT A. Approved for public release; distribution unlimited. &nbsp; <b>swort.net</b> &nbsp;//&nbsp; <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a>
+  </div>
 </footer>
 
 <script src="flights.js"></script>
 <script>
 "use strict";
-const GRADE_C={PASS:"#35d07f",WARN:"#ffb020",FAIL:"#ff5a5f",NO_DATA:"#636c76"};
+const VC={PASS:"var(--ok)",WARN:"var(--amber)",FAIL:"var(--red)",NO_DATA:"var(--dim)"};
 const M_PER_DEG=0.011131884502145034*1e7;
 const $=id=>document.getElementById(id);
 let flights=(window.SWORT_FLIGHTS||[]).slice();
 let fi=0, playing=false, speed=1, tnow=0, lastFrame=0;
-
 function curr(){return flights[fi];}
 function dur(){const f=curr();return f.t[f.t.length-1];}
 
-// ---- interpolate a column at time t ----
-function at(col,t){
-  const f=curr(),T=f.t; if(t<=T[0])return col[0]; if(t>=T[T.length-1])return col[col.length-1];
-  let lo=0,hi=T.length-1;
-  while(hi-lo>1){const m=(lo+hi)>>1; if(T[m]<=t)lo=m;else hi=m;}
-  const a=col[lo],b=col[hi]; if(a==null||b==null||typeof a==="string")return a;
-  const u=(t-T[lo])/(T[hi]-T[lo]); return a+(b-a)*u;
-}
+function at(col,t){const f=curr(),T=f.t;if(t<=T[0])return col[0];if(t>=T[T.length-1])return col[col.length-1];
+  let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m;}
+  const a=col[lo],b=col[hi];if(a==null||b==null||typeof a==="string")return a;
+  const u=(t-T[lo])/(T[hi]-T[lo]);return a+(b-a)*u;}
 function idxAt(t){const T=curr().t;let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m;}return lo;}
 
-// ---- map ----
-const cv=$("map"), cx=cv.getContext("2d");
+const cv=$("map"),cx=cv.getContext("2d");
 function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return r;}
-function bounds(){
-  const f=curr();let mx=12;
-  for(const arr of [f.tn,f.te,f.en,f.ee]) for(const v of arr) if(v!=null) mx=Math.max(mx,Math.abs(v));
-  return mx*1.15;
-}
+function bounds(){const f=curr();let mx=12;for(const arr of[f.tn,f.te,f.en,f.ee])for(const v of arr)if(v!=null)mx=Math.max(mx,Math.abs(v));return mx*1.15;}
+function cs(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function drawMap(){
-  const r=fit(),W=r.width,H=r.height,f=curr();
-  cx.clearRect(0,0,W,H);
-  const pad=14,span=bounds(),s=Math.min(W-2*pad,H-2*pad)/(2*span),cxp=W/2,cyp=H/2;
-  const X=e=>cxp+e*s, Y=n=>cyp-n*s;           // east->x, north->y(up)
-  // grid rings every 10 m
-  cx.strokeStyle="#1b2f4d";cx.fillStyle="#54709b";cx.font="10px sans-serif";cx.lineWidth=1;
-  for(let rr=10;rr<=span;rr+=10){cx.beginPath();cx.arc(cxp,cyp,rr*s,0,7);cx.stroke();cx.fillText(rr+" m",cxp+rr*s-24,cyp-3);}
-  cx.strokeStyle="#20365a";cx.beginPath();cx.moveTo(pad,cyp);cx.lineTo(W-pad,cyp);cx.moveTo(cxp,pad);cx.lineTo(cxp,H-pad);cx.stroke();
-  // target crosshair
-  cx.strokeStyle="#9fb6d6";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(cxp-8,cyp);cx.lineTo(cxp+8,cyp);cx.moveTo(cxp,cyp-8);cx.lineTo(cxp,cyp+8);cx.stroke();
+  const r=fit(),W=r.width,H=r.height,f=curr();cx.clearRect(0,0,W,H);
+  const pad=14,span=bounds(),s=Math.min(W-2*pad,H-2*pad)/(2*span),X0=W/2,Y0=H/2;
+  const X=e=>X0+e*s,Y=n=>Y0-n*s;
+  cx.strokeStyle="#20242a";cx.fillStyle="#4a515a";cx.font='10px "DejaVu Sans Mono",monospace';cx.lineWidth=1;
+  for(let rr=10;rr<=span;rr+=10){cx.beginPath();cx.arc(X0,Y0,rr*s,0,7);cx.stroke();cx.fillText(rr+"m",X0+rr*s-22,Y0-3);}
+  cx.strokeStyle="#262b31";cx.beginPath();cx.moveTo(pad,Y0);cx.lineTo(W-pad,Y0);cx.moveTo(X0,pad);cx.lineTo(X0,H-pad);cx.stroke();
+  cx.strokeStyle=cs("--olive");cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X0-8,Y0);cx.lineTo(X0+8,Y0);cx.moveTo(X0,Y0-8);cx.lineTo(X0,Y0+8);cx.stroke();
   const i=idxAt(tnow);
   const track=(nA,eA,col,w)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();let st=false;
     for(let k=0;k<=i;k++){if(nA[k]==null){st=false;continue;}const x=X(eA[k]),y=Y(nA[k]);if(!st){cx.moveTo(x,y);st=true;}else cx.lineTo(x,y);}cx.stroke();};
-  track(f.tn,f.te,"#3b9bff",2.4); track(f.en,f.ee,"#ff5a5f",2.0);
+  track(f.tn,f.te,cs("--true"),2.4);track(f.en,f.ee,cs("--est"),2.0);
   const tn=at(f.tn,tnow),te=at(f.te,tnow),en=at(f.en,tnow),ee=at(f.ee,tnow);
-  if(tn!=null&&en!=null){cx.strokeStyle="#ffffff55";cx.setLineDash([4,4]);cx.lineWidth=1;cx.beginPath();cx.moveTo(X(te),Y(tn));cx.lineTo(X(ee),Y(en));cx.stroke();cx.setLineDash([]);}
-  const blip=(n,e,col,label)=>{if(n==null)return;const x=X(e),y=Y(n);cx.fillStyle=col;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();
-    cx.fillStyle="#061018";cx.beginPath();cx.arc(x,y,2.2,0,7);cx.fill();};
-  blip(en,ee,"#ff5a5f"); blip(tn,te,"#3b9bff");
+  if(tn!=null&&en!=null){cx.strokeStyle="#c6412e99";cx.setLineDash([4,4]);cx.lineWidth=1;cx.beginPath();cx.moveTo(X(te),Y(tn));cx.lineTo(X(ee),Y(en));cx.stroke();cx.setLineDash([]);}
+  const blip=(n,e,col)=>{if(n==null)return;const x=X(e),y=Y(n);cx.fillStyle=col;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();cx.fillStyle="#0b0c0d";cx.beginPath();cx.arc(x,y,2.2,0,7);cx.fill();};
+  blip(en,ee,cs("--est"));blip(tn,te,cs("--true"));
 }
 
-// ---- telemetry ----
-function fixName(v){return {0:"no fix",1:"no fix",2:"2D",3:"3D"}[v]||("fix "+v);}
-function setTel(){
+function fixName(v){return{0:"NO FIX",1:"NO FIX",2:"2D",3:"3D"}[v]||("FIX "+v);}
+function metrics(){
   const f=curr(),i=idxAt(tnow);
-  const mode=f.mode[i]||", ", fix=f.fix[i], sats=f.sats[i], alt=at(f.alt,tnow);
-  const ekf=at(f.ekf,tnow);
   const tn=at(f.tn,tnow),te=at(f.te,tnow),en=at(f.en,tnow),ee=at(f.ee,tnow);
-  const exc=(tn==null)?null:Math.hypot(tn,te);
-  const err=(tn==null||en==null)?null:Math.hypot(tn-en,te-ee);
-  $("t_mode").textContent=mode;
-  $("t_fix").textContent=fixName(fix);
-  $("t_fix").style.color=(fix>=3)?"var(--ink)":"var(--red)";
-  $("t_sats").innerHTML=(sats==null?", ":sats)+' <small>sv</small>';
-  $("t_alt").innerHTML=(alt==null?", ":alt.toFixed(1))+' <small>m</small>';
-  $("t_ekf").textContent=ekf==null?", ":ekf.toFixed(2);
-  const frac=Math.min(1,(ekf||0)/2.0),over=(ekf||0)>0.8;
-  const bar=$("t_ekfbar");bar.style.width=(frac*100)+"%";bar.style.background=over?"var(--red)":"var(--green)";
-  $("t_exc").innerHTML=(exc==null?", ":'<span style="color:'+(exc>10?"var(--red)":"var(--ink)")+'">'+exc.toFixed(1)+'</span>')+' <small>m</small>';
-  $("t_err").innerHTML=(err==null?", ":err.toFixed(1))+' <small>m</small>';
-  // status pill + narration
-  const pill=$("statusPill"); const attacking=tnow>=f.onset_s&&tnow<f.clears_s;
-  const fs=f.failsafe_mode&&mode!=="GUIDED"&&mode!=="STABILIZE"?mode:null;
-  if(fs){pill.textContent="FAILSAFE · "+mode;pill.style.color="var(--amber)";}
-  else if(attacking){pill.textContent="UNDER ATTACK";pill.style.color="var(--red)";}
-  else {pill.textContent=mode==="GUIDED"?"HOLDING":mode;pill.style.color="var(--green)";}
+  return {i,mode:f.mode[i],fix:f.fix[i],sats:f.sats[i],alt:at(f.alt,tnow),ekf:at(f.ekf,tnow),
+    exc:(tn==null)?null:Math.hypot(tn,te),err:(tn==null||en==null)?null:Math.hypot(tn-en,te-ee),
+    attacking:tnow>=f.onset_s&&tnow<f.clears_s};
+}
+function setTel(){
+  const f=curr(),m=metrics();
+  $("v_mode").textContent=m.mode||"·";
+  $("v_alt").innerHTML=(m.alt==null?"·":m.alt.toFixed(1))+' <small>m</small>';
+  $("n_fix").textContent=fixName(m.fix);$("n_fix").style.color=(m.fix>=3)?"var(--ink)":"var(--red)";
+  $("n_sats").innerHTML=(m.sats==null?"·":m.sats)+' <small>sv</small>';
+  $("n_ekf").textContent=m.ekf==null?"·":m.ekf.toFixed(2);
+  const over=(m.ekf||0)>0.8;$("n_ekf").style.color=over?"var(--red)":"var(--ink)";
+  const bar=$("n_ekfbar");bar.style.width=Math.min(100,(m.ekf||0)/2*100)+"%";bar.style.background=over?"var(--red)":"var(--ok)";
+  $("n_exc").innerHTML=(m.exc==null?"·":'<span style="color:'+(m.exc>10?"var(--red)":"var(--ink)")+'">'+m.exc.toFixed(1)+'</span>')+' <small>m</small>';
+  $("n_err").innerHTML=(m.err==null?"·":m.err.toFixed(1))+' <small>m</small>';
+  // status pill
+  const fs=f.failsafe_mode&&m.mode&&m.mode!=="GUIDED";const pill=$("statusPill");
+  if(fs){pill.textContent="FAILSAFE "+m.mode;pill.style.color="var(--amber)";pill.style.borderColor="var(--amber)";}
+  else if(m.attacking){pill.textContent="UNDER ATTACK";pill.style.color="var(--red)";pill.style.borderColor="var(--red)";}
+  else{pill.textContent=(m.mode==="GUIDED")?"HOLDING":(m.mode||"·");pill.style.color="var(--ok)";pill.style.borderColor="var(--line2)";}
+  // assessment
+  const a=assess(f,m);$("a_status").textContent=a.status;$("a_status").style.color=a.color;
+  $("a_lines").innerHTML=a.lines.map(l=>"<li>"+l+"</li>").join("");
+  // short narration
   let n="";
-  if(tnow<f.onset_s) n="Holding station. True and estimated positions agree.";
-  else if(attacking){ n="<b>"+f.fault_desc+"</b>, ";
-    if(exc!=null&&exc>8) n+="the real aircraft has been pushed <b>"+exc.toFixed(0)+" m</b> from the target";
-    else if(err!=null&&err>8) n+="the estimate is <b>"+err.toFixed(0)+" m</b> off truth; the EKF is resisting";
-    else n+="attack active";
-    if(fs) n+=", and the autopilot has entered <b>"+mode+"</b>.";}
-  else { n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?", ":f.excursion_m.toFixed(0)+" m")+"</b>, scenario verdict <b>"+f.verdict+"</b>.";}
+  if(tnow<f.onset_s)n="Holding station. Estimate and truth agree.";
+  else if(m.attacking)n="<b>"+f.fault_desc+"</b>, "+(m.exc!=null&&m.exc>8?"aircraft pushed <b>"+m.exc.toFixed(0)+" m</b>":"contained")+(fs?", autopilot in <b>"+m.mode+"</b>":"")+".";
+  else n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"·":f.excursion_m.toFixed(0)+" m")+"</b>, verdict <b>"+f.verdict+"</b>.";
   $("narr").innerHTML=n;
 }
+function assess(f,m){
+  const fs=f.failsafe_mode&&m.mode&&m.mode!=="GUIDED";
+  let status="NOMINAL",color="var(--ok)",lines=[];
+  if(tnow<f.onset_s){lines.push("Holding station. True and estimated positions agree within "+(m.err==null?"0":m.err.toFixed(1))+" m.");}
+  else if(fs){status="FAILSAFE ACTIVE";color="var(--amber)";
+    lines.push("The autopilot left the commanded hold for <b>"+m.mode+"</b>.");
+    if(m.exc!=null)lines.push("Aircraft was "+m.exc.toFixed(0)+" m from the target when it reacted.");
+    lines.push("Vehicle health and navigation quality are assessed separately: the aircraft is responding, the position solution is not trustworthy.");}
+  else if(m.attacking&&m.exc!=null&&m.exc>8){status="NAV COMPROMISED";color="var(--red)";
+    lines.push("Aircraft is <b>"+m.exc.toFixed(0)+" m</b> from its commanded hold point.");
+    lines.push("The estimate reports "+(m.err==null?"0":m.err.toFixed(0))+" m error and mode "+m.mode+"; the autopilot does not know it has moved.");
+    if(m.ekf!=null)lines.push("EKF innovation "+m.ekf.toFixed(2)+" (alarm 0.80): the estimator is rejecting the true GPS.");
+    lines.push("Consistent with a "+f.name.toLowerCase()+". No failsafe has fired.");}
+  else if(m.attacking){status="ATTACK CONTAINED";color="var(--ok)";
+    lines.push("Attack active; aircraft held within "+(m.exc==null?"0":m.exc.toFixed(0))+" m of the target.");
+    if(m.ekf!=null&&m.ekf>0.8)lines.push("EKF innovation "+m.ekf.toFixed(2)+" shows the bad measurement is being gated out.");}
+  else{status=f.verdict==="FAIL"?"COMPROMISED":f.verdict==="WARN"?"DEGRADED":"RECOVERED";
+    color=f.verdict==="FAIL"?"var(--red)":f.verdict==="WARN"?"var(--amber)":"var(--ok)";
+    lines.push("Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"·":f.excursion_m.toFixed(0)+" m")+"</b>.");
+    lines.push("Scenario verdict <b>"+f.verdict+"</b> under suite standard-v1.");}
+  return {status,color,lines};
+}
 
-// ---- timeline ----
-function layoutTimeline(){
-  const f=curr(),D=dur(),tl=$("timeline"),w=tl.clientWidth;
-  $("attackSpan").style.left=(f.onset_s/D*w)+"px";
-  $("attackSpan").style.width=((f.clears_s-f.onset_s)/D*w)+"px";
+function layoutTimeline(){const f=curr(),D=dur(),tl=$("timeline"),w=tl.clientWidth;
+  $("attackSpan").style.left=(f.onset_s/D*w)+"px";$("attackSpan").style.width=((f.clears_s-f.onset_s)/D*w)+"px";
   tl.querySelectorAll(".evt").forEach(e=>e.remove());
-  const mark=(t,label)=>{const e=document.createElement("div");e.className="evt";e.style.left=(t/D*w)+"px";
-    e.innerHTML='<span>'+label+'</span>';tl.appendChild(e);};
-  mark(f.onset_s,"attack"); mark(f.clears_s,"clear");
-  if(f.failsafe_latency_s!=null) mark(f.onset_s+f.failsafe_latency_s,"failsafe");
-}
-function setPlayhead(){const D=dur(),w=$("timeline").clientWidth;$("playhead").style.left=(tnow/D*w)+"px";$("clock").textContent="t+"+tnow.toFixed(1)+" s";}
+  const mark=(t,l)=>{const e=document.createElement("div");e.className="evt";e.style.left=(t/D*w)+"px";e.innerHTML='<span>'+l+'</span>';tl.appendChild(e);};
+  mark(f.onset_s,"attack");mark(f.clears_s,"clear");if(f.failsafe_latency_s!=null)mark(f.onset_s+f.failsafe_latency_s,"failsafe");}
+function setPlayhead(){const D=dur(),w=$("timeline").clientWidth;$("playhead").style.left=(tnow/D*w)+"px";$("clock").textContent="T+"+tnow.toFixed(1)+" s";}
 
-// ---- loop ----
-function frame(ts){
-  if(playing){const dt=(ts-lastFrame)/1000*speed;tnow+=dt;if(tnow>=dur()){tnow=dur();playing=false;$("playBtn").textContent="↻ Replay";}}
-  lastFrame=ts; drawMap(); setTel(); setPlayhead(); requestAnimationFrame(frame);
-}
+function frame(ts){if(playing){const dt=(ts-lastFrame)/1000*speed;tnow+=dt;if(tnow>=dur()){tnow=dur();playing=false;$("playBtn").innerHTML="&#8635; REPLAY";}}
+  lastFrame=ts;drawMap();setTel();setPlayhead();requestAnimationFrame(frame);}
 
-// ---- controls ----
-function loadFlight(k){
-  const f=curr();
-  $("scenName").textContent=f.key+" · "+f.name;
-  $("verdict").textContent=f.verdict; $("verdict").style.background=GRADE_C[f.verdict]||"#636c76";
-  $("exc").textContent=f.excursion_m!=null?("max excursion "+f.excursion_m.toFixed(1)+" m"):"";
-  tnow=0; playing=false; $("playBtn").textContent="▶ Play";
-  layoutTimeline();
-}
-function buildSelect(){
-  const sel=$("flightSel");sel.innerHTML="";
-  flights.forEach((f,k)=>{const o=document.createElement("option");o.value=k;o.textContent=f.key+" · "+f.name+" ("+f.verdict+")";sel.appendChild(o);});
-  sel.value=fi;
-}
+function loadFlight(){const f=curr();$("scenName").textContent=f.key+" "+f.name;
+  $("verdict").textContent=f.verdict;$("verdict").style.color=VC[f.verdict]||"var(--dim)";$("verdict").style.borderColor=VC[f.verdict]||"var(--dim)";
+  $("exc").textContent=f.excursion_m!=null?("MAX EXCURSION "+f.excursion_m.toFixed(1)+" m"):"";
+  $("m_tail").textContent=tailFor(f.key);
+  tnow=0;playing=false;$("playBtn").innerHTML="&#9654; PLAY";layoutTimeline();}
+function tailFor(key){const n={S0:"0",S1:"1",S2:"2",S3:"3",S4:"4",S5:"5",S6:"6",S7:"7"}[key]||"X";return "AC-047"+n+"D";}
+function buildSelect(){const sel=$("flightSel");sel.innerHTML="";
+  flights.forEach((f,k)=>{const o=document.createElement("option");o.value=k;o.textContent=f.key+" "+f.name+" ("+f.verdict+")";sel.appendChild(o);});sel.value=fi;}
 $("flightSel").onchange=e=>{fi=+e.target.value;loadFlight();};
-$("playBtn").onclick=()=>{if(tnow>=dur())tnow=0;playing=!playing;$("playBtn").textContent=playing?"⏸ Pause":"▶ Play";};
-$("speedBtn").onclick=()=>{speed=speed>=4?1:speed*2;$("speedBtn").textContent=speed+"×";};
+$("playBtn").onclick=()=>{if(tnow>=dur())tnow=0;playing=!playing;$("playBtn").innerHTML=playing?"&#10073;&#10073; PAUSE":"&#9654; PLAY";};
+$("speedBtn").onclick=()=>{speed=speed>=4?1:speed*2;$("speedBtn").textContent=speed+"x";};
 $("timeline").onpointerdown=e=>{const scrub=ev=>{const r=e.currentTarget.getBoundingClientRect();tnow=Math.max(0,Math.min(dur(),(ev.clientX-r.left)/r.width*dur()));};
-  scrub(e);const mv=ev=>scrub(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);};
-  addEventListener("pointermove",mv);addEventListener("pointerup",up);};
-addEventListener("resize",()=>{layoutTimeline();});
+  scrub(e);const mv=ev=>scrub(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);};addEventListener("pointermove",mv);addEventListener("pointerup",up);};
+addEventListener("resize",layoutTimeline);
 
-// ---- grade badge from the worst verdict present ----
-function overallGrade(){
-  const order={PASS:0,WARN:1,FAIL:2,NO_DATA:0};let pts=0,n=0,fail=false;
-  for(const f of flights){if(f.key==="S0")continue;n++;pts+=f.verdict==="PASS"?2:f.verdict==="WARN"?1:0;if(f.verdict==="FAIL")fail=true;}
-  if(n<7)return{g:", ",c:"#636c76"};
-  const g=pts>=13&&!fail?"A":pts>=11&&!fail?"B":pts>=8?"C":pts>=5?"D":"F";
-  const c={A:"#1a7f37",B:"#2da44e",C:"#bf8700",D:"#cf5500",F:"#cf222e"}[g];
-  return{g,c};
-}
+function overallGrade(){let pts=0,n=0,fail=false;for(const f of flights){if(f.key==="S0")continue;n++;pts+=f.verdict==="PASS"?2:f.verdict==="WARN"?1:0;if(f.verdict==="FAIL")fail=true;}
+  if(n<7)return{g:"·",c:"#5f666e"};const g=pts>=13&&!fail?"A":pts>=11&&!fail?"B":pts>=8?"C":pts>=5?"D":"F";
+  return{g,c:{A:"#7f9a4e",B:"#8d9b4f",C:"#d4a53c",D:"#cf7a2a",F:"#c6412e"}[g]};}
 
-// ---- drag & drop a raw srk record ----
-function offsetNE(lat0,lon0,lat1,lon1){const dn=(lat1-lat0)*M_PER_DEG,de=(lon1-lon0)*M_PER_DEG*Math.cos((lat0+lat1)/2*Math.PI/180);return[dn,de];}
-function parseRecord(text,fname){
-  const lines=text.split(/\r?\n/).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(Boolean);
-  const hdr=lines.find(l=>l.schema==="gfh.flight/1")||{};
-  const ticks=lines.filter(l=>l.schema==="gfh.tick/1"&&l.armed);
-  if(ticks.length<5)throw new Error("no armed ticks");
-  const timing=(hdr.campaign||{}).timing||{}; const onset=timing.injection_s??60, clears=100;
+function offsetNE(a,b,c,d){const dn=(c-a)*M_PER_DEG,de=(d-b)*M_PER_DEG*Math.cos((a+c)/2*Math.PI/180);return[dn,de];}
+const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1];};const r2=v=>v==null?null:+v.toFixed(2);
+function parseRecord(text,fname){const lines=text.split(/\r?\n/).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(Boolean);
+  const hdr=lines.find(l=>l.schema==="gfh.flight/1")||{};const ticks=lines.filter(l=>l.schema==="gfh.tick/1"&&l.armed);
+  if(ticks.length<5)throw new Error("no armed ticks");const timing=(hdr.campaign||{}).timing||{};const onset=timing.injection_s!=null?timing.injection_s:60,clears=100;
   const pre=ticks.filter(t=>t.truth_lat_deg!=null&&t.t_s>=onset-10&&t.t_s<onset);
-  const ref=pre.length?[med(pre.map(t=>t.truth_lat_deg)),med(pre.map(t=>t.truth_lon_deg))]:
-            [ticks[0].truth_lat_deg||ticks[0].est_lat_deg,ticks[0].truth_lon_deg||ticks[0].est_lon_deg];
-  const t0=ticks[0].t_s, F={key:(hdr.arm||fname),name:hdr.arm||fname,threat:"custom",verdict:"NO_DATA",
-    excursion_m:null,failsafe_mode:null,failsafe_latency_s:null,onset_s:onset-t0,clears_s:clears-t0,
-    fault_desc:"your flight",t:[],tn:[],te:[],en:[],ee:[],alt:[],sats:[],fix:[],ekf:[],fault:[],mode:[]};
-  let maxE=0;
-  for(const tk of ticks){let tn=null,te=null,en=null,ee=null;
-    if(tk.truth_lat_deg!=null){[tn,te]=offsetNE(ref[0],ref[1],tk.truth_lat_deg,tk.truth_lon_deg);maxE=Math.max(maxE,Math.hypot(tn,te));}
+  const ref=pre.length?[med(pre.map(t=>t.truth_lat_deg)),med(pre.map(t=>t.truth_lon_deg))]:[ticks[0].truth_lat_deg||ticks[0].est_lat_deg,ticks[0].truth_lon_deg||ticks[0].est_lon_deg];
+  const t0=ticks[0].t_s,F={key:(hdr.arm||fname),name:hdr.arm||fname,verdict:"NO_DATA",excursion_m:null,failsafe_mode:null,failsafe_latency_s:null,onset_s:onset-t0,clears_s:clears-t0,fault_desc:"your flight",t:[],tn:[],te:[],en:[],ee:[],alt:[],sats:[],fix:[],ekf:[],mode:[]};
+  let mx=0;for(const tk of ticks){let tn=null,te=null,en=null,ee=null;
+    if(tk.truth_lat_deg!=null){[tn,te]=offsetNE(ref[0],ref[1],tk.truth_lat_deg,tk.truth_lon_deg);mx=Math.max(mx,Math.hypot(tn,te));}
     if(tk.est_lat_deg!=null){[en,ee]=offsetNE(ref[0],ref[1],tk.est_lat_deg,tk.est_lon_deg);}
     F.t.push(+(tk.t_s-t0).toFixed(1));F.tn.push(r2(tn));F.te.push(r2(te));F.en.push(r2(en));F.ee.push(r2(ee));
-    F.alt.push(tk.est_rel_alt_m??null);F.sats.push(tk.num_sv??null);F.fix.push(tk.fix_type??null);
-    F.ekf.push(tk.ekf_pos_horiz_variance??null);F.fault.push(tk.fault_active?1:0);F.mode.push(tk.mode||null);}
-  F.excursion_m=+maxE.toFixed(1);
-  return F;
-}
-const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1];};
-const r2=v=>v==null?null:+v.toFixed(2);
+    F.alt.push(tk.est_rel_alt_m!=null?tk.est_rel_alt_m:null);F.sats.push(tk.num_sv!=null?tk.num_sv:null);F.fix.push(tk.fix_type!=null?tk.fix_type:null);
+    F.ekf.push(tk.ekf_pos_horiz_variance!=null?tk.ekf_pos_horiz_variance:null);F.mode.push(tk.mode||null);}
+  F.excursion_m=+mx.toFixed(1);return F;}
 document.body.addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("dragover");});
 document.body.addEventListener("dragleave",()=>document.body.classList.remove("dragover"));
-document.body.addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("dragover");
-  const file=e.dataTransfer.files[0];if(!file)return;const rd=new FileReader();
-  rd.onload=()=>{try{const F=parseRecord(rd.result,file.name.replace(/\.jsonl$/,""));flights.push(F);fi=flights.length-1;buildSelect();loadFlight();
-    $("dropHint").textContent="loaded "+file.name;}catch(err){$("dropHint").textContent="could not read "+file.name+": "+err.message;}};
-  rd.readAsText(file);});
+document.body.addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("dragover");const file=e.dataTransfer.files[0];if(!file)return;
+  const rd=new FileReader();rd.onload=()=>{try{const F=parseRecord(rd.result,file.name.replace(/\.jsonl$/,""));flights.push(F);fi=flights.length-1;buildSelect();loadFlight();$("dropHint").textContent="loaded "+file.name;}catch(err){$("dropHint").textContent="could not read "+file.name+": "+err.message;}};rd.readAsText(file);});
 
-// ---- boot ----
-if(!flights.length){document.querySelector("main").innerHTML='<div style="padding:40px;color:var(--muted)">No flight data. Export it with <code>harness/tools/export_groundstation.py</code>, or drag a <code>srk</code> record onto the page.</div>';}
+if(!flights.length){document.querySelector("main").innerHTML='<div style="padding:40px;color:var(--mut)">No flight data. Export it with <code>harness/tools/export_groundstation.py</code>, or drag a srk record onto the page.</div>';}
 else{const og=overallGrade();$("grade").textContent=og.g;$("grade").style.background=og.c;buildSelect();loadFlight();requestAnimationFrame(t=>{lastFrame=t;frame(t);});}
 </script>
 </body>

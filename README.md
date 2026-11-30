@@ -105,9 +105,12 @@ gfh capture flight.ubx                   # link health and receiver integrity, n
 ## Watch it: the Ground Station
 
 Open [`groundstation/index.html`](groundstation/) in any browser (no install,
-no network). Pick a flight, press play, and watch the real aircraft (blue)
-move while the autopilot's estimate (red) stays put. It ships with all eight
-flights loaded, and you can drag any `srk` record onto it to replay your own.
+no network). Pick a flight, press play, and watch the real aircraft (white)
+move while the autopilot's estimate (amber) stays put. Alongside the map it
+reads out an evidence-backed assessment, the vehicle state, and the
+navigation integrity separately, the way a real ground station would. It
+ships with all eight flights loaded, and you can drag any `srk` record onto
+it to replay your own.
 
 <p align="center">
   <img src="docs/figures/groundstation.png" alt="SWORT Ground Station" width="88%">
