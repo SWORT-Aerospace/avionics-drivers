@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 (2026-11-30)
+
+Adds the **SWORT Ground Station** — a self-contained web replay of a GNSS
+attack flight, SWORT's answer to a vendor ground station (compare AheadX
+SPACE UAV), built around the one view that matters for resilience: the true
+aircraft position versus what its autopilot believes.
+
+- `groundstation/index.html`: a single-file browser app (no install, no
+  network) with a true-vs-estimated track map, live telemetry (mode, fix,
+  satellites, altitude, EKF innovation vs the 0.80 alarm, excursion, estimate
+  error), a scrub timeline marking attack/failsafe/clear, and per-moment
+  narration. Drag any `srk` record onto it to replay your own flight.
+- `harness/tools/export_groundstation.py`: turns flight records into the
+  compact `flights.js` the app reads, with positions resolved to metres from
+  the hold point. Ships all eight `standard-v1` flights pre-loaded.
+- A `pages` workflow to publish the station to GitHub Pages on demand.
+- Exporter test; README and `groundstation/README.md`.
+
 ## 0.3.0 (2026-11-30)
 
 Turns the fault engine into a product: the **SWORT GNSS Resilience Kit**, a

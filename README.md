@@ -88,6 +88,24 @@ tar xzf results/standard-v1/arducopter-4.7.3-sitl/records.tar.gz -C /tmp/run
 srk score /tmp/run --vehicle "ArduCopter 4.7.3"      # prints the same D grade
 ```
 
+## Watch it — the Ground Station
+
+A GNSS attack is abstract until you see it. The **SWORT Ground Station**
+([`groundstation/`](groundstation/)) is a self-contained web app — open
+`index.html` in any browser, no install, no network — that replays a flight
+and shows the one thing that matters: where the aircraft *really is* (blue)
+versus where its autopilot *thinks it is* (red).
+
+<p align="center">
+  <img src="docs/figures/groundstation.png" alt="SWORT Ground Station replaying a slow-drift spoof" width="90%">
+</p>
+
+Pick a scenario, press play, and watch a slow spoof walk the real aircraft
+79 m off target while the autopilot holds GUIDED, serenely believing it is on
+station — even as its own EKF innovation reads 3.65, far past alarm. Drag in
+your own `srk` record to replay your flight. It ships with all eight
+`standard-v1` flights loaded.
+
 ## The standard suite — `standard-v1`
 
 Every scenario flies in **position hold** (how a loiter or a waypoint mission

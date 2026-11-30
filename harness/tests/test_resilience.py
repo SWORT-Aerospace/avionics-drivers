@@ -155,3 +155,37 @@ def test_cli_score_and_report(tmp_path, capsys):
 
 def test_cli_score_empty_is_error(tmp_path):
     assert srk_cli.main(["score", str(tmp_path)]) == 1
+
+
+def test_groundstation_export(tmp_path):
+    import importlib.util
+    import json
+    import re
+    from pathlib import Path
+
+    _write_run(tmp_path, {"S0": 0.3, "S4": 50, "S5": 120})
+    tool = Path(__file__).resolve().parents[1] / "tools" / "export_groundstation.py"
+    spec = importlib.util.spec_from_file_location("export_gs", tool)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    from gnss_fault_harness.record import read_flight
+    fl = read_flight(tmp_path / "S4" / "flight_0.jsonl")
+    ex = mod.export_flight(fl, "S4")
+    assert ex["key"] == "S4" and ex["verdict"] == "FAIL"
+    # true and estimated tracks diverge during the attack; lengths line up
+    assert len(ex["t"]) == len(ex["tn"]) == len(ex["en"]) == len(ex["mode"])
+    assert max(abs(v) for v in ex["tn"] if v is not None) > 10  # the aircraft moved
+
+    out = tmp_path / "flights.js"
+    import sys
+    argv = sys.argv
+    try:
+        sys.argv = ["x", str(tmp_path), "--out", str(out), "--one-per-scenario"]
+        mod.main()
+    finally:
+        sys.argv = argv
+    text = out.read_text()
+    assert text.startswith("// SPDX-License-Identifier: Apache-2.0")
+    data = json.loads(re.search(r"= (\[.*\]);", text, re.S).group(1))
+    assert {f["key"] for f in data} == {"S0", "S4", "S5"}

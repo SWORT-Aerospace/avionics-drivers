@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 SWORT LLC
+#
+# Publish the SWORT Ground Station to GitHub Pages.
+# Manual: enable Pages (Settings -> Pages -> Source: GitHub Actions), then run
+# this workflow. It serves the static groundstation/ directory; nothing is built.
+name: pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: landing redirect to the ground station
+        run: |
+          mkdir -p _site
+          cp -r groundstation/* _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
