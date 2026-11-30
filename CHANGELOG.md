@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.0 (2026-11-30)
+
+Turns the fault engine into a product: the **SWORT GNSS Resilience Kit**, a
+GPS crash-test bench that grades an aircraft's autopilot, not a monitor. This
+is the deliberate split from CSIA — a tester, not a watcher.
+
+- `srk` CLI: `list`, `test`, `score`, `report`.
+- `standard-v1` frozen scenario suite (S0–S7): GPS loss, link degradation,
+  constellation starvation, position jump, slow/fast drift spoof, jamming.
+  All fly in position hold, where a GPS attack actually moves the aircraft.
+- Vehicle-response scoring from the simulator's ground truth: physical
+  excursion, estimate error, EKF innovation peak, failsafe mode and latency,
+  recovery. A/B/C/D/F grade over the seven threat scenarios.
+- Self-contained HTML scorecard with grade badge, per-scenario explanations,
+  logo and embedded figures; reproducible figure generator.
+- **Real result committed.** The full suite was flown against ArduCopter
+  4.7.3 SITL (built from source): grade **D** — spoof scenarios fly the stock
+  autopilot 50–120 m off with no failsafe. Records, scorecard and figures in
+  `results/standard-v1/arducopter-4.7.3-sitl/`.
+- Logo and banner assets; `CITATION.cff`; `SCENARIOS.md` (suite spec) and
+  `COMMERCIAL.md` (offering). README re-led around the product.
+- 15 resilience tests (suite definition, response scoring by hand, grading,
+  CLI); the `sitl` CI workflow now flies the suite and uploads the scorecard.
+- The position hold was changed from a zero-velocity command to a true
+  position target after a review found the velocity hold hid the danger of
+  position spoofing — the exact weakness the kit exists to expose.
+
 ## 0.2.0 (2026-11-29)
 
 Adds the GNSS fault harness and releases the repository under Apache-2.0.

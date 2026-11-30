@@ -363,13 +363,22 @@ class Pilot:
                 self.phase = "arm"
         elif self.phase == "fly" and self._due(t, 0.2):
             if self.pattern == "hold":
-                vn = ve = 0.0
+                # Hold the launch point by POSITION, not by commanding zero
+                # velocity: the launch is a vertical climb, so the hold point
+                # is local NED (0, 0, -alt) relative to the EKF origin. This
+                # is how a loiter or a waypoint mission holds station, so a
+                # spoof that shifts the estimate physically flies the aircraft
+                # -- which is the danger the test must expose. type_mask 3576
+                # uses position x,y,z and ignores velocity, accel and yaw.
+                m.mav.set_position_target_local_ned_send(
+                    0, m.target_system, m.target_component, mav.MAV_FRAME_LOCAL_NED,
+                    0b0000110111111000, 0.0, 0.0, -TAKEOFF_ALT_M, 0, 0, 0, 0, 0, 0, 0, 0)
             else:
                 leg = int((t - self.fly_t0) / 8) % 4
                 vn, ve = ((4, 0), (0, 4), (-4, 0), (0, -4))[leg]
-            m.mav.set_position_target_local_ned_send(
-                0, m.target_system, m.target_component, mav.MAV_FRAME_LOCAL_NED,
-                0b0000111111000111, 0, 0, 0, vn, ve, 0, 0, 0, 0, 0, 0)
+                m.mav.set_position_target_local_ned_send(
+                    0, m.target_system, m.target_component, mav.MAV_FRAME_LOCAL_NED,
+                    0b0000111111000111, 0, 0, 0, vn, ve, 0, 0, 0, 0, 0, 0)
 
 
 # ---- one flight --------------------------------------------------------------------

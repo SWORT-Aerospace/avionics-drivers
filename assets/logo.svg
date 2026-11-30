@@ -1,0 +1,15 @@
+<svg width="420" height="96" viewBox="0 0 420 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SWORT Resilience Kit">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1273e6"/>
+      <stop offset="1" stop-color="#0a4da3"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(14,12)">
+    <path d="M12 4 L40 -4 L68 4 L68 36 Q68 58 40 70 Q12 58 12 36 Z" fill="url(#g)"/>
+    <path d="M24 34 L35 45 L56 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="100" y="44" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="30" font-weight="800" fill="#0b1b33">SWORT</text>
+  <text x="222" y="44" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="30" font-weight="300" fill="#0b63ce">Resilience</text>
+  <text x="100" y="70" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="13" letter-spacing="5.5" fill="#5b6b82">GNSS RESILIENCE KIT</text>
+</svg>

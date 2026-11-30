@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use the SWORT GNSS Resilience Kit, please cite it as below."
+title: "SWORT GNSS Resilience Kit"
+abstract: >-
+  An open bench and software-in-the-loop test kit that measures how an
+  autonomous aircraft's autopilot responds to GNSS degradation and spoofing,
+  producing a reproducible resilience grade. Includes portable C11 sensor
+  drivers (IMU, barometer, u-blox UBX) and a detector-agnostic fault-injection
+  engine.
+type: software
+authors:
+  - name: "SWORT Aerospace (SWORT LLC)"
+    website: "https://swort.net"
+repository-code: "https://github.com/SWORT-Aerospace/avionics-drivers"
+license: Apache-2.0
+version: "0.3.0"
+date-released: "2026-11-30"
+keywords:
+  - GNSS
+  - GPS spoofing
+  - resilience testing
+  - autopilot
+  - ArduPilot
+  - avionics
+  - software-in-the-loop

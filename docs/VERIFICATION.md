@@ -60,22 +60,42 @@ The protocol double (`harness/tests/fake_autopilot.py`) is a test fixture,
 not a simulator. Its estimator is deliberately crude. Nothing it produces is
 evidence about ArduPilot or about any detector.
 
+## Verified: resilience suite
+
+| Claim | Method | Where |
+|---|---|---|
+| The `standard-v1` suite is frozen, complete (S0–S7), and deterministically hashed | Direct | `test_resilience.py::test_suite_is_frozen_and_complete` |
+| Scenarios fly in position hold, with coherent pass/fail thresholds | Direct | `test_scenarios_fly_in_position_hold`, `test_every_scenario_has_coherent_thresholds` |
+| Vehicle-response scoring: contained attack passes, large excursion fails, a failsafe caps at WARN, non-recovery blocks a clean pass, no hold reference is NO_DATA | Hand-built hold flights with known excursions | `test_resilience.py` response tests |
+| Grading: all-contained → A; the stock-autopilot pattern → D; dirty baseline → invalid | Hand-built scorecards | `test_grade_*`, `test_invalid_when_baseline_dirty` |
+| `srk list` / `score` / `report` | Synthetic runs | `test_cli_*` |
+| **The suite flown against a real ArduCopter 4.7.3 SITL** gives grade D, with the documented spoof-failure pattern | Three sites, built-from-source binary | [`results/standard-v1/arducopter-4.7.3-sitl/`](../results/standard-v1/arducopter-4.7.3-sitl/) |
+
+The committed sample run is real: a from-source ArduCopter 4.7.3 SITL binary,
+flown through the full suite. The `sitl` CI workflow rebuilds that binary and
+re-flies the suite on a clean runner, uploading the scorecard.
+
 ## Not yet verified
 
 These are open, in roughly the order they should close.
 
-**Harness**
+**Resilience kit / harness**
 
-A. **No real ArduPilot binary has been flown by this package.** The
-   protocol double proves the harness's side of the conversation; only a
-   real binary proves ArduPilot's. To close: run the manual `sitl` CI
-   workflow, which builds Copter-4.7.3 and runs `harness/tests/test_sitl.py`,
-   then fly `coverage_map.toml` and commit the records and scores.
-B. **ArduCopter 3.3 under this package.** The CSIA research scripts flew
-   3.3. This package is a rewrite and has not.
-C. **The 4.7.3 parameter names and units** were read from the 4.7.3 source
-   (`libraries/SITL/SIM_GPS.cpp`) and are confirmed only by item A.
-D. **Behaviour of `SIM_GPS1_JAM`** has been read from source, not observed.
+A. **ArduCopter 3.3 and PX4 under this package.** Verified against ArduCopter
+   4.7.3 only. A PX4 driver (different SIM GPS mechanism) is roadmap.
+B. **The hardware bench interposer is not built.** The suite runs in SITL
+   today; the on-airframe path is designed only.
+C. **Thresholds suit one airframe class** (small multirotor). A fixed-wing or
+   large-vehicle pack is a `standard-v2` question.
+D. **Behaviour of `SIM_GPS1_JAM`** is now observed in the S7 run but not
+   independently characterised against real jamming.
+
+**Drivers**
+
+1. **No driver has run against a physical device.** Everything above
+   establishes that the code does what the author intended. Only hardware
+   establishes that the author's reading of the datasheet is right.
+2. **Datasheet cross-check by a second engineer.** One author transcribed
 
 **Drivers**
 

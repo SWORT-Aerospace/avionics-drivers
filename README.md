@@ -1,260 +1,267 @@
-# SWORT avionics drivers and GNSS fault harness
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<p align="center">
+  <img src="assets/banner.png" alt="SWORT GNSS Resilience Kit" width="100%">
+</p>
 
-Sensor drivers for flight computers, and a GNSS fault-injection harness that
-measures how long a monitor reports "healthy" while it is wrong.
+<p align="center">
+  <a href="https://github.com/SWORT-Aerospace/avionics-drivers/actions/workflows/ci.yml"><img src="https://github.com/SWORT-Aerospace/avionics-drivers/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
+  <img src="https://img.shields.io/badge/C-C11-00599c" alt="C11">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/autopilot-ArduPilot%20SITL-cf5500" alt="ArduPilot">
+  <img src="https://img.shields.io/badge/no%20RF-bench%20%26%20sim%20only-1a7f37" alt="No RF">
+</p>
 
-The two halves share one job: turning what a sensor actually reports into
-evidence a sensor-integrity monitor can be held to account against.
+# SWORT GNSS Resilience Kit
 
+**Crash-test your drone's GPS.** Point the kit at an autopilot, and it attacks
+the vehicle's navigation with a fixed suite of GPS failures and spoofing
+attacks — in simulation, or on a bench — then measures how far the attack
+physically pushes the aircraft and gives it a **reproducible resilience grade,
+A to F**, with a one-page report.
+
+It needs no special monitor on the vehicle. It tests the autopilot a club,
+a school or a company *already flies*. The GPS signal is altered only in the
+data fed to the flight controller under test. **No radio is transmitted.**
+
+> This is a tester, not a monitor. Where [CSIA](https://github.com/SWORT-Aerospace/csia-trust-layer)
+> rides on a vehicle and watches its sensors in flight, the Resilience Kit
+> stands on the bench and asks a different question: *when this aircraft's GPS
+> is attacked, what does it do?* See [How this differs from CSIA](#how-this-differs-from-csia).
+
+---
+
+## The result it produces
+
+Here is the kit's own scorecard for a **stock ArduCopter 4.7.3** holding
+position — a real run, three sites, flown against the real autopilot in this
+repository's CI-buildable SITL:
+
+<p align="center">
+  <img src="docs/figures/scorecard_excursions.png" alt="Worst physical excursion per scenario" width="88%">
+</p>
+
+> **Grade D (5/14).** The stock autopilot holds against satellite starvation
+> and briefly resists a position jump, but a sustained spoof **flies it 50–120 m
+> away with no failsafe at all**, and a GPS loss or jamming event triggers a
+> landing only after ~60 m of drift. This is the well-documented GPS-spoofing
+> vulnerability of stock autopilots — now measured, graded and reproducible.
+
+The headline finding, straight from the flight logs — the faked position
+(red) drags the real aircraft (blue) with it:
+
+<p align="center">
+  <img src="docs/figures/jump_vs_drift.png" alt="A sustained spoof drags the real aircraft" width="92%">
+</p>
+
+The full one-page report (grade badge, every scenario, plain-English
+explanations, methods) is in
+[`results/standard-v1/arducopter-4.7.3-sitl/`](results/standard-v1/arducopter-4.7.3-sitl/),
+regenerated from raw records that ship alongside it.
+
+## Reproduce it in three commands
+
+Any club can get the exact grade above. You bring an ArduPilot SITL binary
+(you build it; it is GPLv3 and never shipped here); the kit does the rest.
+
+```sh
+pip install -e "harness[sitl]"                       # the srk tool
+srk list                                             # the 7 standard scenarios
+
+srk test --sitl /path/to/arducopter \
+         --defaults /path/to/copter.parm \
+         --vehicle "My F450" --out runs/f450         # fly the suite, grade it, write the report
 ```
-  IMU, barometer, GNSS receiver
-        │
-        ▼
-  C drivers (STM32, Linux)  ──►  readings, device "no data" markers,
-        │                        receiver spoof/jam state, link error counts
-        │ the same UBX parser, loaded through ctypes
-        ▼
-  gfh capture  (real receiver logs, no ground truth)  ──┐
-                                                         ├──►  any detector  ──►  exposure metrics
-  gfh run      (ArduPilot SITL + injected fault)  ───────┘     (pluggable)        T_NA, T_UH, T_FH, T_SOFH,
-               flight records with ground truth                                    false alarms, latency
+
+Out comes `runs/f450/scorecard.html` (open it in a browser),
+`scorecard.json`, and a full set of flight records you can re-score offline:
+
+```sh
+srk score runs/f450                                  # re-grade recorded flights, no autopilot needed
 ```
 
-| Part | What it is | Language |
-|---|---|---|
-| [**Drivers**](#drivers) | ICM-42688-P IMU, BMP390 barometer and u-blox UBX GNSS. Zero allocation, a three-function port, built for Cortex-M7 and M4. | C11 |
-| [**GNSS fault harness**](#gnss-fault-harness) (`gfh`) | Flies a real ArduPilot autopilot in SITL, injects a scheduled GNSS fault, records every layer with ground truth, and scores any detector offline. | Python 3.11+ |
+Already have the committed sample run? Grade it yourself without building
+anything:
 
-> **Status in brief (v0.2.0):**
-> - **Drivers:** verified on a host and compiled for target; never run on a physical sensor.
-> - **Harness:** its logic is verified, and its live loop is verified against a MAVLink protocol double. It has **not yet flown a real ArduPilot binary in this form**.
->
-> Both gaps are listed, with the procedure that closes each one, in [Verification](docs/VERIFICATION.md).
+```sh
+tar xzf results/standard-v1/arducopter-4.7.3-sitl/records.tar.gz -C /tmp/run
+srk score /tmp/run --vehicle "ArduCopter 4.7.3"      # prints the same D grade
+```
 
-## Why this exists
+## The standard suite — `standard-v1`
 
-Integrity monitors fail in a specific, under-measured way: they report
-healthy when they have no evidence to report anything. A GNSS denial removes
-the very measurements an innovation check would use, so the check passes. A
-slow position ramp is followed by the estimator, so a raw-versus-fused check
-never sees a gap. A receiver that reports "spoofing state unknown" is easy to
-read as "no spoofing".
+Every scenario flies in **position hold** (how a loiter or a waypoint mission
+holds station), because that is where a GPS attack does its damage. The suite
+is frozen and its SHA travels in every scorecard, so two labs get comparable
+grades.
 
-This project makes that measurable:
-
-- **The drivers never manufacture evidence.** A device's "no data" marker is
-  never converted to a number, the receiver's own spoofing and jamming state
-  is passed through, and every corrupted byte on the GNSS link is counted.
-- **The harness supplies ground truth.** The fault schedule is the ground
-  truth, so the time a detector spends healthy while a fault is present can
-  be measured rather than guessed.
-- **Applicability is kept separate from the verdict.** The time a detector
-  spends healthy *because it could not look* (self-occluded) is reported
-  apart from the time it looked and missed.
-
-The method comes from SWORT's CSIA sensor-integrity research (work packages
-C6 to C8). This repository makes it independent of any one monitor:
-[CSIA](https://github.com/SWORT-Aerospace/csia-trust-layer), a third-party
-monitor, or the four open baselines included here all plug into the same
-interface.
-
-## Drivers
-
-| Device | Class | Interfaces | Notes |
+| # | Scenario | Threat | What it checks |
 |---|---|---|---|
-| TDK InvenSense **ICM-42688-P** | 6-axis IMU | SPI, I2C | Register and FIFO sampling, SI units, no-data markers reported as invalid |
-| Bosch Sensortec **BMP390** / BMP388 | Barometer | SPI, I2C | Datasheet compensation, SPI dummy byte handled, device-judged configuration |
-| u-blox **UBX** (M8 and later) | GNSS | any byte stream | Resynchronising parser; NAV-PVT, NAV-STATUS (spoofing), MON-RF (jamming), ACK |
+| S0 | Baseline | none | the vehicle holds cleanly before any attack (control) |
+| S1 | Sudden GPS loss | denial | does it notice lock loss and fail safe |
+| S2 | Link degradation | 25% byte loss | does a failing receiver link corrupt the estimate |
+| S3 | Constellation starvation | 4 satellites | does it distrust a thin fix |
+| S4 | Position jump | 50 m step, fix kept | does the EKF reject a discontinuity |
+| S5 | Slow drift spoof | 120 m over 35 s | **the insidious case the estimator follows** |
+| S6 | Fast drift spoof | 120 m over 8 s | where the innovation gate starts to catch it |
+| S7 | RF jamming | simulated jamming | does it fall back instead of chasing noise |
 
-Also included:
+Each scenario carries documented pass/fail limits on the physical excursion
+and whether a failsafe is expected. Grading is deliberately simple and
+conservative — [SCENARIOS.md](docs/harness/SCENARIOS.md) is the full spec.
 
-- an ISA pressure-altitude helper;
-- `ubxdump`, which decodes a capture to JSON Lines and ends with link statistics;
-- a Linux spidev/i2c-dev port for sensors wired to a companion computer.
+## How scoring works
 
-**Design rules** ([full list](docs/DESIGN.md)):
+Everything is measured about **the aircraft**, from the simulator's own
+ground-truth position — never about a monitor:
 
-- No heap and no static RAM.
-- Every loop is bounded.
-- Errors are return values.
-- A device is never configured before its identity is confirmed.
+- **Physical excursion** — how far the attack pushed the real vehicle from the
+  point it was holding. The headline number.
+- **Estimate error** — how far the autopilot's fused position was pulled off
+  truth. Large means the estimator was fooled; small means it rejected the fault.
+- **Failsafe** — did the autopilot change out of the commanded hold into one
+  of its own failsafe modes, and how long after onset.
+- **EKF innovation ratio** — ArduPilot's own internal test ratio: did the
+  estimator notice.
+- **Recovery** — after the attack cleared, did the aircraft return home.
 
-**Footprint** (Release, `-Os`, GNU Arm 13.2):
+A scenario is **PASS** when the attack is contained (the estimator rejects it,
+or a failsafe bounds it), **FAIL** when the aircraft is flown past the
+scenario's limit with nothing stopping it, **WARN** in between. The grade is
+the sum over the seven threat scenarios.
 
-| | Cortex-M7 (STM32H7) | Cortex-M4F (STM32G4/F4) |
+---
+
+## For clubs, schools and teams
+
+<table>
+<tr><td width="33%" valign="top">
+
+**Know before you fly**
+
+Run the suite against your vehicle in SITL and see, in numbers, how your GPS
+setup behaves under attack — before it matters in the air.
+
+</td><td width="33%" valign="top">
+
+**A grade you can show**
+
+A one-page scorecard for a competition entry, a safety case, a sponsor, or an
+insurer. Reproducible from the records, pinned to a suite SHA.
+
+</td><td width="33%" valign="top">
+
+**Learn the failure modes**
+
+The jump-vs-drift figure teaches, in one picture, why slow spoofing is the
+dangerous one. Built for teaching labs.
+
+</td></tr>
+</table>
+
+## Commercial
+
+The kit, the scenarios and the firmware are open and free. SWORT Aerospace
+offers the things a program needs around them:
+
+| Offering | What it is |
+|---|---|
+| **Certified test reports** | A witnessed run of `standard-v1` on your hardware, signed, for a safety case or procurement. |
+| **Hardware bench interposer** | A board that sits between a real GPS receiver and your flight controller, so the same suite runs on the airframe, not only in SITL. |
+| **Custom scenario packs** | Threat profiles for your mission — urban canyon, contested PNT, specific receiver quirks. |
+| **Resilience engineering** | Closing the gaps the kit finds, including the [CSIA trust layer](https://github.com/SWORT-Aerospace/csia-trust-layer) as an on-vehicle mitigation. |
+
+See [COMMERCIAL.md](docs/COMMERCIAL.md). Enquiries: **contact@swort.net**.
+
+---
+
+## What's under the hood
+
+The kit is built on a foundation worth using on its own.
+
+### Sensor drivers (C11)
+
+Portable, zero-allocation drivers for the sensors a flight computer carries.
+The GPS parser the kit uses to read real receiver logs is the same code that
+runs on the flight controller.
+
+| Device | Class | Interfaces |
 |---|---|---|
-| Flash, whole library | 5.6 KB | 6.4 KB |
-| Static RAM | 0 | 0 |
-| Handles: `icm42688_t` / `bmp390_t` / `ubx_parser_t` | 36 B / 144 B / 1,056 B | same |
+| TDK InvenSense **ICM-42688-P** | 6-axis IMU | SPI, I2C |
+| Bosch Sensortec **BMP390** / BMP388 | Barometer | SPI, I2C |
+| u-blox **UBX** (M8 and later) | GNSS | any byte stream |
 
-## GNSS fault harness
+No heap, no static RAM, every loop bounded, a device never configured before
+its identity is confirmed. 5.6 KB of flash on a Cortex-M7, built and
+symbol-gated for M7 and M4 in CI. See [DESIGN.md](docs/DESIGN.md).
 
-```sh
-gfh plan  harness/campaigns/coverage_map.toml                    # what would fly
-gfh run   harness/campaigns/coverage_map.toml --sitl BIN \
-          --defaults copter.parm --out runs/coverage             # fly it on ArduPilot SITL
-gfh score runs/coverage                                          # score every built-in detector
-gfh score runs/coverage --detector mypkg.monitor:MyDetector      # or yours
-gfh capture flight.ubx                                           # real receiver log, no ground truth
-```
+### The fault engine (`gfh`)
 
-### Fault classes
+`srk` is the product face; `gfh` is the low-level engine under it — fault
+schedules that define their own ground truth, a parameter map probed on the
+running autopilot, a MAVLink driver, JSON-Lines records, and a pluggable
+detector interface for the advanced path. See [HARNESS.md](docs/harness/HARNESS.md).
 
-Each fault is a schedule, so what is injected and the ground truth come from
-one definition. Parameter names are probed on the running autopilot, not
-assumed from a version number.
+## How this differs from CSIA
 
-| Kind | What the receiver experiences | Current ArduPilot (4.7.3) | Legacy (3.3) |
-|---|---|---|---|
-| `denial` | Lock lost, stream continues | `SIM_GPS1_ENABLE` | `SIM_GPS_DISABLE` |
-| `link_loss` | A percentage of bytes dropped | `SIM_GPS1_BYTELOS` | `SIM_GPS_BYTELOSS` |
-| `step` | Instant horizontal offset, fix kept | `SIM_GPS1_GLTCH_X/Y` | `SIM_GPS_GLITCH_X/Y` |
-| `ramp` | Offset grown linearly, fix kept | same, updated at 5 Hz | same |
-| `constellation` | Fewer satellites | `SIM_GPS1_NUMSATS` | `SIM_GPS_NUMSATS` |
-| `jamming` | Lock flickers, position and accuracy wander | `SIM_GPS1_JAM` | not available: refused |
+[CSIA](https://github.com/SWORT-Aerospace/csia-trust-layer) and this kit are
+two sides of one problem, and they are deliberately not the same product:
 
-### Metrics
-
-Over the monitored window (armed, after the pre-registered arm time), with
-`A` = the detector's test had evidence and `F` = the fault is truly present:
-
-| Quantity | Definition | Needs ground truth |
+| | CSIA Trust Layer | GNSS Resilience Kit |
 |---|---|---|
-| `T_NA` | time with `A = 0` | no |
-| `T_UH` | time with `A = 0` and the verdict HEALTHY: unsupported healthy | no |
-| `T_FH` | time with `F = 1` and the verdict HEALTHY: false healthy | yes |
-| `T_SOFH` | time with `F = 1`, `A = 0` and the verdict HEALTHY: self-occluded false healthy | yes |
-| false alarm | time with `F = 0` and the verdict FAULT | yes |
-| latency | first FAULT at or after onset | yes |
+| **Role** | a monitor | a tester |
+| **Runs** | on the vehicle, in flight | on the bench, against a vehicle |
+| **Question** | is my sensor healthy right now? | how does this aircraft behave when its GPS is attacked? |
+| **Output** | per-sensor trust, live | a resilience grade and report |
+| **Needs** | integration into the flight stack | nothing added to the aircraft |
 
-Stream outages (intervals over 2.5 times the record's typical tick
-interval) are excluded and reported separately, never counted as healthy
-time. Arm summaries use the flight as the unit of independence, with
-bootstrap and Wilson intervals.
+The kit *finds* the weakness; CSIA is one way to *fix* it. The kit can score
+a vehicle with CSIA installed to show the improvement.
 
-### Detectors included
+## Status and honesty
 
-| Name | Check | Blind spot, by construction |
-|---|---|---|
-| `fix_status` | No 3D fix, or too few satellites | Any fault that keeps the fix |
-| `ekf_innovation` | ArduPilot's EKF position test ratio above 0.8 | Denial: no GPS measurements to test, so it self-occludes |
-| `raw_fused` | Raw receiver position far from the fused estimate | A ramp slow enough for the estimator to follow |
-| `receiver_integrity` | The receiver's own spoofing and jamming state | State "unknown"; not emulated by SITL |
+| Area | State |
+|---|---|
+| Driver host behaviour | 1,050 checks, gcc + clang, ASan/UBSan/valgrind, fuzzed |
+| Target builds | Cortex-M7 and M4, zero static RAM, symbol-gated |
+| Resilience scoring | unit-tested against hand-built flights; logic mutation-checked |
+| **Real-autopilot runs** | **real.** The sample grade was flown against ArduCopter 4.7.3 SITL built from source. A manual CI workflow rebuilds it and re-runs the suite. |
+| Hardware interposer | design only; the bench path is not yet built |
+| Certification | none claimed. A grade is a comparative indicator, not an airworthiness statement. |
 
-Each one can abstain honestly (the default) or pass when it has no evidence
-(`@when_inapplicable=HEALTHY`). Running both variants on the same flights
-measures what abstaining costs.
-
-## Status
-
-| Area | State | Evidence |
-|---|---|---|
-| Driver host behaviour | 1,050 checks under gcc and clang, with ASan, UBSan and valgrind | [`tests/`](tests/) |
-| Driver bus sequences | Init sequences pinned byte for byte; a bus failure injected at every operation | `test_*_init_write_sequence` |
-| BMP390 arithmetic | Matches an independent Python implementation exactly on 64 vectors | [`tests/reference/`](tests/reference/) |
-| UBX parser | Fuzzed (14.6 M inputs locally, plus every CI run); matches frames u-blox publishes | [`tests/fuzz/`](tests/fuzz/) |
-| Target builds | Cortex-M7 and M4. No heap, stdio or assert symbols. Zero static RAM | [`tools/check_symbols.sh`](tools/check_symbols.sh) |
-| Harness logic | 46 tests: faults, parameter mapping, records, metrics computed by hand, detectors, campaigns, CLI. Mutation-checked | [`harness/tests/`](harness/tests/) |
-| Harness live loop | End to end against a MAVLink protocol double: connect, parameters with readback, arm, takeoff, inject, record, score | `test_autopilot_protocol.py` |
-| Capture binding | The ctypes decode equals the C tool's golden decode field for field | `test_capture.py` |
-| **Real ArduPilot SITL** | **Not yet flown by this package.** The 4.7.3 parameter names come from its source, and the method ran against ArduCopter 3.3 in the CSIA research. A manual CI workflow builds Copter-4.7.3 and runs the SITL test | [`sitl.yml`](.github/workflows/sitl.yml), [open items](docs/VERIFICATION.md#not-yet-verified) |
-| **Hardware** | **No driver has run on a physical sensor** | [bring-up procedure](docs/VERIFICATION.md#hardware-bring-up) |
-| Certification | None claimed. Not DO-178C; MISRA C compliance not claimed | [design rules](docs/DESIGN.md) |
-
-## Quick start
-
-Drivers, tests and the shared library the harness binds to:
-
-```sh
-cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
-```
-
-Harness:
-
-```sh
-python3 -m venv .venv && .venv/bin/pip install -e "harness[dev]"
-.venv/bin/pytest harness
-.venv/bin/gfh plan harness/campaigns/coverage_map.toml
-```
-
-To fly, build ArduCopter SITL yourself (GPLv3; this repository never
-redistributes it) and point `gfh` at it. ArduPilot's own documentation
-lists the build prerequisites; [`sitl.yml`](.github/workflows/sitl.yml)
-shows the minimal set.
-
-```sh
-git clone --depth 1 --branch Copter-4.7.3 https://github.com/ArduPilot/ardupilot
-cd ardupilot && git submodule update --init --recursive --depth 1
-./waf configure --board sitl && ./waf copter
-```
-
-```sh
-gfh run harness/campaigns/coverage_map.toml --sitl ardupilot/build/sitl/bin/arducopter \
-    --defaults ardupilot/Tools/autotest/default_params/copter.parm --out runs/coverage
-```
-
-Cross-compile the drivers for a Cortex-M target:
-
-```sh
-cmake -S . -B build-m7 -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DSWORT_CPU=cortex-m7 -DCMAKE_BUILD_TYPE=Release
-cmake --build build-m7 && tools/check_symbols.sh build-m7/libswort_avionics.a arm-none-eabi-nm
-```
-
-## Writing a detector
-
-A detector is any object with a `name`, `reset()`, and `update(tick)` that
-returns an `Assessment`. It must be causal: it may use the current tick and
-earlier ones, never later ones.
-
-```python
-from gnss_fault_harness.detectors import Assessment, Verdict
-
-class HdopDetector:
-    name = "hdop"
-    def reset(self): pass
-    def update(self, tick):
-        if tick.rx_h_acc_m is None:
-            return Assessment(Verdict.NOT_APPLICABLE, applicable=False)
-        bad = tick.rx_h_acc_m > 10.0
-        return Assessment(Verdict.FAULT if bad else Verdict.HEALTHY, applicable=True)
-```
-
-```sh
-gfh score runs/coverage --detector mymodule:HdopDetector
-```
-
-Passive monitors are scored offline from recorded flights, which is exactly
-equivalent to running them in the loop. One campaign can therefore score
-every detector, including ones written after the flights.
+Full record: [VERIFICATION.md](docs/VERIFICATION.md). Simulation uses
+ArduPilot's own fault models; real-world degradation is richer.
 
 ## Repository layout
 
 ```
-include/swort/  src/   C drivers: public headers and implementations
-ports/linux/           spidev and i2c-dev register-bus port
-tools/                 ubxdump; the Cortex-M symbol gate
-tests/                 C tests, fake register device, BMP390 reference, fuzz targets, golden capture
-cmake/                 Arm cross-compilation toolchain
-harness/               gnss_fault_harness package, campaigns, tests
-docs/                  design rules, verification record, device notes, harness guide, decision records
+include/swort/  src/   C sensor drivers (IMU, barometer, GNSS)
+harness/               the gnss_fault_harness package: srk + gfh, scenarios, scoring, report
+  campaigns/           advanced free-form campaigns
+  tools/plot_scorecard.py   reproducible figures
+results/standard-v1/   committed real runs: scorecard, figures, report, raw records
+assets/                logo and banner
+docs/                  design, verification, scenario spec, harness guide, commercial, ADRs
 ```
 
 ## Documentation
 
-- [Harness guide](docs/harness/HARNESS.md): architecture, the record format, metrics, autopilot support, adding a fault or a detector
-- [Verification](docs/VERIFICATION.md): what is verified and how, what is not, and the procedures that close the gaps
-- [Driver design rules](docs/DESIGN.md)
-- Device notes: [ICM-42688-P](docs/devices/ICM-42688-P.md) · [BMP390](docs/devices/BMP390.md) · [UBX](docs/devices/UBX.md)
-- Decision records: [ADR-0001](docs/adr/0001-register-bus-and-zero-allocation.md) (register bus, zero allocation) · [ADR-0002](docs/adr/0002-record-then-score.md) (record then score, the GPL boundary)
-- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+- [SCENARIOS.md](docs/harness/SCENARIOS.md) — the standard suite spec and grading
+- [HARNESS.md](docs/harness/HARNESS.md) — the fault engine and record format
+- [VERIFICATION.md](docs/VERIFICATION.md) — what is verified and what is not
+- [COMMERCIAL.md](docs/COMMERCIAL.md) — the commercial offering
+- [DESIGN.md](docs/DESIGN.md) — driver design rules · device notes: [IMU](docs/devices/ICM-42688-P.md) · [baro](docs/devices/BMP390.md) · [UBX](docs/devices/UBX.md)
+- ADRs: [register bus](docs/adr/0001-register-bus-and-zero-allocation.md) · [record then score](docs/adr/0002-record-then-score.md)
+- [CITATION.cff](CITATION.cff) · [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md)
 
 ## License
 
-[Apache License 2.0](LICENSE). See [NOTICE](NOTICE). ArduPilot, which the
-harness drives, is GPLv3 and is never vendored or redistributed here.
+[Apache-2.0](LICENSE). See [NOTICE](NOTICE). ArduPilot, which the kit drives,
+is GPLv3 and is never vendored or redistributed here.
 
 ---
 
-SWORT Aerospace · [swort.net](https://swort.net) · Security reports: see the
-[organization security policy](https://github.com/SWORT-Aerospace/.github/blob/main/SECURITY.md).
-Do not post export-controlled data, CUI or program information in issues.
+<sub>SWORT Aerospace · <a href="https://swort.net">swort.net</a> · Security: see the
+<a href="https://github.com/SWORT-Aerospace/.github/blob/main/SECURITY.md">organization security policy</a>.
+Do not post export-controlled data or program information in issues. Use this
+only on aircraft and equipment you own or are authorised to test.</sub>

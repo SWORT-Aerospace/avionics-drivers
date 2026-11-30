@@ -47,3 +47,17 @@ jobs:
           GFH_SITL_BINARY: ${{ github.workspace }}/../ardupilot/build/sitl/bin/arducopter
           GFH_SITL_DEFAULTS: ${{ github.workspace }}/../ardupilot/Tools/autotest/default_params/copter.parm
         run: pytest harness -m sitl -v -rs
+      - name: fly the standard-v1 resilience suite and grade it
+        run: |
+          srk test --sitl "$AP/build/sitl/bin/arducopter" \
+                   --defaults "$AP/Tools/autotest/default_params/copter.parm" \
+                   --vehicle "ArduCopter (CI, $TAG)" --out runs/ci --speedup 10
+          pip install -e "harness[report]"
+          python harness/tools/plot_scorecard.py runs/ci --out runs/ci/figures
+          srk report runs/ci --out runs/ci/scorecard.html \
+                     --vehicle "ArduCopter (CI, $TAG)" --figures runs/ci/figures
+      - name: upload the scorecard
+        uses: actions/upload-artifact@v4
+        with:
+          name: resilience-scorecard
+          path: runs/ci
