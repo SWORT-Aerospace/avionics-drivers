@@ -145,4 +145,55 @@ test("the viewer grade and per-scenario end-states match the exported scorecard"
   }
 });
 
+// 10. Strict import: a damaged or foreign file is rejected, not replayed.
+function buildRecord(opts) {
+  opts = opts || {};
+  const lines = [];
+  if (opts.header !== false) {
+    const hdr = { schema: "gfh.flight/1", arm: opts.arm || "S4",
+      flight: { id: opts.fid == null ? 0 : opts.fid } };
+    if (opts.campaignSha) hdr.campaign = { sha256: opts.campaignSha };
+    if (opts.fault) hdr.fault = opts.fault;              // {onset_s, end_s}
+    else if (opts.timing) hdr.campaign = Object.assign(hdr.campaign || {}, { timing: opts.timing });
+    if (opts.autopilot) hdr.autopilot = opts.autopilot;
+    lines.push(JSON.stringify(hdr));
+  }
+  const n = opts.nticks == null ? 12 : opts.nticks;
+  for (let i = 0; i < n; i++) {
+    const t = 50 + i * 10;
+    lines.push(JSON.stringify({ schema: "gfh.tick/1", t_s: t, armed: true, mode: "GUIDED",
+      truth_lat_deg: -35.3 + t * 1e-6, truth_lon_deg: 149.1,
+      est_lat_deg: -35.3 + t * 1e-6, est_lon_deg: 149.1 }));
+  }
+  (opts.extra || []).forEach(l => lines.push(l));
+  return lines.join("\n");
+}
+
+test("a file with no flight header is rejected", () => {
+  assert.throws(() => SRK.parseRecord(buildRecord({ header: false }), "x"), /header/i);
+});
+test("a file with too few valid ticks is rejected", () => {
+  assert.throws(() => SRK.parseRecord(buildRecord({ nticks: 3 }), "x"), /ticks/i);
+});
+test("a valid-but-imperfect file replays, marked incomplete and ungraded", () => {
+  const F = SRK.parseRecord(buildRecord({ extra: ["{ broken json", '{"schema":"gfh.tick/1"}'] }), "x");
+  assert.strictEqual(F.imported, true);
+  assert.strictEqual(F.verdict, null);
+  assert.strictEqual(F.incomplete, true);
+  assert.ok(F.problems.length >= 1 && /line \d+/.test(F.problems[0]));
+});
+test("timing comes from the record's fault object, and import provenance is honest", () => {
+  const F = SRK.parseRecord(buildRecord({ fault: { onset_s: 60, end_s: 100 } }), "x");
+  assert.strictEqual(F.timing_known, true);
+  assert.ok(F.onset_s != null && F.clears_s != null);
+  assert.doesNotMatch((F.reference_source || "").toLowerCase(), /simulator truth/);
+  assert.match((F.evidence_source || "").toLowerCase(), /imported/);
+});
+test("a record with no declared timing is replayed with timing unknown", () => {
+  const F = SRK.parseRecord(buildRecord({}), "x");   // no fault, no campaign.timing
+  assert.strictEqual(F.timing_known, false);
+  assert.strictEqual(F.onset_s, null);
+  assert.ok(F.problems.some(p => /timing/i.test(p)));
+});
+
 console.log("\n" + passed + " browser-logic tests passed.");

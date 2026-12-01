@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.1 (2026-12-01)
+
+Follow-up to Milestone 1, hardening provenance and import trust.
+
+- **Strict importer.** A dropped `.jsonl` with no `gfh.flight/1` header or fewer
+  than five valid armed ticks is now rejected with a reason; a valid-but-
+  imperfect file (malformed lines, out-of-order ticks, no declared timing) is
+  replayed but marked incomplete and carries the list of problems. Timing is
+  read from the record's own `fault` metadata; when absent it is shown unknown
+  rather than assumed. Finite-number and coordinate-pair checks drop bad values
+  instead of plotting them.
+- **Honest provenance and identity.** The provenance footer now follows the
+  loaded record (evidence source, reference source, run id, replicate id,
+  autopilot family and short hash). An imported record does not inherit
+  "simulator truth" or a Distribution Statement A, and the overall grade badge
+  reads `n/a` while an imported record is selected rather than showing the
+  bundled run's grade.
+- **Configuration identity gate.** The scorer now also withholds a grade when
+  flights were flown under different recorded autopilot settings (failsafe/EKF
+  configuration), not only different campaigns or binaries.
+- **Reproducible evidence bundle.** `harness/tools/make_manifest.py` emits a
+  `MANIFEST.md`/`.json` with the SHA-256 of every record and the records
+  tarball, the campaign and autopilot identity, the scorer version, the grade,
+  and the one command that reproduces it. Committed for the ArduCopter run.
+- Keyboard playback (space, arrows, Home/End) and a visible focus ring.
+- Tests: configuration-identity gate (Python) and five strict-import cases
+  (Node); 75 Python passed, 2 skipped; 18 Node.
+
 ## 0.5.0 (2026-12-01)
 
 Milestone 1: evidence-backed replay assessments and trustworthy grading. The

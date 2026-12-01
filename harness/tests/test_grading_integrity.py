@@ -33,7 +33,7 @@ def _at(n_m, e_m):
 def flight(key, *, excursion=0.0, est_err=0.0, truth=True, truth_during=True,
            mode_during="GUIDED", ekf=0.05, flight_id=0, end=END, onset=ON, clears=CLR,
            summary_error=None, campaign_sha="sha-A", ap_sha="ap-A", recover=True,
-           ages=0.05):
+           ages=0.05, settings=None):
     """Build one hold flight with fine control over what evidence is present."""
     ticks = []
     t = 20.0
@@ -51,9 +51,12 @@ def flight(key, *, excursion=0.0, est_err=0.0, truth=True, truth_during=True,
             tk.truth_lat_deg, tk.truth_lon_deg, tk.truth_age_s = tn, te, ages
         ticks.append(tk)
         t += 0.1
+    autopilot = {"binary_sha256": ap_sha, "family": "ardupilot-sim-gps1"}
+    if settings is not None:
+        autopilot["harness_settings_readback"] = settings
     header = {"arm": key, "flight": {"id": flight_id},
               "campaign": {"sha256": campaign_sha, "timing": {"arm_time_s": 20.0}},
-              "autopilot": {"binary_sha256": ap_sha, "family": "ardupilot-sim-gps1"}}
+              "autopilot": autopilot}
     return Flight(header, ticks, {"error": summary_error})
 
 
@@ -132,7 +135,7 @@ def test_no_data_replicate_is_not_hidden_behind_pass():
 
 # ---- scorecard: grade is withheld with a specific reason ---------------------
 
-def _full_run(**over):
+def _full_run(_settings=None, **over):
     """A complete, valid 3-replicate run that should grade."""
     flights = []
     spec = {"S0": dict(excursion=0.3), "S1": dict(excursion=60.0, mode_during="LAND", recover=False),
@@ -143,7 +146,7 @@ def _full_run(**over):
     spec.update(over)
     for key, kw in spec.items():
         for fid in range(3):
-            flights.append(flight(key, flight_id=fid, **kw))
+            flights.append(flight(key, flight_id=fid, settings=_settings, **kw))
     return flights
 
 
@@ -188,6 +191,18 @@ def test_mixed_identities_are_withheld():
     card = build_scorecard(flights, vehicle="t", autopilot={}, require_replicates=3)
     assert card.grade == "withheld"
     assert any("campaign" in r.lower() or "identit" in r.lower() for r in card.withheld_reasons)
+
+
+def test_mixed_configuration_is_withheld():
+    # Same campaign and autopilot, but one flight was flown with a different
+    # recorded failsafe/EKF configuration: not the same test conditions.
+    flights = _full_run(_settings={"FS_EKF_THRESH": 0.8})
+    flights = [f for f in flights if not (f.header["arm"] == "S4" and f.header["flight"]["id"] == 2)]
+    flights.append(flight("S4", flight_id=2, excursion=50.0, recover=False,
+                          settings={"FS_EKF_THRESH": 1.2}))
+    card = build_scorecard(flights, vehicle="t", autopilot={}, require_replicates=3)
+    assert card.grade == "withheld"
+    assert any("configuration" in r.lower() for r in card.withheld_reasons)
 
 
 def test_incomplete_replicate_withholds_the_grade():

@@ -159,44 +159,100 @@
     return { status, color, lines };
   }
 
-  // Parse a dropped srk .jsonl record for replay. Imported flights are flagged
-  // and never carry a grade; the fault-clear time is read from the record's
-  // own timing when present rather than assumed.
+  // Parse a dropped srk .jsonl record for replay. Strict by default: a file
+  // with no valid header or too few valid ticks is rejected with a reason, so a
+  // damaged or foreign file cannot silently produce a normal-looking replay. A
+  // file that is valid but imperfect (some malformed lines, out-of-order or
+  // partial ticks, no declared timing) is replayed but marked incomplete and
+  // carries the list of problems. Imported flights are always ungraded, and
+  // their provenance is reported as unknown rather than inherited.
   function parseRecord(text, fname) {
     const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+    const fin = v => typeof v === "number" && isFinite(v);
     const offsetNE = (a, b, c, d) => {
       const dn = (c - a) * M_PER_DEG, de = (d - b) * M_PER_DEG * Math.cos((a + c) / 2 * Math.PI / 180);
       return [dn, de];
     };
     const r2 = v => (v == null ? null : +v.toFixed(2));
-    const parsed = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } });
-    const dropped = parsed.filter(x => x == null).length;
-    const lines = parsed.filter(Boolean);
-    const hdr = lines.find(l => l.schema === "gfh.flight/1") || {};
-    const ticks = lines.filter(l => l.schema === "gfh.tick/1" && l.armed);
-    if (ticks.length < 5) throw new Error("no armed ticks in record");
+    const problems = [];
+    const note = (n, msg) => { if (problems.length < 20) problems.push("line " + n + ": " + msg); };
+
+    const recs = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+      const s = line.trim();
+      if (!s) return;
+      let d;
+      try { d = JSON.parse(s); } catch (e) { note(i + 1, "not valid JSON"); return; }
+      if (!d || typeof d !== "object" || typeof d.schema !== "string") { note(i + 1, "missing schema"); return; }
+      recs.push({ n: i + 1, d });
+    });
+
+    const hdr = (recs.find(r => r.d.schema === "gfh.flight/1") || {}).d;
+    if (!hdr) throw new Error("no gfh.flight/1 header line; this is not an srk flight record");
+
+    // Validate ticks: finite t_s, non-decreasing time, complete coordinate pairs.
+    const ticks = [];
+    let lastT = -Infinity, outOfOrder = false;
+    for (const { n, d } of recs.filter(r => r.d.schema === "gfh.tick/1")) {
+      if (!fin(d.t_s)) { note(n, "tick t_s is not a finite number"); continue; }
+      if (d.t_s < lastT) outOfOrder = true;
+      lastT = d.t_s;
+      if ((d.truth_lat_deg != null || d.truth_lon_deg != null) && !(fin(d.truth_lat_deg) && fin(d.truth_lon_deg))) {
+        note(n, "incomplete truth coordinate, dropped"); d.truth_lat_deg = d.truth_lon_deg = null;
+      }
+      if ((d.est_lat_deg != null || d.est_lon_deg != null) && !(fin(d.est_lat_deg) && fin(d.est_lon_deg))) {
+        note(n, "incomplete estimate coordinate, dropped"); d.est_lat_deg = d.est_lon_deg = null;
+      }
+      if (d.armed) ticks.push(d);
+    }
+    if (outOfOrder) problems.push("tick timestamps are out of order");
+    if (ticks.length < 5) {
+      throw new Error("fewer than 5 valid armed ticks"
+        + (problems.length ? " (" + problems.length + " line problem(s), first: " + problems[0] + ")" : ""));
+    }
+
+    // Timing from the record's own metadata: the fault object is authoritative,
+    // then campaign timing. When neither is present, timing is left unknown
+    // rather than assumed, and no attack window is drawn.
+    const fault = hdr.fault || null;
     const timing = (hdr.campaign || {}).timing || {};
-    const onset = timing.injection_s != null ? timing.injection_s : 60;
-    const clears = timing.fault_clears_s != null ? timing.fault_clears_s
-      : (timing.end_s != null ? Math.min(100, timing.end_s) : 100);
-    const pre = ticks.filter(t => t.truth_lat_deg != null && t.t_s >= onset - 10 && t.t_s < onset);
+    const onset = fin((fault || {}).onset_s) ? fault.onset_s
+      : (fin(timing.injection_s) ? timing.injection_s : null);
+    const clears = fin((fault || {}).end_s) ? fault.end_s
+      : (fin(timing.fault_clears_s) ? timing.fault_clears_s : null);
+    if (onset == null) problems.push("no declared fault onset; timing unknown");
+
+    const t0 = ticks[0].t_s;
+    const pre = onset == null ? [] : ticks.filter(t => t.truth_lat_deg != null && t.t_s >= onset - 10 && t.t_s < onset);
+    const anyTruth = ticks.find(t => t.truth_lat_deg != null);
     const ref = pre.length
       ? [med(pre.map(t => t.truth_lat_deg)), med(pre.map(t => t.truth_lon_deg))]
-      : [ticks[0].truth_lat_deg || ticks[0].est_lat_deg, ticks[0].truth_lon_deg || ticks[0].est_lon_deg];
-    const t0 = ticks[0].t_s;
+      : anyTruth ? [anyTruth.truth_lat_deg, anyTruth.truth_lon_deg] : null;
+
+    const camp = (hdr.campaign || {}).sha256 || null;
+    const ap = hdr.autopilot || {};
     const F = {
       key: hdr.arm || fname, name: hdr.arm || fname, imported: true,
       verdict: null, evidence: null, excursion_m: null,
       mode_changed: null, mode_after: null, entered_recovery: null,
-      onset_s: onset - t0, clears_s: clears - t0,
-      fault_desc: "your flight", dropped_lines: dropped,
+      onset_s: onset == null ? null : onset - t0,
+      clears_s: clears == null ? null : clears - t0,
+      timing_known: onset != null,
+      fault_desc: "imported flight",
+      incomplete: problems.length > 0, problems: problems.slice(0, 8), dropped_lines: problems.length,
+      run_id: camp ? camp.slice(0, 12) : null,
+      replicate_id: (hdr.flight || {}).id != null ? hdr.flight.id : null,
+      evidence_source: "imported record (not verified here)",
+      reference_source: ref ? "as recorded (origin unverified)" : "none in record",
+      autopilot_family: ap.family || null,
+      autopilot_sha6: (ap.binary_sha256 || "").slice(0, 12) || null,
       t: [], tn: [], te: [], en: [], ee: [], alt: [], sats: [], fix: [], ekf: [], mode: [],
     };
     let mx = 0;
     for (const tk of ticks) {
       let tn = null, te = null, en = null, ee = null;
-      if (tk.truth_lat_deg != null) { [tn, te] = offsetNE(ref[0], ref[1], tk.truth_lat_deg, tk.truth_lon_deg); mx = Math.max(mx, Math.hypot(tn, te)); }
-      if (tk.est_lat_deg != null) { [en, ee] = offsetNE(ref[0], ref[1], tk.est_lat_deg, tk.est_lon_deg); }
+      if (ref && tk.truth_lat_deg != null) { [tn, te] = offsetNE(ref[0], ref[1], tk.truth_lat_deg, tk.truth_lon_deg); mx = Math.max(mx, Math.hypot(tn, te)); }
+      if (ref && tk.est_lat_deg != null) { [en, ee] = offsetNE(ref[0], ref[1], tk.est_lat_deg, tk.est_lon_deg); }
       F.t.push(+(tk.t_s - t0).toFixed(1));
       F.tn.push(r2(tn)); F.te.push(r2(te)); F.en.push(r2(en)); F.ee.push(r2(ee));
       F.alt.push(tk.est_rel_alt_m != null ? tk.est_rel_alt_m : null);
@@ -205,7 +261,7 @@
       F.ekf.push(tk.ekf_pos_horiz_variance != null ? tk.ekf_pos_horiz_variance : null);
       F.mode.push(tk.mode || null);
     }
-    F.excursion_m = +mx.toFixed(1);   // raw geometric peak, labelled as raw in the UI
+    F.excursion_m = ref ? +mx.toFixed(1) : null;   // raw geometric peak, labelled raw in the UI
     return F;
   }
 

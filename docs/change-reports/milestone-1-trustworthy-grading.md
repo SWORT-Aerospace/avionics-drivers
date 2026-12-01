@@ -95,17 +95,28 @@ stamped `grading_version: resilience-grade/2`. The frozen `standard-v1` suite
 SHA is unchanged (the per-scenario hard-cap is computed, not stored, so
 `PassCriteria` and the suite hash are untouched).
 
+## Follow-up (0.5.1): provenance and import trust
+
+A second pass addressed three of the items first listed as remaining:
+
+- **Strict importer.** A file with no valid header or fewer than five valid
+  armed ticks is rejected with a reason; a valid-but-imperfect file is replayed
+  marked incomplete with its list of problems. Timing is read from the record's
+  `fault` metadata, shown unknown when absent rather than assumed; finite-number
+  and coordinate-pair checks drop bad values. Five Node cases cover this.
+- **Honest provenance and identity.** The footer follows the record (evidence
+  source, reference source, run and replicate id, autopilot identity). An import
+  does not inherit "simulator truth" or Distribution Statement A, and the grade
+  badge reads `n/a` for an imported record.
+- **Configuration identity gate** added to the scorer (withholds on mixed
+  recorded autopilot settings), with a Python test.
+- **Reproducible evidence bundle**: `harness/tools/make_manifest.py` and a
+  committed `MANIFEST.md`/`.json` with per-record and tarball SHA-256, campaign
+  and autopilot identity, scorer version, grade, and the reproduce command.
+
 ## What remains unverified / out of scope
 
-Deliberately left for later milestones in the broader plan:
-- The strict importer (schema-version validation, finite-number and
-  coordinate-pair checks, per-line error reporting beyond a count, strict
-  rejection as the default) is only partially done: imports are escaped, kept
-  separate, ungraded, and count malformed lines, but are still parsed
-  leniently.
-- Provenance and identity fields (run ID, replicate ID, evidence source,
-  reference source; per-record provenance footer) are not yet modelled; the
-  footer still reads as a simulator replay.
-- A full published evidence bundle (hashes, run manifest, one regenerating
-  command) is not assembled here.
+- The strict importer does not yet validate declared schema *versions* or the
+  full set of field types; it validates structure, numbers, coordinates and
+  timing.
 - Hardware bench work is explicitly deferred.

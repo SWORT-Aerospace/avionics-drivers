@@ -76,6 +76,8 @@ def export_flight(fl, key: str) -> dict | None:
         cols["fault"].append(1 if tk.fault_active else 0)
         cols["mode"].append(tk.mode)
     f = by_key(key).fault
+    camp = (fl.header.get("campaign") or {}).get("sha256") or ""
+    ap = fl.header.get("autopilot") or {}
     return {
         "key": key, "name": sc.name, "threat": sc.threat,
         "verdict": resp.verdict, "evidence": resp.evidence, "excursion_m": resp.excursion_m,
@@ -85,6 +87,13 @@ def export_flight(fl, key: str) -> dict | None:
         "onset_s": round(TIMING.injection_s - t0, 1), "clears_s": round(FAULT_CLEARS_S - t0, 1),
         "home": fl.header.get("flight", {}).get("home", ""),
         "fault_desc": "" if f is None else f.description,
+        # Provenance and identity, carried from the record so the viewer states
+        # it rather than inventing it.
+        "run_id": camp[:12], "replicate_id": (fl.header.get("flight") or {}).get("id"),
+        "evidence_source": "simulator-in-the-loop",
+        "reference_source": "simulator truth",
+        "autopilot_family": ap.get("family"),
+        "autopilot_sha6": (ap.get("binary_sha256") or "")[:12],
         **cols,
     }
 

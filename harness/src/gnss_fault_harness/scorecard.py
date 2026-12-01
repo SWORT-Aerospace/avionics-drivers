@@ -22,6 +22,7 @@ only to others of its own version.
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field
 
 from . import __version__
@@ -143,6 +144,13 @@ def _gate(flights: list[Flight], by_scenario: dict[str, list[tuple[Flight, Vehic
         seen = sorted({v for fl in flights if (v := _identity(fl, path)) is not None})
         if len(seen) > 1:
             reasons.append(f"{label} identity differs across flights: {', '.join(map(str, seen))}")
+
+    # Compatible configuration: the autopilot's recorded failsafe/EKF settings
+    # must match, or the flights were not flown under the same test conditions.
+    cfgs = {json.dumps(c, sort_keys=True) for fl in flights
+            if (c := _identity(fl, ("autopilot", "harness_settings_readback"))) is not None}
+    if len(cfgs) > 1:
+        reasons.append("autopilot configuration (recorded settings) differs across flights")
 
     # Baseline control.
     base = by_scenario.get("S0", [])
