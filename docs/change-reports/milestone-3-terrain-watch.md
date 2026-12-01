@@ -66,9 +66,12 @@ requirements matrix extended; the scalar demo relabelled as a legacy example.
 - Resilience kit unchanged: `pytest harness` 75 passed, 2 skipped;
   `groundstation/srk-assess.test.cjs` 18 passed.
 - Licence-header check passes. No em or en dash in any changed text file.
-- **Not run:** the GitHub Actions workflow itself (the job was changed and its
-  steps were executed locally in a clean environment); the C, fuzz, cross and
-  SITL jobs (untouched by this work).
+- GitHub Actions `ci` on commit `1f5fc7c` (the commit before this line was
+  added): **all 16 jobs passed**, including the changed observatory job, which
+  installs the terrain extra and runs the tests, the synthetic example with
+  both backends, the acceptance matrix and both finance models.
+- **Not run:** the `sitl` workflow (untouched by this work); anything on
+  hardware.
 
 ## 4. Validation, as measured
 
