@@ -34,8 +34,9 @@ track) while the estimate (amber track) stays near the target.
   exported with the run. The browser never computes a grade of its own; a
   withheld or absent grade reads `n/a`. A record you drag in is replayed but
   shown ungraded.
-- **Header and footer** carry a platform tail number, a build serial, a
-  distribution statement, and the provenance of the replay.
+- **Header and footer** carry a simulation platform label, a build serial,
+  accurate repository licensing language (Apache-2.0, public; no official
+  distribution determination), and the per-record provenance of the replay.
 
 ## Replay your own flight
 

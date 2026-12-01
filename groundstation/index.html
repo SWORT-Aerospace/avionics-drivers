@@ -88,7 +88,7 @@
 <body>
 <div class="strip">
   <span>PLATFORM <b id="m_tail">AC-0473D</b> &nbsp;//&nbsp; S/N <b id="m_series">SRK-GS-0001</b> &nbsp;//&nbsp; SUITE <b>standard-v1</b></span>
-  <span>DISTRIBUTION A &nbsp;//&nbsp; PUBLIC RELEASE, UNLIMITED &nbsp;//&nbsp; SIM + BENCH, NO RF</span>
+  <span>PUBLIC REPO &nbsp;//&nbsp; APACHE-2.0 &nbsp;//&nbsp; SIMULATION + BENCH, NO RF</span>
 </div>
 
 <header>
@@ -156,7 +156,7 @@
   <div class="narr" id="narr"></div>
   <div class="foot2">
     <b>PROVENANCE</b> &nbsp; <span id="prov"></span><br>
-    <span id="distmark">DISTRIBUTION STATEMENT A. Approved for public release; distribution unlimited.</span> &nbsp; <b>swort.net</b> &nbsp;//&nbsp; <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a>
+    <span id="distmark">Public repository, Apache-2.0 licensed. No official distribution determination.</span> &nbsp; <b>swort.net</b> &nbsp;//&nbsp; <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a>
   </div>
 </footer>
 
@@ -272,8 +272,8 @@ function loadFlight(){const f=curr();$("scenName").textContent=f.key+" "+(f.name
   // about owned material, so it is not attached to an imported file.
   $("prov").innerHTML=provLine(f);
   $("distmark").textContent=f.imported
-    ? "DISTRIBUTION: not specified for imported records."
-    : "DISTRIBUTION STATEMENT A. Approved for public release; distribution unlimited.";
+    ? "Licensing/source: not specified for imported records."
+    : "Public repository, Apache-2.0 licensed. No official distribution determination.";
   setGradeBadge();
   tnow=0;playing=false;$("playBtn").innerHTML="&#9654; PLAY";layoutTimeline();}
 function provLine(f){const b=[];
