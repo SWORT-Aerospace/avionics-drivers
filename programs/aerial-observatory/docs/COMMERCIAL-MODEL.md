@@ -1,6 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Commercial model
 
+> **Partly superseded on 2026-12-01 by
+> [DECISION 0004](decisions/0004-existing-data-first-terrain-watch.md).**
+> The commercial entry is now a bounded pilot on survey data a customer already
+> holds ("SWORT Terrain Watch", provisional), before any acquisition. What that
+> changes in this document:
+>
+> | Section below | Status |
+> |---|---|
+> | Candidate applications and scores | kept as the original judgement; the riverbank, coast, erosion and drainage row is now the entry, on existing data |
+> | Recommended initial market (corridor vegetation, storm response add-on) | **superseded as the entry**; a possible later product |
+> | Delivery models A to E and the staged path | **an existing-data pilot now comes before model A**; the order after it stands |
+> | Revenue options | not yet relevant; nothing recurring is offered |
+> | Unit economics | `finance/model.py` is a **historical scenario**; the current one is `finance/pilot_model.py` |
+> | Customer acceptance | stands, and is made concrete in `terrain-watch/PILOT-SOW.md` |
+>
+> Current documents: [`terrain-watch/README.md`](terrain-watch/README.md),
+> [`terrain-watch/PILOT-SOW.md`](terrain-watch/PILOT-SOW.md),
+> [`../finance/README.md`](../finance/README.md).
+
 Provisional. This is strategic judgement plus a transparent unit-economics
 model, **not** validated customer demand. No customer, contract, market size or
 margin is asserted. The editable model is in [`../finance/`](../finance/); every

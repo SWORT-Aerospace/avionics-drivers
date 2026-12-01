@@ -130,18 +130,24 @@ jobs:
         run: node groundstation/srk-assess.test.cjs
 
   observatory:
-    name: aerial observatory (demo + tests)
+    name: aerial observatory (Terrain Watch + legacy demo)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -e "programs/aerial-observatory[dev]"
-      - run: pytest programs/aerial-observatory -q
-      - name: demo and finance model run
+      - run: pip install -e "programs/aerial-observatory[dev,terrain]"
+      - run: pytest programs/aerial-observatory -q -rs
+      - name: legacy scalar demo and finance models run
         run: |
           obs demo
           python programs/aerial-observatory/finance/model.py
+          python programs/aerial-observatory/finance/pilot_model.py
+      - name: Terrain Watch synthetic example and acceptance matrix
+        run: |
+          terrain demo-synthetic --out "$RUNNER_TEMP/tw-demo"
+          terrain demo-synthetic --out "$RUNNER_TEMP/tw-demo-pc" --backend m3c2
+          terrain matrix
 
   headers:
     name: license headers

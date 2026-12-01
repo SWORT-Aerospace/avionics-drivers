@@ -30,7 +30,7 @@ the question: when the GPS is attacked, what does the aircraft do?
 | Program | What | Status | Where |
 |---|---|---|---|
 | **GNSS Resilience Kit** (primary) | bench/SITL navigation-resilience testing and grading | real SITL result committed; evidence-backed grading | this repo root, `harness/`, `groundstation/`, `results/` |
-| **SWORT Aerial Observatory** *(provisional)* | a separate airborne-observation program: repeated terrain/infrastructure change products | **concept + runnable software foundation**; no aircraft, no flight result, no customer | [`programs/aerial-observatory/`](programs/aerial-observatory/) |
+| **SWORT Aerial Observatory** *(provisional)* | a separate observation program. Its first offer, **SWORT Terrain Watch** *(provisional)*, compares repeat terrain surveys a customer already holds and reports reviewed changes with their measurement limits | **demonstration on real public data**; validated on synthetic tests with two recorded misses; no aircraft, no flight result, no customer, no paid pilot | [`programs/aerial-observatory/`](programs/aerial-observatory/), [Terrain Watch](programs/aerial-observatory/docs/terrain-watch/README.md) |
 
 The two are kept separate on disk and do not depend on each other. **CSIA** is a
 distinct assurance concept in [its own repository](https://github.com/SWORT-Aerospace/csia-trust-layer)

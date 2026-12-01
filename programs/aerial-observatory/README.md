@@ -1,90 +1,121 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # SWORT Aerial Observatory *(provisional name)*
 
-> **Provisional.** "SWORT Aerial Observatory" is a working title, not a brand
-> decision. **Program status: concept + software foundation.** There is no
-> aircraft, no flight result, no customer, and no validated measurement chain
-> here. Everything flight-related in this directory is a *proposed target* until
-> verified, and the bundled data is clearly labelled **simulated**.
+> **Provisional.** "SWORT Aerial Observatory" and "SWORT Terrain Watch" are
+> working titles, not brand decisions. There is no aircraft, no flight result,
+> no customer, no paid pilot and no validated measurement chain. Everything
+> flight-related in this directory is a proposed target.
 
-## Mission
+## What this program is now
 
-Repeated regional observation of terrain and infrastructure, including timely
-assessment around severe weather, to help customers **find meaningful changes
-and prioritise field work**. The product is decision-ready change information
-with evidence and stated limits, not raw imagery and not a single opaque score.
+The long-term program is repeated observation of terrain and infrastructure.
+The first offer is much narrower, and uses no aircraft at all:
 
-The ambition is a capable UAV program, but the optimisation target is useful
-coverage, endurance, measurement quality, operating cost and delivery time, not
-maximum aircraft performance.
+**SWORT Terrain Watch**: turn existing repeat terrain surveys into a reviewed
+history of changes near customer assets, with measurement limitations and
+evidence their engineers can inspect.
 
-## What this is, and is not
+It is for a surveying, civil or geotechnical firm that already holds repeat
+surveys of a site. The first change category is exposed-ground erosion and
+deposition near infrastructure. See
+[DECISION 0004](docs/decisions/0004-existing-data-first-terrain-watch.md).
 
-- This is a **self-contained program directory inside the resilience-kit
-  repository**. It is kept separate so it can be extracted into its own
-  repository later with no code changes (see "Extraction path" below).
-- It does **not** depend on the GNSS resilience kit, and it does **not** make
-  CSIA (a separate assurance concept, not specified here) a dependency.
-- It is **not** a renamed resilience dashboard. It has its own mission,
-  architecture, customers, requirements and financial model.
+**Start here: [`docs/terrain-watch/README.md`](docs/terrain-watch/README.md).**
+
+## What works now
+
+| | State |
+|---|---|
+| Repeat-survey comparison pipeline (`terrain`), two named backends | runs end to end; 31 tests |
+| Real public two-date example (Svalbard, 1990 and 2009, elevation grids) | runs with pinned, checksummed data; plausibility evidence only |
+| Synthetic acceptance matrix, written before the results | 16 of 18 cases met; 2 recorded misses |
+| Review page and exports (JSON, CSV, GeoJSON) | working |
+| Existing-data pilot finance scenario | working; planning figures, not measurements |
+| Pilot statement of work and outreach pack | drafted; **nothing sent** |
+| Legacy scalar demo (`obs`) | still runs; 22 tests; an example, not the product |
+
+## What does not exist
+
+A run on a customer's data or on a real point-cloud pair; three real dates of
+one site; any comparison with surveyed reference points; a timed human review;
+point-cloud co-registration; a customer, a conversation with one, or a price
+anyone has agreed to.
+
+## Quick start
+
+```sh
+pip install -e "programs/aerial-observatory[terrain,dev]"
+terrain demo-synthetic --out /tmp/tw-demo        # SYNTHETIC three-date example
+python programs/aerial-observatory/tools/fetch_longyearbyen.py
+terrain run programs/aerial-observatory/examples/longyearbyen/project.json \
+    --out programs/aerial-observatory/data/runs/longyearbyen
+terrain matrix                                   # the validation record
+python programs/aerial-observatory/finance/pilot_model.py
+pytest programs/aerial-observatory -q
+```
+
+Open the `report.html` a run writes. More commands, including the optional
+co-registration and the review workflow, are in the
+[Terrain Watch README](docs/terrain-watch/README.md).
 
 ## Honesty rules this program holds itself to
 
-Measured, derived, simulated and unavailable information are kept distinct;
-missing evidence is never rendered as a favourable zero or as "no change";
-priorities are transparent rules with a numeric rationale, never an invented
-confidence percentage; aircraft operating conditions, sensor observation
-conditions and delivered product quality are treated as three different things;
-and identifiers are real or explicitly marked as simulation IDs.
+Measured, derived, simulated and unavailable information are kept distinct.
+Missing evidence is never rendered as a favourable zero or as "no change".
+Ground is never called safe or stable. Priorities are a customer's own stated
+rules, never an invented confidence or trust score. Real and synthetic data,
+and real and synthetic asset geometry, are labelled on every output. A
+validation case that misses its criterion is recorded as a miss.
+
+## What this is, and is not
+
+- A **self-contained program directory inside the resilience-kit repository**,
+  kept separate so it can be extracted later with no code changes.
+- It does **not** depend on the GNSS resilience kit, and CSIA (a separate
+  assurance concept) is not a dependency.
+- It claims no NASA involvement, endorsement or licence. No NASA data is used.
 
 ## Contents
 
 ```
 programs/aerial-observatory/
-  observatory/        runnable observation-data demo (import, validate, compare, change records)
-    fixtures/         SIMULATED corridor-clearance baseline + follow-up
-    tests/            pytest suite (strict import, change-detection discipline)
-  finance/            editable unit-economics model (all inputs illustrative)
+  terrainwatch/       Terrain Watch: project intake, comparison, limits, candidates,
+                      history, review page, exports, validation matrix, tests
+  examples/           the real two-date example project (data is downloaded, not stored)
+  tools/              data fetch with checksums; real-data plausibility evidence
+  finance/            existing-data pilot scenario (current); acquisition scenario (historical)
+  observatory/        LEGACY scalar demo on simulated per-span values
   docs/
-    CONOPS.md                concept of operations + workflow diagram
-    HARDWARE-TRADE-STUDY.md  platform comparison + payload engineering budgets
-    COMMERCIAL-MODEL.md      delivery models, revenue, initial-market selection
+    terrain-watch/           README, capability table, validation, data provenance,
+                             pilot statement of work, outreach pack, satellite context,
+                             frozen results, figures
+    decisions/               decision records 0001 to 0004
+    RESEARCH-SOURCES.md      source register, access status, and corrections
+    ROADMAP.md               phases with measurable exit criteria
     REQUIREMENTS.md          requirements-to-verification matrix
-    RESEARCH-SOURCES.md      primary-source analysis + source register
-    ROADMAP.md               staged roadmap with measurable exit criteria
-    decisions/               decision records (ADRs) for the major trade-offs
+    COMMERCIAL-MODEL.md      original commercial reasoning, partly superseded
+    CONOPS.md, HARDWARE-TRADE-STUDY.md   the later, airborne stage; proposals only
 ```
 
-## Run the demonstration
+## The legacy scalar demo
 
 ```sh
-pip install -e programs/aerial-observatory
-obs demo                                  # run the bundled SIMULATED fixtures
-obs validate programs/aerial-observatory/observatory/fixtures/corridor_baseline.json
+obs demo
 obs detect BASELINE.json FOLLOWUP.json --json result.json
-python programs/aerial-observatory/finance/model.py
 ```
 
-`obs demo` compares a simulated baseline against a simulated follow-up along a
-utility corridor and prints, per span, whether vegetation clearance changed, the
-inspection priority with its numeric rationale, and which spans could **not** be
-assessed (missing baseline, missing follow-up, unavailable value, or an
-incompatible coordinate reference) and are reported `UNDETERMINED`, never "no
-change". `--json` writes the full machine-readable change records.
-
-## The first product
-
-Corridor vegetation-clearance change (utility / transport). It is the entry
-market recommended in [`docs/COMMERCIAL-MODEL.md`](docs/COMMERCIAL-MODEL.md) on
-explicit criteria. The change-record schema and the workflow generalise to the
-other candidate products (flood/storm impact, mine/construction survey, erosion
-monitoring), which are evaluated in the same document.
+`obs` compares one prepared number per corridor span between a simulated
+baseline and a simulated follow-up. It reads no survey data and has no
+alignment, detection limit or uncertainty. It is kept as an example of the
+change-record discipline. It is not Terrain Watch and is not shown to
+prospects. See [`docs/terrain-watch/CAPABILITY.md`](docs/terrain-watch/CAPABILITY.md).
 
 ## Extraction path
 
-This directory is import-closed: `observatory/` imports only itself and the
-standard library, `finance/` the same, and no file outside
+This directory is import-closed: `terrainwatch/`, `observatory/` and `finance/`
+import only themselves, the standard library and the optional third-party
+packages named in `pyproject.toml`, and no file outside
 `programs/aerial-observatory/` imports from it. To extract: move this directory
-to a new repository root, keep `pyproject.toml`, and nothing else changes. Doing
-that needs explicit authorisation and is **not** done here; no second remote
-repository has been created.
+to a new repository root and keep `pyproject.toml`. That needs explicit
+authorisation and is **not** done here; no second remote repository has been
+created.

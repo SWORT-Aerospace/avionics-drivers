@@ -6,6 +6,11 @@ civilian survey-UAV business and what does not. Pages were fetched from this
 environment on the access date shown; NASA mission facts are public-domain, and
 vendor pages are treated as vendor claims.
 
+**Two parts.** Sources S1 to S8 were gathered for the original airborne concept.
+Sources T1 to T9 were gathered for Terrain Watch (milestone 3) and are in their
+own section at the end, together with corrections to six statements in the
+first part that claimed more than their source supports.
+
 **"NASA-quality"** here means: traceable requirements, disciplined measurement,
 calibration, stated uncertainty, verification, and honest readiness reporting.
 It does **not** mean NASA affiliation, endorsement, or aerospace styling. This
@@ -87,9 +92,11 @@ summarised or invented here. If provided, it will be added to this register.
 - **Calibration/validation:** "careful calibration of the radar is required in
   order to produce image brightnesses and polarimetric phases that are accurate
   enough to derive physically meaningful products."
-- **Transfers:** (1) **Flight-line precision as a measurement enabler** - this
-  is directly relevant to SWORT, whose other product is a navigation-resilience/
-  flight-precision kit; repeat-survey geometry is a requirement, not a nicety.
+- **Transfers:** (1) **Flight-line precision as a measurement enabler** for
+  repeat-pass radar interferometry specifically. It is a condition for that
+  method to work, **not a measure of how accurate the resulting product is**
+  (see Correction C2). SWORT's resilience kit tests how a vehicle behaves when
+  navigation is disturbed; it does not provide flight-line precision.
   (2) **Change-over-time via repeat observation** - the core of our product.
   (3) **Calibration is a prerequisite for meaningful products**, carried into
   our requirements and ConOps.
@@ -196,11 +203,65 @@ summarised or invented here. If provided, it will be added to this register.
 ## Decisions these sources influenced
 
 - **Entry market = corridor monitoring (S6-led), storm response as an added
-  service (S7-informed).** See COMMERCIAL-MODEL for the criteria.
+  service (S7-informed).** *Superseded as the entry by DECISION 0004.* See
+  COMMERCIAL-MODEL for the original criteria.
 - **SAR is the right sensor for all-weather/night response (S3, S4), but a
   UAV-class SAR is a later research payload, not day one (S3 vehicle caution).**
 - **Airborne complements, does not replace, satellite cadence (S4, S5, S7).**
-- **Flight-line precision is a measurement requirement (S3), linking this
-  program to SWORT's existing navigation-resilience work.**
+- **Flight-line precision is a requirement of repeat-pass radar interferometry
+  (S3).** It is not a requirement of comparing existing surveys, and it is not
+  evidence of measurement accuracy (Correction C2).
 - **Repeat observation + calibration + explicit change evidence are core (S3,
   S4, S6).**
+
+---
+
+# Part 2 - Terrain Watch sources (milestone 3)
+
+Research for this milestone was bounded to six named sources and a small number
+of searches. **Five of the six pages could not be opened from this
+environment**: the network policy refuses the hosts. Each was tried by direct
+request, four of them also once through the session's page-fetch tool, and
+then left. Nothing was done to widen network access.
+
+Evidence levels used below:
+
+- **read**: the page itself was fetched and read here.
+- **search-level**: only search-result titles and summaries were seen. Useful
+  for locating a source and for a first indication; not sufficient for a claim
+  about what the source says in detail. Confirm at the source before relying
+  on it.
+- **prior knowledge**: stated from general knowledge of the published method,
+  flagged as such, and not re-verified here.
+
+| # | Source | Accessed | Level | Decision it supports |
+|---|---|---|---|---|
+| T1 | CloudCompare wiki, M3C2 plugin (`cloudcompare.org/doc/wiki/index.php/PluginM3C2`) | 2026-12-01 | **not readable** (host refused); search-level | M3C2 reports a distance uncertainty and a significance flag per core point, so a pipeline can carry both. CloudCompare itself was not adopted (see `terrain-watch/DATA.md`) |
+| T2 | Lague, Brodu and Leroux (2013), "Accurate 3D comparison of complex topography with terrestrial laser scanner: Application to the Rangitikei canyon (N-Z)", ISPRS J. Photogramm. Remote Sens. 82, 10-26 | 2026-12-01 | **not readable** (host refused); search-level plus prior knowledge | Choice of M3C2 for point clouds; the detection limit combines local roughness, point count **and a registration error term** that the user must supply. That is why the pipeline takes registration error from independent checkpoints and never from point count alone |
+| T3 | Winiwarter, Anders, Czerwonka-Schroder and Hofle (2023), "Full four-dimensional change analysis of topographic point cloud time series using Kalman filtering", Earth Surf. Dynam. 11, 593-613, doi:10.5194/esurf-11-593-2023, CC BY 4.0 | 2026-12-01 | **not readable** (host refused); search-level | Kalman-filter time series is **deferred**: the paper is reported to use hundreds of epochs from a fixed scanner and to be poorly suited to discrete large events; a pilot has three dates. History is therefore pairwise, with no smoothing or interpolation |
+| T4 | NASA/JPL OPERA products overview (`www.jpl.nasa.gov/go/opera/products/`) | 2026-12-01 | **read** | Satellite products are wide-area context at 30 m or coarser, for stated regions and record periods. See `terrain-watch/SATELLITE-CONTEXT.md` |
+| T4b | OPERA displacement and disturbance suite pages; Alaska Satellite Facility displacement FAQ | 2026-12-01 | **not readable** (site returned 403 twice); search-level | Displacement is along the radar line of sight with a recommended mask. Details unconfirmed |
+| T5 | USGS Lidar Base Specification, tables (`www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-tables`) | 2026-12-01 | **not readable** (host refused); search-level | Public lidar specifications state **absolute vertical accuracy, relative (swath-to-swath) accuracy and point density as separate requirements**. The search summary gave, for Quality Level 2, about 0.10 m vertical RMSE, at least 2 pulses per m2, and relative-accuracy limits of a few centimetres, and noted that figures and terminology differ between revisions. Used only to support the design choice of asking a customer for the survey's stated accuracy and treating it separately from the empirical limit. **No figure from it is used in code or in any claim** |
+| T6 | Propeller Aero help centre, "Quality Assurance When Uploading Data" | 2026-12-01 | **not readable** (host refused); search-level; vendor material | An established commercial survey platform separates ground control (used to build the model) from checkpoints (used only to validate it). Supports the same separation here. It is also evidence that this discipline is ordinary industry practice, not something SWORT invented |
+| T7 | Norwegian Polar Institute elevation models and glacier outlines, via `GlacioHack/xdem-data` at commit `ca0e872` | 2026-12-01 | **read** (hosting repository README and files); original data pages not readable | The real example. See `terrain-watch/DATA.md` |
+| T8 | py4dgeo 1.2.1 and xdem 0.2.3 (installed packages, their documentation strings and behaviour) | 2026-12-01 | **exercised** | The M3C2 implementation used; the co-registration adapter, including the observation that it can return poor solutions on small smooth grids |
+| T9 | Two web searches for firms offering repeat-survey change detection | 2026-12-01 | search-level | United States transport agencies have published repeat-lidar slope studies, and at least one large engineering firm describes repeat lidar change detection in its geohazard services. Supports "do not claim engineers cannot do this" and the Partner category. Not a prospect list |
+
+**Winiwarter et al. (2021), M3C2-EP**, which propagates per-point sensor error,
+was identified at search level only. It is listed as a possible later method in
+`terrain-watch/CAPABILITY.md` (per-point precision: missing).
+
+## Corrections to Part 1
+
+Six statements in Part 1, or in documents that cite it, said more than the
+source supports. The original text is left in place above for the record,
+except where noted; these corrections govern.
+
+| # | Overstatement | Correction |
+|---|---|---|
+| C1 | **Satellite constellation revisit compared with an aircraft.** S7 was used to argue an "airborne niche" against a constellation's 6-hour revisit | The two are not the same quantity. A constellation's revisit is a property of many satellites over the whole globe; a single aircraft has no revisit figure at all until someone pays for a flight. No airborne revisit, coverage or response time has been demonstrated or priced by this program. The comparison supports only "they are different things" |
+| C2 | **Flight-line precision presented as if it were measurement accuracy.** S3's "within 10 m" flight tube was linked to product quality and to SWORT's resilience kit | The 10 m tube is a condition for repeat-pass interferometry to be possible. It says nothing about the accuracy of the displacement measured, which depends on calibration, coherence, atmosphere and processing. The resilience kit does not measure or provide flight-line precision. Text in S3 and in "Decisions" was edited to say so |
+| C3 | **Radar imagery treated as a terrain elevation model.** S3 to S5 and S7 were grouped under "change products" alongside terrain surveys | Radar backscatter, interferometric displacement and water extent are not repeat measurements of surface height. Only single-pass interferometry (for example GLISTIN-A) produces topography, and at its own accuracy. Terrain Watch compares elevation data; a radar product can be context beside it, never a substitute. See `terrain-watch/SATELLITE-CONTEXT.md` |
+| C4 | **Terrestrial laser scanning precision carried over to UAV data.** M3C2 was developed and demonstrated on terrestrial laser scans (the paper's title says so), where detection limits at the centimetre scale and below are reported (prior knowledge of the paper, not re-read here) | Those figures belong to that sensor, range and registration. UAV photogrammetry and UAV or airborne lidar have different, usually larger and more spatially correlated errors. This program quotes **no** detection limit from the literature. The limit in every run is estimated from that run's own stable ground, and in the one real example here it is metres |
+| C5 | **Public NASA data read as NASA endorsement.** Part 1 says the program "claims none", but several documents place NASA sources beside the product description | Stated without qualification: NASA has no involvement with, knowledge of, or position on this program. No NASA data is used in Terrain Watch. Using a public NASA product later would be use of public data and nothing more |
+| C6 | **Scheduled mission products read as available datasets.** S4 describes NISAR products and performance; OPERA lists NISAR-based products with future dates | A product on a schedule is not a dataset someone has downloaded for a site. No NISAR or OPERA granule has been retrieved, and no coverage, latency or quality over any site has been checked. Every satellite product in this program's documents is "listed by the provider", not "verified available" |

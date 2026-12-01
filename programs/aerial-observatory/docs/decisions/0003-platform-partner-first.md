@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # DECISION 0003 - Partner-operated acquisition first; capital follows evidence
 
-- **Status:** accepted
+- **Status:** **deferred** by DECISION 0004 (2026-12-01): the first offer involves no acquisition at all. This record still gives the preferred order if acquisition is added later (buy before owning).
+- **Original status:** accepted
 - **Date:** 2026-12-01
 - **Context:** the trade study compared a small survey UAV, a medium fixed-wing
   UAV, partner-operated crewed aircraft, a high-altitude persistent UAV, and

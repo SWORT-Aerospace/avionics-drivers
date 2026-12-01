@@ -82,6 +82,9 @@ The separate observation program under `programs/aerial-observatory/` keeps its
 own requirements-to-verification matrix in
 [`programs/aerial-observatory/docs/REQUIREMENTS.md`](../programs/aerial-observatory/docs/REQUIREMENTS.md).
 Nothing in it is evidence about the resilience kit, and the reverse.
+Its Terrain Watch workflow has its own pre-registered acceptance matrix and
+results, including two recorded misses, in
+[`programs/aerial-observatory/docs/terrain-watch/VALIDATION.md`](../programs/aerial-observatory/docs/terrain-watch/VALIDATION.md).
 
 ## Not yet verified
 

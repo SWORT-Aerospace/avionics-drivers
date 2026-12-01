@@ -1,5 +1,27 @@
 # Changelog
 
+## Observation program: Terrain Watch 0.1.0 (2026-12-01)
+
+Separate from the resilience kit, whose behaviour and version are unchanged.
+
+- **Terrain Watch** (`programs/aerial-observatory/terrainwatch/`, command
+  `terrain`): compares repeat terrain surveys a customer already holds. Two
+  named backends (`m3c2` through py4dgeo for point clouds, `dod` for elevation
+  grids), explicit stable areas with independent checkpoints, a detection limit
+  from the data, candidates near assets, history across dates, a review page,
+  and JSON, CSV and GeoJSON exports.
+- **Real public example** (Svalbard elevation models, 1990 and 2009, CC BY
+  4.0), downloaded by a pinned, checksummed script. No data is stored here.
+- **Validation record** written before the results: 16 of 18 synthetic cases
+  met, 2 misses recorded and pinned in tests. No field validation.
+- **Commercial material**: decision record 0004, draft pilot statement of work,
+  existing-data pilot finance scenario, outreach pack. Nothing was sent.
+- Research register: new sources with their access status, and six corrected
+  overstatements. Roadmap reordered. The scalar `obs` demo is now labelled a
+  legacy example.
+- Tests: 60 in the observation program (58 passed, 2 skipped in a clean
+  install without the optional co-registration package or downloaded data).
+
 ## 0.5.1 (2026-12-01)
 
 Follow-up to Milestone 1, hardening provenance and import trust.

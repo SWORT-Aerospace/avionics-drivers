@@ -1,6 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Change report: airborne-observation program + resilience-kit evidence hardening
 
+> **Later note (2026-12-01).** The commercial hypothesis, the "single next
+> experiment" and parts of the research summary in this report are superseded
+> by [milestone 3](milestone-3-terrain-watch.md): the entry is now an
+> existing-data pilot (DECISION 0004), and six research statements were
+> corrected in `RESEARCH-SOURCES.md`. This report is kept as written.
+
 Branch `claude/trustworthy-grading`, on top of commit `54b6a23`. Two logical
 change groups: (A) resilience-kit honesty/evidence, (B) a new, separate airborne-
 observation program with a runnable software foundation. No flight, customer,

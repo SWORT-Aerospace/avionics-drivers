@@ -2,51 +2,90 @@
 # Roadmap
 
 Provisional. Each phase has a **measurable exit criterion**; a phase is not
-"done" because work happened, only when its criterion is met. Phases gate on
-evidence, so capital follows evidence (see COMMERCIAL-MODEL, DECISION 0003).
+done because work happened, only when its criterion is met. Capital and
+significant time follow evidence (DECISION 0004, investment gates).
 
-## Phase 0 - Software + concept foundation  *(this change)*
-- **Deliver:** observation-data demo (import, validate, compare, change records),
-  editable finance model, ConOps, trade study, requirements matrix, research
-  source register.
-- **Exit criterion (MET):** `obs demo` runs end-to-end on simulated fixtures,
-  `pytest` green for the observatory package, and every document labels proposed
-  vs verified honestly. No flight or customer is claimed.
+The roadmap was reordered on 2026-12-01 by DECISION 0004: the first steps now
+use survey data a customer already holds, and every acquisition step moved
+later. The earlier ordering is kept at the end for the record.
 
-## Phase 1 - Real data, one product
-- **Deliver:** ingest a real (customer or open) corridor dataset through the same
-  pipeline; compare against a real baseline; produce a reviewed change product.
-- **Exit criterion:** one real baseline/follow-up pair produces change records a
-  domain reviewer accepts, with stated coordinate reference and vertical datum,
-  and a documented measurement uncertainty from a surveyed reference (MEAS-1).
+## Phase 0 - Software and concept foundation (met)
+- **Delivered:** scalar observation-data demo, illustrative finance model,
+  ConOps, trade study, requirements matrix, research register.
+- **Exit criterion (MET):** `obs demo` runs on simulated fixtures, tests pass,
+  documents label proposed versus verified.
 
-## Phase 2 - Partner-operated acquisition
-- **Deliver:** a collection flown by a partner crewed aircraft to a plan, through
-  the full ConOps (readiness, QC, processing, review, delivery).
-- **Exit criterion:** a priced partner sortie yields a delivered product meeting
-  agreed acceptance; the finance model's acquisition and weather-abort inputs are
-  replaced with real quotes/observations (not illustrative).
+## Phase 1 - Terrain Watch demonstration on real data (met, with stated limits)
+- **Delivered:** an executable comparison pipeline with two named backends, a
+  pre-registered acceptance matrix, a real public two-date example with pinned
+  provenance, a review page and exports.
+- **Exit criterion (MET):** the pipeline completes on real data with full
+  provenance and residuals on independent checkpoints; the acceptance matrix
+  is published with every miss recorded (16 of 18 met).
+- **Not met and carried forward:** a real point-cloud pair; three real dates;
+  comparison with surveyed reference points; a timed human review.
 
-## Phase 3 - Pilot customer
-- **Deliver:** a paid pilot: recurring corridor surveys plus one storm-response
-  survey.
-- **Exit criterion:** a customer accepts >= 3 consecutive deliveries against
-  written acceptance criteria, and provides field feedback linked to change
-  records; contribution per survey computed from real costs is positive.
+## Phase 2 - Real point clouds and a timed review
+- **Deliver:** one real multi-date ground point-cloud dataset (a prospect's
+  sample or an open dataset) through the `m3c2` backend, reviewed by a person
+  with the time logged.
+- **Exit criterion:** the run completes with residuals on independent
+  checkpoints; a named reviewer marks every listed candidate; reviewer minutes
+  per candidate and total specialist hours are recorded from a log. If the
+  clouds are horizontally misaligned, point-cloud co-registration is
+  implemented and accepted only when independent checkpoints improve.
 
-## Phase 4 - Own vs buy decision
-- **Deliver:** a decision on an owned medium fixed-wing UAV vs continued partner
-  sorties, from Phase 3 volume and economics.
-- **Exit criterion:** a documented decision (new ADR) with the volume/cost
-  evidence that owning beats buying, or the explicit decision to keep buying.
+## Phase 3 - Design-partner conversations and sample checks
+- **Deliver:** outreach from the pack in `terrain-watch/outreach/`, sent by a
+  person; discovery conversations; free sample-data checks.
+- **Exit criterion (gate G1 and G2):** at least 5 conversations recorded in the
+  tracking sheet, at least 2 sample datasets received, and at least 1 sample
+  check answered "proceed" with a detection limit the prospect calls useful.
+- **Stop condition:** 20 qualified contacts and no sample dataset.
 
-## Phase 5 - Research payloads / SAR
-- **Deliver:** evaluate a UAV-class SAR (research) and the repeat-pass precision
-  it needs, reusing SWORT's navigation-resilience/flight-precision work (PLAT-1).
-- **Exit criterion:** a measured repeat-line tube on the chosen platform, and a
-  go/no-go on a SAR payload based on it.
+## Phase 4 - First paid pilot
+- **Deliver:** one pilot under the statement of work, with counsel-reviewed
+  terms.
+- **Exit criterion (gate G3):** the pilot is accepted; logged specialist hours
+  are at or under 12; the customer's reviewer time and review decisions are
+  recorded; the closing questions in the statement of work are answered.
 
-## Explicitly deferred
-- Any claim of flight readiness, certification, customer demand or NASA
-  affiliation. These are not roadmap items; they are claims this program does not
-  make until evidence exists.
+## Phase 5 - Repeatability
+- **Deliver:** a second and third pilot, with a revised price if the first
+  shows one is needed.
+- **Exit criterion (gate G4):** three accepted pilots, mean logged specialist
+  hours at or under 8, and at least one customer asks to repeat. A new decision
+  record states the measured figures and what, if anything, to invest in.
+
+## Phase 6 - Acquisition, only if customers ask for it
+- **Deliver:** a partner-flown collection to a plan, processed through the same
+  pipeline (DECISION 0003 order: buy before owning).
+- **Exit criterion:** a priced partner sortie yields a delivered product that
+  meets agreed acceptance, and the acquisition inputs of the historical finance
+  model are replaced with real quotes.
+
+## Phase 7 - Own versus buy; research payloads
+- **Deliver:** a documented decision on owned aircraft versus partner sorties,
+  from real volume and cost; evaluation of research payloads including a
+  UAV-class radar.
+- **Exit criterion:** a decision record with the volume and cost evidence.
+
+## Backlog (not scheduled)
+- Per-point precision for point clouds (M3C2-EP or precision maps).
+- Kalman-filter time series for sites with many epochs.
+- Satellite displacement or disturbance products shown as context beside a
+  site, with their masks.
+- Corridor vegetation clearance as a second product.
+- Motion compensation and precise repeat flight lines: relevant only if this
+  program ever operates a sensor.
+
+## Explicitly not claimed
+Flight readiness, certification, customer demand, customer validation,
+investment readiness, or any NASA affiliation, endorsement or licence. These
+are not roadmap items; they are claims this program does not make until
+evidence exists.
+
+## Earlier ordering, superseded on 2026-12-01
+Phase 1 real corridor dataset; Phase 2 partner-operated acquisition; Phase 3
+paid pilot of recurring corridor surveys plus one storm-response survey;
+Phase 4 own versus buy; Phase 5 research payloads and radar.
