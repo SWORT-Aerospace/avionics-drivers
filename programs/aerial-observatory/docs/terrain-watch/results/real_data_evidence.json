@@ -1,0 +1,75 @@
+[
+  {
+    "project": "LYR-1990-2009",
+    "alignment": "vertical_offset",
+    "coregistration": null,
+    "glacier_share_of_site": 0.135,
+    "independent_checkpoints_after_alignment": {
+      "n": 534277,
+      "median_m": -0.05162811279296875,
+      "mean_m": 0.203208429278511,
+      "std_m": 4.077565203024553,
+      "nmad_m": 3.265589609527588,
+      "p95_abs_m": 8.421528625488278
+    },
+    "apparent_horizontal_shift_before_m": 10.8,
+    "apparent_horizontal_shift_after_m": 10.8,
+    "detection_limit_by_slope_class_m": [
+      4.55,
+      7.93,
+      16.06
+    ],
+    "candidates": 2006,
+    "candidates_at_least_1_ha": 397,
+    "candidates_at_least_10_ha": 56,
+    "candidate_area_share_of_site": 0.1013,
+    "lowering_area_inside_glacier_outlines": 0.844,
+    "gain_area_inside_glacier_outlines": 0.083,
+    "all_candidate_area_inside_glacier_outlines": 0.68,
+    "cells_detected_on_glacier": 0.513,
+    "cells_detected_off_glacier": 0.043,
+    "largest_20_candidates_mostly_on_glacier": 20,
+    "compute_seconds": 3.003,
+    "meaning": "plausibility check against independently mapped glacier outlines; not an accuracy validation"
+  },
+  {
+    "project": "LYR-1990-2009-COREG",
+    "alignment": "nuth_kaab",
+    "coregistration": {
+      "shift_east_m": 9.091064985600031,
+      "shift_north_m": 2.7269622616357023,
+      "shift_up_m": -1.9865656523103894,
+      "implementation": "xdem 0.2.3 coreg.NuthKaab",
+      "applied_to": "a resampled copy of the earlier survey; the original is untouched",
+      "fitted_on": "declared alignment-control cells only"
+    },
+    "glacier_share_of_site": 0.135,
+    "independent_checkpoints_after_alignment": {
+      "n": 534277,
+      "median_m": -0.0196533203125,
+      "mean_m": 0.10489624513796782,
+      "std_m": 2.9675106035915237,
+      "nmad_m": 2.423262373352051,
+      "p95_abs_m": 5.769763183593746
+    },
+    "apparent_horizontal_shift_before_m": 10.8,
+    "apparent_horizontal_shift_after_m": 1.65,
+    "detection_limit_by_slope_class_m": [
+      4.47,
+      5.93,
+      8.72
+    ],
+    "candidates": 1990,
+    "candidates_at_least_1_ha": 412,
+    "candidates_at_least_10_ha": 70,
+    "candidate_area_share_of_site": 0.1214,
+    "lowering_area_inside_glacier_outlines": 0.827,
+    "gain_area_inside_glacier_outlines": 0.07,
+    "all_candidate_area_inside_glacier_outlines": 0.688,
+    "cells_detected_on_glacier": 0.621,
+    "cells_detected_off_glacier": 0.049,
+    "largest_20_candidates_mostly_on_glacier": 19,
+    "compute_seconds": 4.207,
+    "meaning": "plausibility check against independently mapped glacier outlines; not an accuracy validation"
+  }
+]

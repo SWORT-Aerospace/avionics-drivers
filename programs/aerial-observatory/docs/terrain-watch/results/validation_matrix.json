@@ -1,0 +1,255 @@
+{
+ "schema": "swort.terrain_validation/1",
+ "environment": {
+  "python": "3.13.18",
+  "py4dgeo": "1.2.1",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "rasterio": "1.5.2",
+  "laspy": "2.7.0",
+  "xdem": "0.2.3",
+  "cpu_count": 4
+ },
+ "data": "SYNTHETIC",
+ "note": "V3d* was added after first results and is not part of the pre-registered matrix",
+ "rows": [
+  {
+   "id": "V1a",
+   "case": "identical survey vs itself",
+   "backend": "dod",
+   "metrics": {
+    "candidates": 0,
+    "detected_cells": 0
+   },
+   "passed": true
+  },
+  {
+   "id": "V1a",
+   "case": "identical survey vs itself",
+   "backend": "m3c2",
+   "metrics": {
+    "candidates": 0,
+    "detected_cells": 0
+   },
+   "passed": true
+  },
+  {
+   "id": "V1b",
+   "case": "no real change, independent noise",
+   "backend": "dod",
+   "metrics": {
+    "cell_false_detection_rate": 0.0493,
+    "false_candidates_per_10k_cells": 0.625
+   },
+   "passed": true
+  },
+  {
+   "id": "V1b",
+   "case": "no real change, independent noise",
+   "backend": "m3c2",
+   "metrics": {
+    "cell_false_detection_rate": 0.0002,
+    "false_candidates_per_10k_cells": 0.0
+   },
+   "passed": true
+  },
+  {
+   "id": "V2",
+   "case": "known erosion and deposition of 1.0 m",
+   "backend": "dod",
+   "metrics": {
+    "true_cells_each": 112,
+    "magnitude_over_lod": 3.5917,
+    "erosion_found_once_right_sign": true,
+    "erosion_recall": 1.0,
+    "erosion_mean_error_fraction": 0.0069,
+    "erosion_median_error_fraction": 0.0057,
+    "deposition_found_once_right_sign": true,
+    "deposition_recall": 1.0,
+    "deposition_mean_error_fraction": 0.0176,
+    "deposition_median_error_fraction": 0.0065
+   },
+   "passed": true
+  },
+  {
+   "id": "V2",
+   "case": "known erosion and deposition of 0.3 m",
+   "backend": "m3c2",
+   "metrics": {
+    "true_cells_each": 112,
+    "magnitude_over_lod": 9.0417,
+    "erosion_found_once_right_sign": true,
+    "erosion_recall": 1.0,
+    "erosion_mean_error_fraction": 0.2407,
+    "erosion_median_error_fraction": 0.0949,
+    "deposition_found_once_right_sign": true,
+    "deposition_recall": 1.0,
+    "deposition_mean_error_fraction": 0.201,
+    "deposition_median_error_fraction": 0.0732
+   },
+   "passed": false
+  },
+  {
+   "id": "V3a",
+   "case": "0.5 m vertical bias, alignment off",
+   "backend": "dod",
+   "metrics": {
+    "stable_residual_median_m": 0.4992,
+    "offset_warning": true
+   },
+   "passed": true
+  },
+  {
+   "id": "V3b",
+   "case": "0.5 m vertical bias, vertical-offset alignment on",
+   "backend": "dod",
+   "metrics": {
+    "independent_checkpoint_median_m": 0.0016,
+    "applied_offset_m": 0.4992,
+    "patch_mean_abs_error_m": 0.0112,
+    "patch_recall": 1.0
+   },
+   "passed": true
+  },
+  {
+   "id": "V3c",
+   "case": "1.5-cell horizontal shift on sloping terrain",
+   "backend": "dod",
+   "metrics": {
+    "misregistration_warning": true,
+    "estimated_shift_east_m": 1.1676,
+    "estimated_shift_north_m": -0.0384,
+    "true_shift_east_m": 1.5,
+    "cell_false_detection_rate": 0.0133,
+    "false_candidates_per_10k_cells": 0.0
+   },
+   "passed": true
+  },
+  {
+   "id": "V3d*",
+   "case": "1.5-cell horizontal shift, xdem co-registration on (post-hoc case)",
+   "backend": "dod",
+   "metrics": {
+    "true_shift_east_m": 1.5,
+    "estimated_shift_east_m": 1.485,
+    "estimated_shift_north_m": -0.0105,
+    "checkpoint_spread_without_m": 0.2716,
+    "checkpoint_spread_with_m": 0.1231,
+    "patch_mean_abs_error_m": 0.0261,
+    "patch_recall": 1.0
+   },
+   "passed": true
+  },
+  {
+   "id": "V4",
+   "case": "coverage gap over a real change",
+   "backend": "dod",
+   "metrics": {
+    "gap_cells": 448,
+    "gap_cells_no_data": 448,
+    "candidate_cells_in_gap": 0,
+    "reported_only_in_earlier": 448
+   },
+   "passed": true
+  },
+  {
+   "id": "V4",
+   "case": "coverage gap over a real change",
+   "backend": "m3c2",
+   "metrics": {
+    "gap_cells": 448,
+    "gap_cells_no_data": 448,
+    "candidate_cells_in_gap": 0
+   },
+   "passed": true
+  },
+  {
+   "id": "V5",
+   "case": "second cloud at one quarter density",
+   "backend": "m3c2",
+   "metrics": {
+    "cell_false_detection_rate": 0.0015,
+    "false_candidates_per_10k_cells": 0.0,
+    "lod_median_m_equal_density": 0.0334,
+    "lod_median_m_quarter_density": 0.0498,
+    "patch_found": true,
+    "patch_recall": 0.8661,
+    "no_data_cells": 2616
+   },
+   "passed": true
+  },
+  {
+   "id": "V6",
+   "case": "incompatible references, units or grids",
+   "backend": "dod",
+   "metrics": {
+    "crs_mismatch": "survey[1]: crs 'EPSG:32632' differs from the project's 'EPSG:32633'; incompatible surveys are rejected, not co",
+    "vertical_reference_mismatch": "survey[1]: vertical_reference 'another datum' differs from the project's 'synthetic datum'; incompatible surve",
+    "unit_mismatch": "survey[1]: units 'ft' differs from the project's 'm'; incompatible surveys are rejected, not converted",
+    "file_crs_differs_from_declared": "b.tif: file CRS EPSG:32632 differs from declared EPSG:32633",
+    "grids_differ": "survey b: grid differs from the first survey ({'x0': 300000.5, 'y0': 5100000.0, 'cell_m': 1.0, 'nrows': 160, '"
+   },
+   "passed": true
+  },
+  {
+   "id": "V7",
+   "case": "real change at 0.3 x LoD",
+   "backend": "dod",
+   "metrics": {
+    "planted_m": 0.0835,
+    "lod_m": 0.2782,
+    "fraction_of_patch_below_limit": 0.9107,
+    "candidates_covering_patch": 0
+   },
+   "passed": true
+  },
+  {
+   "id": "V8",
+   "case": "abrupt change only in interval 2",
+   "backend": "dod",
+   "metrics": {
+    "interval1_candidate_cells_at_C": 0,
+    "interval2_mean_error_fraction": 0.0001,
+    "interval2_median_error_fraction": 0.0098,
+    "history_class_at_C": "single_interval_change"
+   },
+   "passed": true
+  },
+  {
+   "id": "V9",
+   "case": "successive / reversal / insufficient evidence",
+   "backend": "dod",
+   "metrics": {
+    "class_at_A": "successive_change",
+    "class_at_B": "reversal",
+    "class_at_D": "insufficient_evidence",
+    "class_at_E": "no_candidate_in_any_interval"
+   },
+   "passed": true
+  },
+  {
+   "id": "V8",
+   "case": "abrupt change only in interval 2",
+   "backend": "m3c2",
+   "metrics": {
+    "interval1_candidate_cells_at_C": 0,
+    "interval2_mean_error_fraction": 0.2925,
+    "interval2_median_error_fraction": 0.1428,
+    "history_class_at_C": "single_interval_change"
+   },
+   "passed": false
+  },
+  {
+   "id": "V9",
+   "case": "successive / reversal / insufficient evidence",
+   "backend": "m3c2",
+   "metrics": {
+    "class_at_A": "successive_change",
+    "class_at_B": "reversal",
+    "class_at_D": "insufficient_evidence",
+    "class_at_E": "no_candidate_in_any_interval"
+   },
+   "passed": true
+  }
+ ]
+}
