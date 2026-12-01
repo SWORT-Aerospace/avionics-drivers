@@ -66,14 +66,22 @@ evidence about ArduPilot or about any detector.
 |---|---|---|
 | The `standard-v1` suite is frozen, complete (S0-S7), and deterministically hashed | Direct | `test_resilience.py::test_suite_is_frozen_and_complete` |
 | Scenarios fly in position hold, with coherent pass/fail thresholds | Direct | `test_scenarios_fly_in_position_hold`, `test_every_scenario_has_coherent_thresholds` |
-| Vehicle-response scoring: contained attack passes, large excursion fails, a failsafe caps at WARN, non-recovery blocks a clean pass, no hold reference is NO_DATA | Hand-built hold flights with known excursions | `test_resilience.py` response tests |
-| Grading: all-contained → A; the stock-autopilot pattern → D; dirty baseline → invalid | Hand-built scorecards | `test_grade_*`, `test_invalid_when_baseline_dirty` |
+| Vehicle-response scoring: contained attack passes, large excursion fails, a recognized recovery mode caps at WARN (a mode change alone does not), non-recovery blocks a clean pass, no hold reference is NO_DATA | Hand-built hold flights with known excursions | `test_resilience.py` response tests |
+| Grading: all-contained → A; the stock-autopilot pattern → D; dirty baseline → grade withheld | Hand-built scorecards | `test_grade_*`, `test_invalid_when_baseline_dirty` |
+| Evidence states: truncated, errored, or ground-truth-free records are NO_DATA, never a favourable zero; a NO_DATA replicate is not hidden behind a pass | Hand-built records | `test_grading_integrity.py` |
+| Grade withholding: missing baseline, scenario or replicate, duplicate ids, mixed campaign / autopilot / configuration identities each withhold the grade with a reason | Hand-built runs | `test_grading_integrity.py` |
+| Ground-station assessment and grade display: missing evidence reads unavailable, the badge shows only the exported scorecard, imports are strict and ungraded, and the viewer agrees with the backend on the bundled fixture | Node, no browser | `groundstation/srk-assess.test.cjs` |
 | `srk list` / `score` / `report` | Synthetic runs | `test_cli_*` |
 | **The suite flown against a real ArduCopter 4.7.3 SITL** gives grade D, with the documented spoof-failure pattern | Three sites, built-from-source binary | [`results/standard-v1/arducopter-4.7.3-sitl/`](../results/standard-v1/arducopter-4.7.3-sitl/) |
 
 The committed sample run is real: a from-source ArduCopter 4.7.3 SITL binary,
 flown through the full suite. The `sitl` CI workflow rebuilds that binary and
 re-flies the suite on a clean runner, uploading the scorecard.
+
+The separate observation program under `programs/aerial-observatory/` keeps its
+own requirements-to-verification matrix in
+[`programs/aerial-observatory/docs/REQUIREMENTS.md`](../programs/aerial-observatory/docs/REQUIREMENTS.md).
+Nothing in it is evidence about the resilience kit, and the reverse.
 
 ## Not yet verified
 
@@ -84,7 +92,9 @@ These are open, in roughly the order they should close.
 A. **ArduCopter 3.3 and PX4 under this package.** Verified against ArduCopter
    4.7.3 only. A PX4 driver (different SIM GPS mechanism) is roadmap.
 B. **The hardware bench interposer is not built.** The suite runs in SITL
-   today; the on-airframe path is designed only.
+   today; the on-airframe path is designed only. The validation plan is in
+   [`harness/HARDWARE-BENCH-VALIDATION.md`](harness/HARDWARE-BENCH-VALIDATION.md)
+   and has not been executed.
 C. **Thresholds suit one airframe class** (small multirotor). A fixed-wing or
    large-vehicle pack is a `standard-v2` question.
 D. **Behaviour of `SIM_GPS1_JAM`** is now observed in the S7 run but not
