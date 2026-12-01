@@ -119,6 +119,16 @@ jobs:
           gfh plan harness/campaigns/coverage_map.toml
           gfh capture tests/data/sample.ubx
 
+  groundstation:
+    name: ground station (browser logic)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: assessment and grading behaviour (no browser needed)
+        run: node groundstation/srk-assess.test.cjs
+
   headers:
     name: license headers
     runs-on: ubuntu-24.04

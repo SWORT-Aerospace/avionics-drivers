@@ -17,7 +17,7 @@ from pathlib import Path
 from .scorecard import Scorecard
 
 GRADE_COLOR = {"A": "#1a7f37", "B": "#2da44e", "C": "#bf8700", "D": "#cf5500", "F": "#cf222e",
-               "incomplete": "#636c76"}
+               "withheld": "#636c76", "incomplete": "#636c76"}
 VERDICT_COLOR = {"PASS": "#1a7f37", "WARN": "#bf8700", "FAIL": "#cf222e", "NO_DATA": "#636c76"}
 
 LOGO_SVG = """<svg width="150" height="34" viewBox="0 0 150 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SWORT Aerospace">
@@ -41,19 +41,19 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
     ap = card.autopilot
     ap_line = e(f"{ap.get('firmware', ap.get('binary', 'unknown'))}  ·  "
                 f"parameter family {ap.get('family', '?')}")
-    headline = (", " if card.headline_excursion_m is None
+    headline = ("not measured" if card.headline_excursion_m is None
                 else f"{card.headline_excursion_m:.0f} m")
 
     rows = []
     for s in card.scenarios:
         vc = VERDICT_COLOR.get(s.verdict, "#636c76")
-        exc = ", " if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
+        exc = "n/a" if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
         rows.append(f"""<tr>
   <td class="k">{e(s.key)}</td>
   <td><b>{e(s.name)}</b><div class="thr">{e(s.threat)}</div></td>
   <td><span class="badge" style="background:{vc}">{e(s.verdict)}</span></td>
   <td class="num">{e(exc)}</td>
-  <td class="num">{e(s.failsafe_rate)}</td>
+  <td class="num">{e(s.recovery_rate)}</td>
   <td class="sum">{e(s.summary)}</td>
 </tr>""")
 
@@ -65,9 +65,19 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
         if cards:
             figs = f'<h2>Figures</h2><div class="figs">{cards}</div>'
 
-    valid_banner = "" if card.valid else (
-        '<div class="invalid">⚠ Baseline hold was not clean, so this run is not a valid grade. '
-        'Re-run with a stable vehicle before reading the scenario results.</div>')
+    if card.grade == "withheld":
+        items = "".join(f"<li>{e(r)}</li>" for r in card.withheld_reasons)
+        status_banner = (
+            '<div class="invalid"><b>Grade withheld.</b> This run does not meet the conditions '
+            'for a dependable grade, so no letter grade is issued (a withheld grade is not an F). '
+            f'Reasons:<ul>{items}</ul>Resolve these and re-run before reading a grade.</div>')
+    elif not card.valid:
+        status_banner = (
+            '<div class="invalid"><b>Baseline not clean.</b> The vehicle did not hold station '
+            'cleanly with no fault, so the scenario results are not a valid grade. '
+            'Re-run with a stable vehicle before reading them.</div>')
+    else:
+        status_banner = ""
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -115,10 +125,10 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
   <div class="title">GNSS Resilience Scorecard</div>
 </header>
 
-{valid_banner}
+{status_banner}
 
 <div class="hero">
-  <div class="grade" style="background:{gcolor}">{e(g if len(g)==1 else ', ')}</div>
+  <div class="grade" style="background:{gcolor}{'' if len(g)==1 else ';font-size:26px'}">{e(g if len(g)==1 else 'n/a')}</div>
   <div class="hmeta">
     <h1>{e(card.vehicle)}</h1>
     <div class="sub">{ap_line}</div>
@@ -130,7 +140,7 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
 </div>
 
 <table>
-<thead><tr><th>#</th><th>Scenario</th><th>Result</th><th>Worst excursion</th><th>Failsafe</th><th>What happened</th></tr></thead>
+<thead><tr><th>#</th><th>Scenario</th><th>Result</th><th>Worst excursion</th><th>Recovery</th><th>What happened</th></tr></thead>
 <tbody>
 {"".join(rows)}
 </tbody></table>

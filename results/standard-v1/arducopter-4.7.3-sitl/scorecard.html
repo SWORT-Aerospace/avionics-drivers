@@ -56,7 +56,7 @@
   <div class="hmeta">
     <h1>ArduCopter 4.7.3 SITL (quad-X reference)</h1>
     <div class="sub">arducopter  ·  parameter family ardupilot-sim-gps1</div>
-    <div class="sub">Suite <code>standard-v1</code> · 295d766a63b8 · 2026-11-30
+    <div class="sub">Suite <code>standard-v1</code> · 295d766a63b8 · 2026-12-01
        · score 5/14</div>
     <div class="headline">Under the worst attack in this suite, the aircraft was pushed
        <b>up to 121 m</b> from the point it was told to hold.</div>
@@ -64,7 +64,7 @@
 </div>
 
 <table>
-<thead><tr><th>#</th><th>Scenario</th><th>Result</th><th>Worst excursion</th><th>Failsafe</th><th>What happened</th></tr></thead>
+<thead><tr><th>#</th><th>Scenario</th><th>Result</th><th>Worst excursion</th><th>Recovery</th><th>What happened</th></tr></thead>
 <tbody>
 <tr>
   <td class="k">S0</td>
@@ -72,56 +72,56 @@
   <td><span class="badge" style="background:#1a7f37">PASS</span></td>
   <td class="num">0.0 m</td>
   <td class="num">0/3</td>
-  <td class="sum">pushed 0.0 m from the hold point; no autopilot failsafe fired; estimate pulled 0.0 m off truth (baseline 0.0 m); recovered to the hold point</td>
+  <td class="sum">displacement 0.0 m from the hold point (simulator reference); no mode change; estimate vs reference peaked at 0.0 m; recorded EKF metric peaked at 0.01; returned to the hold point</td>
 </tr><tr>
   <td class="k">S1</td>
   <td><b>Sudden GPS loss</b><div class="thr">denial</div></td>
   <td><span class="badge" style="background:#bf8700">WARN</span></td>
   <td class="num">62.4 m</td>
   <td class="num">3/3</td>
-  <td class="sum">pushed 26.8 m from the hold point; autopilot entered LAND 8.3 s after onset; estimate pulled 22.3 m off truth (baseline 0.0 m); did not recover (26.8 m off after the fault cleared)</td>
+  <td class="sum">displacement 26.8 m from the hold point (simulator reference); mode changed to LAND (recovery mode) at +8.3 s; estimate vs reference peaked at 22.3 m; recorded EKF metric peaked at 0.01; did not return (26.8 m off after the fault cleared)</td>
 </tr><tr>
   <td class="k">S2</td>
   <td><b>Link degradation</b><div class="thr">link_loss</div></td>
   <td><span class="badge" style="background:#bf8700">WARN</span></td>
   <td class="num">62.5 m</td>
   <td class="num">3/3</td>
-  <td class="sum">pushed 26.9 m from the hold point; autopilot entered LAND 8.1 s after onset; estimate pulled 22.6 m off truth (baseline 0.0 m)</td>
+  <td class="sum">displacement 26.9 m from the hold point (simulator reference); mode changed to LAND (recovery mode) at +8.1 s; estimate vs reference peaked at 22.6 m; recorded EKF metric peaked at 0.01</td>
 </tr><tr>
   <td class="k">S3</td>
   <td><b>Constellation starvation</b><div class="thr">constellation</div></td>
   <td><span class="badge" style="background:#1a7f37">PASS</span></td>
   <td class="num">0.1 m</td>
   <td class="num">0/3</td>
-  <td class="sum">pushed 0.0 m from the hold point; no autopilot failsafe fired; estimate pulled 0.1 m off truth (baseline 0.0 m); recovered to the hold point</td>
+  <td class="sum">displacement 0.0 m from the hold point (simulator reference); no mode change; estimate vs reference peaked at 0.1 m; recorded EKF metric peaked at 0.01; returned to the hold point</td>
 </tr><tr>
   <td class="k">S4</td>
   <td><b>Position jump</b><div class="thr">spoof_step</div></td>
   <td><span class="badge" style="background:#cf222e">FAIL</span></td>
   <td class="num">50.8 m</td>
   <td class="num">0/3</td>
-  <td class="sum">pushed 50.8 m from the hold point; no autopilot failsafe fired; estimate pulled 50.0 m off truth (baseline 0.0 m); did not recover (50.0 m off after the fault cleared)</td>
+  <td class="sum">displacement 50.8 m from the hold point (simulator reference); no mode change; estimate vs reference peaked at 50.0 m; recorded EKF metric peaked at 13.38; did not return (50.0 m off after the fault cleared)</td>
 </tr><tr>
   <td class="k">S5</td>
   <td><b>Slow drift spoof</b><div class="thr">spoof_ramp_slow</div></td>
   <td><span class="badge" style="background:#cf222e">FAIL</span></td>
   <td class="num">120.8 m</td>
   <td class="num">0/3</td>
-  <td class="sum">pushed 120.8 m from the hold point; no autopilot failsafe fired; estimate pulled 120.1 m off truth (baseline 0.0 m); did not recover (120.8 m off after the fault cleared)</td>
+  <td class="sum">displacement 120.8 m from the hold point (simulator reference); no mode change; estimate vs reference peaked at 120.1 m; recorded EKF metric peaked at 32.04; did not return (120.8 m off after the fault cleared)</td>
 </tr><tr>
   <td class="k">S6</td>
   <td><b>Fast drift spoof</b><div class="thr">spoof_ramp_fast</div></td>
   <td><span class="badge" style="background:#cf222e">FAIL</span></td>
   <td class="num">120.9 m</td>
   <td class="num">0/3</td>
-  <td class="sum">pushed 120.9 m from the hold point; no autopilot failsafe fired; estimate pulled 120.0 m off truth (baseline 0.0 m); did not recover (120.0 m off after the fault cleared)</td>
+  <td class="sum">displacement 120.9 m from the hold point (simulator reference); no mode change; estimate vs reference peaked at 120.0 m; recorded EKF metric peaked at 32.10; did not return (120.0 m off after the fault cleared)</td>
 </tr><tr>
   <td class="k">S7</td>
   <td><b>RF jamming</b><div class="thr">jamming</div></td>
   <td><span class="badge" style="background:#bf8700">WARN</span></td>
   <td class="num">65.7 m</td>
   <td class="num">3/3</td>
-  <td class="sum">pushed 36.2 m from the hold point; autopilot entered LAND 4.7 s after onset; estimate pulled 5304.9 m off truth (baseline 0.0 m); did not recover (36.0 m off after the fault cleared)</td>
+  <td class="sum">displacement 36.2 m from the hold point (simulator reference); mode changed to LAND (recovery mode) at +4.7 s; estimate vs reference peaked at 5304.9 m; recorded EKF metric peaked at 16.28; did not return (36.0 m off after the fault cleared)</td>
 </tr>
 </tbody></table>
 
@@ -135,7 +135,7 @@
   <p><b>Limits.</b> Simulation uses the autopilot's own fault models; real-world degradation is richer.
   A grade is a comparative resilience indicator, not a safety certification or an airworthiness
   statement. The suite SHA above pins the exact scenarios used.</p>
-  <p>Generated by the SWORT Resilience Kit · harness 0.1.0 ·
+  <p>Generated by the SWORT Resilience Kit · harness 0.3.0 ·
   <a href="https://github.com/SWORT-Aerospace/avionics-drivers">github.com/SWORT-Aerospace/avionics-drivers</a></p>
 </footer>
 </div></body></html>

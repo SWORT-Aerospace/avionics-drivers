@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.5.0 (2026-12-01)
+
+Milestone 1: evidence-backed replay assessments and trustworthy grading. The
+focus is correctness of what the interface claims, not new features. Full
+write-up in
+[`docs/change-reports/milestone-1-trustworthy-grading.md`](docs/change-reports/milestone-1-trustworthy-grading.md).
+
+- **Explicit evidence states.** A flight that is truncated, errored, has no
+  stable hold, or has no ground truth through the fault window is scored
+  `NO_DATA` with an `evidence` reason (`INCOMPLETE`, `NO_HOLD`,
+  `NO_GROUND_TRUTH`, `STALE`). Missing evidence is never turned into a
+  favourable zero. A `NO_DATA` replicate now surfaces instead of hiding behind
+  a passing one.
+- **Grade withholding.** `build_scorecard` withholds a complete grade, listing
+  the specific reasons, unless the run has a clean baseline, every scenario and
+  every declared replicate, no duplicate identities, compatible campaign and
+  autopilot identities, and no unscored replicate. Grade `withheld` is distinct
+  from `F`. Scorecards carry a `grading_version` (`resilience-grade/2`).
+- **Mode change is not a failsafe.** The scorer records a mode change and
+  whether it was a recognized recovery mode (`mode_changed`, `mode_after`,
+  `entered_recovery`) as separate facts, and no longer softens an excessive
+  excursion merely because the mode changed. Whether a change was a failsafe,
+  and why, is left unknown. `failsafe_rate` is now `recovery_rate`.
+- **Browser displays the authoritative scorecard.** The ground station no
+  longer computes its own grade; the exporter ships the Python scorecard and
+  the page displays it. A dragged-in record is replayed but shown ungraded.
+  Assessment logic moved into a testable module (`groundstation/srk-assess.js`)
+  with Node regression tests; missing evidence reads UNAVAILABLE, the EKF ratio
+  is shown as a recorded metric (no rejection claim), recorded telemetry and
+  simulator reference are in separate panels, the fabricated per-scenario tail
+  number is gone, imported text is escaped, and the last-sample lookup is
+  fixed.
+- **Historical result preserved.** The committed ArduCopter run still grades
+  **D** (5/14) when rescored; the original scorecard is kept as
+  `scorecard.v1.{json,html}` and the new one is stamped `resilience-grade/2`.
+  The frozen `standard-v1` suite SHA is unchanged.
+
 ## 0.4.2 (2026-11-30)
 
 - Restyled the ground station to the SWORT brand: black and gray, the real
