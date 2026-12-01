@@ -1,0 +1,12 @@
+{
+  "type": "FeatureCollection",
+  "swort_crs": "EPSG:25833",
+  "note": "SYNTHETIC asset geometry. An illustrative line drawn across the site to exercise the asset-proximity step. It is not a road, pipeline, power line or any real infrastructure.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "SYN-LINE-1", "name": "SYNTHETIC illustrative corridor line (not real infrastructure)"},
+      "geometry": {"type": "LineString", "coordinates": [[505000, 8671000], [512000, 8667500], [519000, 8665500], [527000, 8662000]]}
+    }
+  ]
+}
