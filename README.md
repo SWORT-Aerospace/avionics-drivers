@@ -25,6 +25,19 @@ It tests the autopilot a club, a lab or an operator already flies. Where
 and watches its sensors, this stays on the bench and asks the other half of
 the question: when the GPS is attacked, what does the aircraft do?
 
+## What is in this repository
+
+| Program | What | Status | Where |
+|---|---|---|---|
+| **GNSS Resilience Kit** (primary) | bench/SITL navigation-resilience testing and grading | real SITL result committed; evidence-backed grading | this repo root, `harness/`, `groundstation/`, `results/` |
+| **SWORT Aerial Observatory** *(provisional)* | a separate airborne-observation program: repeated terrain/infrastructure change products | **concept + runnable software foundation**; no aircraft, no flight result, no customer | [`programs/aerial-observatory/`](programs/aerial-observatory/) |
+
+The two are kept separate on disk and do not depend on each other. **CSIA** is a
+distinct assurance concept in [its own repository](https://github.com/SWORT-Aerospace/csia-trust-layer)
+and is **not** a dependency of either. The observation program is self-contained
+and extractable to its own repository later; nothing here claims flight
+readiness, certification, customer demand or any government affiliation.
+
 ## The result
 
 Here is the kit's own grade for a stock ArduCopter 4.7.3 holding position,
