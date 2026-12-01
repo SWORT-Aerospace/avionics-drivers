@@ -1,0 +1,41 @@
+{
+  "schema": "swort.observation_set/1",
+  "dataset_id": "SIM-CORRIDOR-ALPHA-2026Q3",
+  "simulated": true,
+  "provenance": {
+    "note": "SYNTHETIC fixture for the observatory demo. Not real survey data, not a flight result, not a validated detection.",
+    "generator": "hand-authored",
+    "product": "corridor vegetation clearance",
+    "quantity": "min_clearance_m = smallest vegetation-to-conductor distance along the span"
+  },
+  "observations": [
+    {"asset_id": "SPAN-A1", "area_id": "FEEDER-ALPHA", "location": {"lat": 51.5100, "lon": -1.2000},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T09:58:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 2.5, "value_state": "simulated", "evidence": ["sim://tile/A1-2026Q3"]},
+    {"asset_id": "SPAN-A2", "area_id": "FEEDER-ALPHA", "location": {"lat": 51.5115, "lon": -1.2035},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T10:00:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 6.0, "value_state": "simulated", "evidence": ["sim://tile/A2-2026Q3"]},
+    {"asset_id": "SPAN-A3", "area_id": "FEEDER-ALPHA", "location": {"lat": 51.5130, "lon": -1.2070},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T10:02:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 6.8, "value_state": "simulated", "evidence": ["sim://tile/A3-2026Q3"]},
+    {"asset_id": "SPAN-A5", "area_id": "FEEDER-ALPHA", "location": {"lat": 51.5152, "lon": -1.2122},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T10:04:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 4.5, "value_state": "simulated", "quality": "new span, no baseline survey", "evidence": ["sim://tile/A5-2026Q3"]},
+    {"asset_id": "SPAN-A6", "area_id": "FEEDER-BETA", "location": {"lat": 51.5160, "lon": -1.2140},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T10:06:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": null, "value_state": "unavailable", "quality": "sensor dropout over this span", "evidence": ["sim://tile/A6-2026Q3"]},
+    {"asset_id": "SPAN-A7", "area_id": "FEEDER-BETA", "location": {"lat": 51.5175, "lon": -1.2175},
+     "coordinate_reference": "EPSG:3857", "acquisition_time": "2026-09-20T10:08:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 3.9, "value_state": "simulated", "quality": "delivered in a different coordinate reference", "evidence": ["sim://tile/A7-2026Q3"]},
+    {"asset_id": "SPAN-A8", "area_id": "FEEDER-BETA", "location": {"lat": 51.5190, "lon": -1.2210},
+     "coordinate_reference": "EPSG:4326", "acquisition_time": "2026-09-20T10:10:00Z",
+     "source_id": "SIM-FOLLOWUP-2026Q3", "quantity": "min_clearance_m", "unit": "m",
+     "value": 6.0, "value_state": "simulated", "quality": "post-trim survey", "evidence": ["sim://tile/A8-2026Q3"]}
+  ]
+}

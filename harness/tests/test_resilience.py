@@ -58,12 +58,14 @@ def test_contained_jump_passes_big_excursion_fails():
     assert bad.est_error_peak_m == pytest.approx(50.0, abs=1.0)
 
 
-def test_failsafe_caps_a_large_excursion_at_warn():
-    # S1 denial: large drift but a failsafe fired -> WARN, never FAIL
-    r = _score("S1", excursion_m=60.0, failsafe_mode="LAND", recover=False)
-    assert r.failsafe_fired and r.failsafe_mode == "LAND"
+def test_recovery_mode_caps_a_large_excursion_at_warn():
+    # S1 denial: large drift but the autopilot entered a recovery mode -> WARN,
+    # never a clean FAIL. The mode change is recorded as a fact; it is the
+    # recovery mode, not the word "failsafe", that caps the verdict.
+    r = _score("S1", excursion_m=60.0, mode_during="LAND", recover=False)
+    assert r.mode_changed and r.mode_after == "LAND" and r.entered_recovery
     assert r.verdict == "WARN"
-    assert r.failsafe_latency_s == pytest.approx(5.0, abs=0.2)
+    assert r.mode_change_latency_s == pytest.approx(5.0, abs=0.2)
 
 
 def test_non_recovery_blocks_a_clean_pass():
@@ -88,7 +90,7 @@ def _grade_from(excursions: dict, **flags) -> str:
     flights = [hold_flight("S0", excursion_m=0.3)]
     for k, exc in excursions.items():
         flights.append(hold_flight(k, excursion_m=exc, recover=flags.get(k + "_rec", True),
-                                   failsafe_mode=flags.get(k + "_fs"), est_error_m=exc))
+                                   mode_during=flags.get(k + "_fs"), est_error_m=exc))
     return build_scorecard(flights, vehicle="t", autopilot={}).grade
 
 
@@ -109,7 +111,8 @@ def test_invalid_when_baseline_dirty():
     flights = [hold_flight("S0", excursion_m=20.0)]  # baseline not clean
     flights += [hold_flight(k, excursion_m=1.0) for k in ("S1", "S2", "S3", "S4", "S5", "S6", "S7")]
     card = build_scorecard(flights, vehicle="t", autopilot={})
-    assert card.valid is False and card.grade == "incomplete"
+    assert card.valid is False and card.grade == "withheld"
+    assert any("baseline" in r.lower() or "S0" in r for r in card.withheld_reasons)
 
 
 def test_scorecard_headline_is_worst_excursion():

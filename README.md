@@ -25,6 +25,19 @@ It tests the autopilot a club, a lab or an operator already flies. Where
 and watches its sensors, this stays on the bench and asks the other half of
 the question: when the GPS is attacked, what does the aircraft do?
 
+## What is in this repository
+
+| Program | What | Status | Where |
+|---|---|---|---|
+| **GNSS Resilience Kit** (primary) | bench/SITL navigation-resilience testing and grading | real SITL result committed; evidence-backed grading | this repo root, `harness/`, `groundstation/`, `results/` |
+| **SWORT Aerial Observatory** *(provisional)* | a separate airborne-observation program: repeated terrain/infrastructure change products | **concept + runnable software foundation**; no aircraft, no flight result, no customer | [`programs/aerial-observatory/`](programs/aerial-observatory/) |
+
+The two are kept separate on disk and do not depend on each other. **CSIA** is a
+distinct assurance concept in [its own repository](https://github.com/SWORT-Aerospace/csia-trust-layer)
+and is **not** a dependency of either. The observation program is self-contained
+and extractable to its own repository later; nothing here claims flight
+readiness, certification, customer demand or any government affiliation.
+
 ## The result
 
 Here is the kit's own grade for a stock ArduCopter 4.7.3 holding position,
@@ -127,11 +140,18 @@ Every number is measured about the aircraft, from the simulator's own
 ground-truth position. None of it grades a monitor.
 
 - **Excursion** is the farthest the true aircraft gets from the point it was
-  told to hold, during the attack. This is the headline.
-- **Estimate error** is how far the autopilot's fused position is from truth.
-  Large means the estimator was fooled; small means it rejected the attack.
-- A **failsafe** counts when the autopilot leaves the commanded hold for one
-  of its own recovery modes, and we record which and how late.
+  told to hold, over the observation window. This is the headline. It is
+  computed by the scorer from the simulator reference, not reported by the
+  autopilot.
+- **Estimate error** is how far the autopilot's fused position is from the
+  simulator reference. Large means the estimator was fooled; small means the
+  displacement is not reflected in its solution.
+- A **mode change** is recorded as a fact: whether the autopilot left the
+  commanded hold, to which mode, and how late. If that mode is a recognized
+  recovery mode (LAND, RTL, and the like) it is marked as recovery. Whether the
+  change was a failsafe, and what triggered it, is not inferred from the mode.
+- **Evidence** is explicit. If a record is truncated, errored, or has no ground
+  truth through the attack, the flight is `NO_DATA`, never a favourable zero.
 
 Positions come from latitude and longitude using ArduPilot's own metres-per-
 degree constant, so a commanded offset and the offset the autopilot reports
@@ -144,11 +164,11 @@ waypoint leg holds station, and it is where a GPS attack does its damage. A
 spoof that shifts the estimate makes the controller fly the real aircraft to
 keep the faked position on target.
 
-A scenario is **PASS** when the attack is contained (the estimator rejects it,
-or a failsafe bounds it and the aircraft recovers), **FAIL** when it is pushed
-past the scenario's limit with no failsafe, and **WARN** in between. The seven
-attack scenarios each score PASS = 2, WARN = 1, FAIL = 0, and the grade is the
-sum:
+A scenario is **PASS** when the displacement stays under the scenario's pass
+line, **FAIL** when it is pushed past the scenario's limit without entering a
+recovery mode (or past a hard cap even with one), and **WARN** in between. The
+seven attack scenarios each score PASS = 2, WARN = 1, FAIL = 0, and the grade
+is the sum:
 
 | Points (of 14) | Grade |
 |---|---|
@@ -158,9 +178,16 @@ sum:
 | 5 to 7 | D |
 | 0 to 4 | F |
 
-Scenario S0 is a no-fault control. If the aircraft cannot hold cleanly with no
-attack, the run is marked invalid and no grade is given. The full definitions,
-thresholds and grading are in [docs/harness/SCENARIOS.md](docs/harness/SCENARIOS.md).
+Scenario S0 is a no-fault control. The **Python scorer is authoritative**: it
+is the only thing that issues a grade, and the ground station displays the
+scorecard it exports rather than computing one of its own. A **complete grade
+is withheld**, with the specific reasons listed, unless the run has a clean
+baseline, every scenario and every declared replicate, compatible campaign and
+autopilot identities, fresh ground truth through each window, and a clean
+recording completion. Every scorecard is stamped with a `grading_version` so a
+rescored result is never silently confused with an older one. The full
+definitions, thresholds and grading are in
+[docs/harness/SCENARIOS.md](docs/harness/SCENARIOS.md).
 
 ## The standard suite, `standard-v1`
 

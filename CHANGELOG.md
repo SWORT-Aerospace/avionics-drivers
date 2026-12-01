@@ -1,5 +1,70 @@
 # Changelog
 
+## 0.5.1 (2026-12-01)
+
+Follow-up to Milestone 1, hardening provenance and import trust.
+
+- **Strict importer.** A dropped `.jsonl` with no `gfh.flight/1` header or fewer
+  than five valid armed ticks is now rejected with a reason; a valid-but-
+  imperfect file (malformed lines, out-of-order ticks, no declared timing) is
+  replayed but marked incomplete and carries the list of problems. Timing is
+  read from the record's own `fault` metadata; when absent it is shown unknown
+  rather than assumed. Finite-number and coordinate-pair checks drop bad values
+  instead of plotting them.
+- **Honest provenance and identity.** The provenance footer now follows the
+  loaded record (evidence source, reference source, run id, replicate id,
+  autopilot family and short hash). An imported record does not inherit
+  "simulator truth" or a Distribution Statement A, and the overall grade badge
+  reads `n/a` while an imported record is selected rather than showing the
+  bundled run's grade.
+- **Configuration identity gate.** The scorer now also withholds a grade when
+  flights were flown under different recorded autopilot settings (failsafe/EKF
+  configuration), not only different campaigns or binaries.
+- **Reproducible evidence bundle.** `harness/tools/make_manifest.py` emits a
+  `MANIFEST.md`/`.json` with the SHA-256 of every record and the records
+  tarball, the campaign and autopilot identity, the scorer version, the grade,
+  and the one command that reproduces it. Committed for the ArduCopter run.
+- Keyboard playback (space, arrows, Home/End) and a visible focus ring.
+- Tests: configuration-identity gate (Python) and five strict-import cases
+  (Node); 75 Python passed, 2 skipped; 18 Node.
+
+## 0.5.0 (2026-12-01)
+
+Milestone 1: evidence-backed replay assessments and trustworthy grading. The
+focus is correctness of what the interface claims, not new features. Full
+write-up in
+[`docs/change-reports/milestone-1-trustworthy-grading.md`](docs/change-reports/milestone-1-trustworthy-grading.md).
+
+- **Explicit evidence states.** A flight that is truncated, errored, has no
+  stable hold, or has no ground truth through the fault window is scored
+  `NO_DATA` with an `evidence` reason (`INCOMPLETE`, `NO_HOLD`,
+  `NO_GROUND_TRUTH`, `STALE`). Missing evidence is never turned into a
+  favourable zero. A `NO_DATA` replicate now surfaces instead of hiding behind
+  a passing one.
+- **Grade withholding.** `build_scorecard` withholds a complete grade, listing
+  the specific reasons, unless the run has a clean baseline, every scenario and
+  every declared replicate, no duplicate identities, compatible campaign and
+  autopilot identities, and no unscored replicate. Grade `withheld` is distinct
+  from `F`. Scorecards carry a `grading_version` (`resilience-grade/2`).
+- **Mode change is not a failsafe.** The scorer records a mode change and
+  whether it was a recognized recovery mode (`mode_changed`, `mode_after`,
+  `entered_recovery`) as separate facts, and no longer softens an excessive
+  excursion merely because the mode changed. Whether a change was a failsafe,
+  and why, is left unknown. `failsafe_rate` is now `recovery_rate`.
+- **Browser displays the authoritative scorecard.** The ground station no
+  longer computes its own grade; the exporter ships the Python scorecard and
+  the page displays it. A dragged-in record is replayed but shown ungraded.
+  Assessment logic moved into a testable module (`groundstation/srk-assess.js`)
+  with Node regression tests; missing evidence reads UNAVAILABLE, the EKF ratio
+  is shown as a recorded metric (no rejection claim), recorded telemetry and
+  simulator reference are in separate panels, the fabricated per-scenario tail
+  number is gone, imported text is escaped, and the last-sample lookup is
+  fixed.
+- **Historical result preserved.** The committed ArduCopter run still grades
+  **D** (5/14) when rescored; the original scorecard is kept as
+  `scorecard.v1.{json,html}` and the new one is stamped `resilience-grade/2`.
+  The frozen `standard-v1` suite SHA is unchanged.
+
 ## 0.4.2 (2026-11-30)
 
 - Restyled the ground station to the SWORT brand: black and gray, the real

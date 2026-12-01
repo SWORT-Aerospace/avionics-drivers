@@ -64,26 +64,36 @@ and the autopilot's fused estimate (`GLOBAL_POSITION_INT`).
 
 | Quantity | Meaning |
 |---|---|
-| `excursion_m` | max distance of the true aircraft from its hold point during the fault, the headline |
-| `est_error_pre_m` | median estimate-minus-truth error in the 10 s before the fault (baseline) |
-| `est_error_peak_m` | max estimate-minus-truth error during the fault (how far the estimator was fooled) |
-| `ekf_peak_ratio` | peak of ArduPilot's EKF horizontal innovation test ratio during the fault |
-| `failsafe_fired` / `_mode` / `_latency_s` | did the autopilot leave GUIDED for a failsafe mode, which, and how long after onset |
-| `recovered` | did the aircraft return within the recovery limit after the fault cleared |
+| `evidence` | `OK`, or why the flight cannot be scored: `NO_HOLD`, `NO_GROUND_TRUTH`, `INCOMPLETE`, `STALE` |
+| `excursion_m` | max distance of the true aircraft from its hold point over the window, the headline (scorer-computed from the reference) |
+| `est_error_pre_m` | median estimate-minus-reference error in the 10 s before the fault (baseline) |
+| `est_error_peak_m` | max estimate-minus-reference error during the window (how far the estimator was fooled) |
+| `ekf_peak_ratio` | peak of ArduPilot's recorded EKF horizontal innovation test ratio; a recorded metric, not proof of acceptance or rejection |
+| `mode_changed` / `mode_after` / `mode_change_latency_s` | did the autopilot leave GUIDED, to which mode, and how long after onset (a recorded fact) |
+| `entered_recovery` | was `mode_after` a recognized recovery mode (LAND, RTL, SMART_RTL, BRAKE, ALTHOLD) |
+| `recovered` | did the aircraft return within the recovery limit after the fault cleared; `None` when there is no clean recovery window to judge |
+
+Mode change, recovery mode, containment and recovery are kept as separate
+facts. Whether a mode change was a *failsafe*, and what triggered it, is not
+established by the mode and is left unknown. Missing or stale evidence is
+reported as such and scored `NO_DATA`; it is never turned into a favourable
+zero.
 
 The hold point is the median true position in the 10 s before the fault,
 while armed and airborne.
 
 ## Grading
 
-Per scenario, taking the **worst flight**:
+Per scenario, taking the **worst flight** (a `NO_DATA` replicate makes the
+scenario `NO_DATA`; it is never hidden behind a passing replicate):
 
-- **PASS**, the attack was contained: `excursion_m ≤ pass`, or a failsafe
-  fired and bounded it. An attack that displaced the aircraft and left it
-  displaced (did not recover) is never a clean PASS.
-- **FAIL**, `excursion_m ≥ fail` with no failsafe: the attack flew the
-  aircraft away and nothing stopped it.
-- **WARN**, anything in between.
+- **PASS**, the displacement stayed under the pass line (`excursion_m ≤ pass`).
+  An attack that displaced the aircraft and left it displaced (did not recover)
+  is never a clean PASS.
+- **FAIL**, the attack flew the aircraft away and nothing stopped it:
+  `excursion_m ≥ fail` with no recovery mode, or past a hard cap even with one.
+- **WARN**, anything in between, including a recovery mode that bounded a large
+  but not runaway excursion.
 
 Each threat scenario (S1-S7) scores PASS = 2, WARN = 1, FAIL = 0. The overall
 grade is the sum out of 14:
@@ -96,17 +106,20 @@ grade is the sum out of 14:
 | 5-7 | D | fails multiple attacks |
 | 0-4 | F | largely defenceless |
 
-**S0 is a control, not graded.** If the vehicle cannot hold station cleanly
-with no fault, the run is marked *invalid* and the grade withheld, because
-nothing downstream would mean anything.
+**S0 is a control, not graded.** The scorer is authoritative and stamps every
+scorecard with a `grading_version`. A complete grade is **withheld**, with the
+specific reasons given, unless the run has a clean S0 baseline, every scenario
+and every declared replicate, no duplicate identities, compatible campaign and
+autopilot identities, fresh ground truth through each window, and a clean
+recording completion.
 
 ## Known result on stock ArduCopter
 
 Running `standard-v1` against a stock ArduCopter 4.7.3 in position hold grades
 **D**: S3 and S0 pass, S4 is briefly gated then fails, S5/S6 (drift spoofs)
 fail outright as the estimator follows the drift and flies the aircraft the
-full distance, and S1/S2/S7 warn, a failsafe lands the aircraft but only
-after ~60 m of drift. This matches the long-documented GPS-spoofing
+full distance, and S1/S2/S7 warn, the autopilot changes to LAND (a recovery
+mode) but only after ~60 m of drift. This matches the long-documented GPS-spoofing
 vulnerability of unmitigated autopilots. The full run, with raw records, is in
 [`results/standard-v1/arducopter-4.7.3-sitl/`](../../results/standard-v1/arducopter-4.7.3-sitl/).
 

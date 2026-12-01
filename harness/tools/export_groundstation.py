@@ -27,6 +27,7 @@ from gnss_fault_harness.geo import offset_ne_m
 from gnss_fault_harness.record import iter_flights
 from gnss_fault_harness.response import score_response
 from gnss_fault_harness.scenarios import (FAULT_CLEARS_S, TIMING, by_key, criteria_for)
+from gnss_fault_harness.scorecard import build_scorecard
 
 STRIDE = 2  # 10 Hz -> 5 Hz
 
@@ -75,14 +76,54 @@ def export_flight(fl, key: str) -> dict | None:
         cols["fault"].append(1 if tk.fault_active else 0)
         cols["mode"].append(tk.mode)
     f = by_key(key).fault
+    camp = (fl.header.get("campaign") or {}).get("sha256") or ""
+    ap = fl.header.get("autopilot") or {}
     return {
         "key": key, "name": sc.name, "threat": sc.threat,
-        "verdict": resp.verdict, "excursion_m": resp.excursion_m,
-        "failsafe_mode": resp.failsafe_mode, "failsafe_latency_s": resp.failsafe_latency_s,
+        "verdict": resp.verdict, "evidence": resp.evidence, "excursion_m": resp.excursion_m,
+        "mode_changed": resp.mode_changed, "mode_after": resp.mode_after,
+        "mode_change_latency_s": resp.mode_change_latency_s,
+        "entered_recovery": resp.entered_recovery,
         "onset_s": round(TIMING.injection_s - t0, 1), "clears_s": round(FAULT_CLEARS_S - t0, 1),
         "home": fl.header.get("flight", {}).get("home", ""),
         "fault_desc": "" if f is None else f.description,
+        # Provenance and identity, carried from the record so the viewer states
+        # it rather than inventing it.
+        "run_id": camp[:12], "replicate_id": (fl.header.get("flight") or {}).get("id"),
+        "evidence_source": "simulator-in-the-loop",
+        "reference_source": "simulator truth",
+        "autopilot_family": ap.get("family"),
+        "autopilot_sha6": (ap.get("binary_sha256") or "")[:12],
         **cols,
+    }
+
+
+def compact_scorecard(all_flights: list, require_replicates: int | None) -> dict:
+    """The authoritative grade, as a small object the viewer only displays.
+
+    The browser never recomputes a grade. It reads this. The per-flight replay
+    arrays are stripped, since the viewer already has the flight data; what is
+    kept is the grade, the reasons it was withheld if it was, and the
+    per-scenario verdict the Python scorer reached.
+    """
+    autopilot = next((fl.header.get("autopilot") or {} for fl in all_flights
+                      if fl.header.get("autopilot")), {})
+    card = build_scorecard(all_flights, vehicle="", autopilot=autopilot,
+                           require_replicates=require_replicates)
+    return {
+        "grade": card.grade,
+        "grading_version": card.grading_version,
+        "valid": card.valid,
+        "withheld_reasons": card.withheld_reasons,
+        "suite": card.suite,
+        "suite_sha256": card.suite_sha256,
+        "score_points": card.score_points,
+        "max_points": card.max_points,
+        "headline_excursion_m": card.headline_excursion_m,
+        "scenarios": [{"key": s.key, "name": s.name, "verdict": s.verdict,
+                       "worst_excursion_m": s.worst_excursion_m,
+                       "recovery_rate": s.recovery_rate, "summary": s.summary}
+                      for s in card.scenarios],
     }
 
 
@@ -92,32 +133,45 @@ def main() -> None:
     ap.add_argument("--out", default="groundstation/flights.js")
     ap.add_argument("--only", action="append", help="scenario keys to include (default: all)")
     ap.add_argument("--one-per-scenario", action="store_true", help="first flight of each scenario only")
+    ap.add_argument("--require-replicates", type=int, default=None,
+                    help="withhold the grade unless every scenario has this many replicates")
     a = ap.parse_args()
 
+    all_flights = []       # every matching flight, for the authoritative grade
+    render = []            # the subset shown in the viewer
     seen = set()
-    flights = []
     for _, fl in iter_flights(Path(a.records)):
         key = fl.header.get("arm", "?")
         if a.only and key not in a.only:
             continue
-        if a.one_per_scenario and key in seen:
-            continue
         try:
-            ex = export_flight(fl, key)
+            by_key(key)
         except KeyError:
             continue
+        all_flights.append(fl)
+        if a.one_per_scenario and key in seen:
+            continue
+        ex = export_flight(fl, key)
         if ex:
-            flights.append(ex)
+            render.append(ex)
             seen.add(key)
-    flights.sort(key=lambda f: f["key"])
+    render.sort(key=lambda f: f["key"])
+    card = compact_scorecard(all_flights, a.require_replicates)
+
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(flights, separators=(",", ":"))
+    flights_payload = json.dumps(render, separators=(",", ":"))
+    card_payload = json.dumps(card, separators=(",", ":"))
+    # Scorecard first, flights last: the flights array stays the final
+    # assignment in the file, which keeps the simple consumers unambiguous.
     out.write_text("// SPDX-License-Identifier: Apache-2.0\n"
                    "// GENERATED by harness/tools/export_groundstation.py, do not edit.\n"
-                   "window.SWORT_FLIGHTS = " + payload + ";\n", encoding="utf-8")
-    kb = len(payload) / 1024
-    print(f"wrote {len(flights)} flights to {out} ({kb:.0f} KB): {[f['key'] for f in flights]}")
+                   "window.SWORT_SCORECARD = " + card_payload + ";\n"
+                   "window.SWORT_FLIGHTS = " + flights_payload + ";\n", encoding="utf-8")
+    kb = len(flights_payload) / 1024
+    print(f"wrote {len(render)} flights to {out} ({kb:.0f} KB): {[f['key'] for f in render]}")
+    print(f"authoritative grade: {card['grade']}"
+          + (f" (withheld: {'; '.join(card['withheld_reasons'])})" if card["grade"] == "withheld" else ""))
 
 
 if __name__ == "__main__":

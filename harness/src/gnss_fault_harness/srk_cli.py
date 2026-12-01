@@ -33,7 +33,7 @@ VERDICT_MARK = {"PASS": "PASS", "WARN": "WARN", "FAIL": "FAIL", "NO_DATA": " -- 
 def cmd_list(a) -> int:
     print(f"SWORT Resilience Kit · scenario suite {SUITE_VERSION}\n")
     for s in STANDARD_V1:
-        exp = "failsafe expected" if s.criteria.failsafe_expected else "estimator should reject"
+        exp = "recovery mode expected" if s.criteria.failsafe_expected else "estimator should reject"
         print(f"  {s.key}  {s.name:26s} [{s.threat}]")
         print(f"      {s.rationale}")
         print(f"      pass < {s.criteria.pass_excursion_m:g} m · fail >= {s.criteria.fail_excursion_m:g} m · {exp}\n")
@@ -74,13 +74,17 @@ def _grade_and_report(records: Path, vehicle: str, html_out: Path | None, figure
         return 1
     card = build_scorecard(flights, vehicle=vehicle, autopilot=_autopilot_identity(flights))
     print(f"\n  RESILIENCE GRADE: {card.grade}   ({card.score_points}/{card.max_points} points"
-          f"{'' if card.valid else ', INVALID: baseline not clean'})")
+          f"{'' if card.valid else ', baseline not clean'})")
+    if card.grade == "withheld":
+        print("  grade withheld; the run is not dependable for the following reasons:")
+        for r in card.withheld_reasons:
+            print(f"    - {r}")
     if card.headline_excursion_m is not None:
         print(f"  worst-case excursion under attack: {card.headline_excursion_m:.1f} m\n")
-    print(f"  {'#':3s}{'scenario':28s}{'result':8s}{'excursion':12s}failsafe")
+    print(f"  {'#':3s}{'scenario':28s}{'result':8s}{'excursion':12s}recovery")
     for s in card.scenarios:
-        exc = "--" if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
-        print(f"  {s.key:3s}{s.name:28s}{VERDICT_MARK[s.verdict]:8s}{exc:12s}{s.failsafe_rate}")
+        exc = "n/a" if s.worst_excursion_m is None else f"{s.worst_excursion_m:.1f} m"
+        print(f"  {s.key:3s}{s.name:28s}{VERDICT_MARK[s.verdict]:8s}{exc:12s}{s.recovery_rate}")
     figures = None
     if figures_dir and figures_dir.exists():
         figures = {p.stem.replace('_', ' '): p for p in sorted(figures_dir.glob('*.png'))}

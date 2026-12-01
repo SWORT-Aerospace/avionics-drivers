@@ -119,6 +119,30 @@ jobs:
           gfh plan harness/campaigns/coverage_map.toml
           gfh capture tests/data/sample.ubx
 
+  groundstation:
+    name: ground station (browser logic)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: assessment and grading behaviour (no browser needed)
+        run: node groundstation/srk-assess.test.cjs
+
+  observatory:
+    name: aerial observatory (demo + tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e "programs/aerial-observatory[dev]"
+      - run: pytest programs/aerial-observatory -q
+      - name: demo and finance model run
+        run: |
+          obs demo
+          python programs/aerial-observatory/finance/model.py
+
   headers:
     name: license headers
     runs-on: ubuntu-24.04
