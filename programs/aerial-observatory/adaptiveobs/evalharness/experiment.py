@@ -35,7 +35,8 @@ def run_one(protocol: dict, family: str, seed: int, config: str, keep_log: bool 
     sc = scenarios.make(family, seed, protocol)
     world = World(protocol, sc)                       # every configuration gets an identical world
     pod = Pod(world.site, world, protocol["limits"]["max_recovery_attempts"])
-    co = Coordinator(CONFIGS[config], protocol, world, pod, world.nav_source, world.nav_provenance)
+    co = Coordinator(CONFIGS[config], protocol, world, pod, world.nav_source, world.nav_provenance,
+                     control=world.control_points())
     result = co.run()
     out = {"family": family, "seed": seed, "variant": sc["variant"], "config": config,
            "metrics": score(result, world, protocol)}
@@ -69,7 +70,8 @@ def run_matrix(protocol: dict, families: list[str], seeds: list[int], configs: l
             a["n"] = len(sel)
             agg[f][c] = a
         paired[f] = {}
-        for a_, b_ in (("D", "A"), ("D", "B"), ("D", "C"), ("D", "E"), ("C", "E"), ("D", "F"), ("D", "G"), ("D", "H"), ("B", "A")):
+        for a_, b_ in (("D", "A"), ("D", "B"), ("D", "C"), ("D", "E"), ("C", "E"), ("D", "F"), ("D", "G"), ("D", "H"), ("B", "A"),
+                       ("I", "D"), ("I", "C"), ("J", "I"), ("J", "C"), ("K", "C"), ("J", "A")):
             if a_ not in configs or b_ not in configs:
                 continue
             for metric in ("verified_tiles", "incorrectly_accepted_tiles"):

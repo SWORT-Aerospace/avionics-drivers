@@ -35,6 +35,8 @@ class Config:
     nav_accept: bool     # reported navigation quality joins the onboard checks; contingency requests enabled
     nav_gate: bool       # the checker enforces the navigation-quality requirement on follow-up flight
     nav_slope_aware: bool = False   # navigation accuracy is propagated through the fitted slope per tile
+    contingency: str = "eager"      # eager: on severe reported quality; corroborated: only when the source is invalid
+    control: bool = False           # compare control tiles of surveyed elevation with what was measured
 
 
 CONFIGS = {
@@ -46,6 +48,13 @@ CONFIGS = {
     "F": Config("F", "Ablation: navigation coupling with the simple repeat rule", "naive", True, True),
     "G": Config("G", "Ablation: adaptive observation with only the checker's navigation gate", "recov", False, True),
     "H": Config("H", "Ablation: integrated, without slope-aware use of navigation accuracy", "recov", True, True),
+    # Protocol version 2 additions. A to H are unchanged.
+    "I": Config("I", "Integrated, return requested only when the navigation source is invalid",
+                "recov", True, True, True, contingency="corroborated"),
+    "J": Config("J", "Integrated, corroborated return, with ground-control check",
+                "recov", True, True, True, contingency="corroborated", control=True),
+    "K": Config("K", "Adaptive observation alone, with ground-control check",
+                "recov", False, False, control=True),
 }
 
 
@@ -62,12 +71,13 @@ class VehiclePort(Protocol):
 
 class Coordinator:
     def __init__(self, cfg: Config, protocol: dict, vehicle: VehiclePort, pod: Pod,
-                 nav_source: str, nav_provenance: str):
+                 nav_source: str, nav_provenance: str, control: dict | None = None):
         self.cfg, self.p, self.v, self.pod = cfg, protocol, vehicle, pod
         self.site = Site.from_protocol(protocol)
         self.budget_m = self.site.base_total_m() * (1 + protocol["budget"]["surplus_fraction"])
         self.reserve_m = self.budget_m * protocol["budget"]["reserve_fraction"]
-        self.planner = Planner(self.site, protocol, cfg.mode, cfg.nav_accept, self.reserve_m, cfg.nav_slope_aware)
+        self.planner = Planner(self.site, protocol, cfg.mode, cfg.nav_accept, self.reserve_m, cfg.nav_slope_aware,
+                               control=control if cfg.control else None)
         self.checker = ConstraintChecker(
             self.site, protocol["limits"], protocol["nav_requirement"], self.reserve_m,
             tuple(protocol["aircraft"]["supported_actions"]), cfg.nav_gate, self._approve)
@@ -132,6 +142,10 @@ class Coordinator:
             tile["quality"], tile["measurement"] = oq.to_dict(), rec.to_dict()
         st, hyp, oid = self.planner.judge((line, idx))
         tile["onboard_status"], tile["hypothesis"] = st, hyp
+        if self.planner.control_checks and self.planner.control_checks[-1].get("_new"):
+            chk = self.planner.control_checks[-1]
+            chk.pop("_new")
+            self._ev("control_check", **chk)
         self._ev("tile", **tile)
         self._urgent(health)
 
@@ -171,14 +185,18 @@ class Coordinator:
             self._fault_since = None
         # navigation
         if self.cfg.nav_accept and not self._contingency_asked:
-            if navquality.severe(self.nav, self.p["nav_requirement"]):
+            trigger = (navquality.source_invalid(self.nav) if self.cfg.contingency == "corroborated"
+                       else navquality.severe(self.nav, self.p["nav_requirement"]))
+            if trigger:
                 self._nav_bad_since = t if self._nav_bad_since is None else self._nav_bad_since
                 if t - self._nav_bad_since >= self.p["limits"]["contingency_after_severe_s"]:
                     ctx = self._ctx(0)
                     req = self.planner.simple_request(
                         "request_contingency", ctx,
-                        "reported navigation quality has been far outside the requirement for "
-                        f"{t - self._nav_bad_since:.0f} s; asking the flight controller for its return contingency")
+                        ("the navigation source has reported no valid estimate for "
+                         if self.cfg.contingency == "corroborated" else
+                         "reported navigation quality has been far outside the requirement for ")
+                        + f"{t - self._nav_bad_since:.0f} s; asking the flight controller for its return contingency")
                     self._contingency_asked = True
                     if self._submit(req, ctx):
                         done = self.v.request_contingency("return")

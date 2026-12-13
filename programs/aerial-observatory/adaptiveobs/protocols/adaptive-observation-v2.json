@@ -1,0 +1,188 @@
+{
+ "id": "adaptive-observation/2",
+ "status": "FROZEN 2026-12-13, before any evaluation seed of version 2 (3000 to 3059) was run",
+ "site": {
+  "lines": 8,
+  "tiles": 12,
+  "tile_len_m": 100.0,
+  "line_spacing_m": 60.0,
+  "speed_m_s": 12.0,
+  "samples_side": 4,
+  "boundary_margin_m": 20.0,
+  "offset_track_m": 30.0
+ },
+ "requirement": {
+  "min_valid_fraction": 0.6,
+  "max_abs_bias_m": 0.1,
+  "max_rmse_m": 0.15,
+  "true_nav_limit_m": 1.5
+ },
+ "onboard_acceptance": {
+  "min_return_fraction": 0.6,
+  "max_noise_est_m": 0.11,
+  "max_repeat_discrepancy_m": 0.15
+ },
+ "nav_requirement": {
+  "max_h_sigma_m": 1.5,
+  "max_ekf_variance": 0.8,
+  "max_age_s": 2.0,
+  "min_fix_type": 3,
+  "severe_factor": 5.0,
+  "nav_bias_budget_m": 0.05
+ },
+ "budget": {
+  "surplus_fraction": 0.35,
+  "reserve_fraction": 0.1
+ },
+ "limits": {
+  "max_followups_per_tile": 2,
+  "max_segment_tiles": 12,
+  "max_recovery_attempts": 2,
+  "request_expiry_s": 120.0,
+  "max_vehicle_state_age_s": 2.0,
+  "contingency_after_severe_s": 20.0,
+  "preauthorized_repeats": 3,
+  "approval_required_actions": [
+   "alt_geometry_segment"
+  ],
+  "loiter_s": 30.0,
+  "recovery_grace_s": 20.0,
+  "max_loiters": 3
+ },
+ "aircraft": {
+  "supported_actions": [
+   "continue_plan",
+   "repeat_segment",
+   "alt_geometry_segment",
+   "defer_region",
+   "stop_science_notify",
+   "request_contingency",
+   "instrument_recovery"
+  ]
+ },
+ "planner": {
+  "recovery_priors": {
+   "not_recorded": 0.86,
+   "instrument_fault_at_acquisition": 0.67,
+   "nav_degraded_at_acquisition": 0.83,
+   "low_return": 0.55,
+   "high_noise": 0.41,
+   "inconsistent_repeats": 0.5,
+   "failed_onboard_checks": 0.23,
+   "control_check_failed": 0.5
+  },
+  "recovery_priors_basis": "share of follow-up tiles that ended accepted and meeting the requirement, development seeds 1000 to 1019, configurations D and E, families F1 to F9 (simulated). inconsistent_repeats had no development cases and is an assumed 0.5."
+ },
+ "assumptions": {
+  "slope_sigma": 0.06,
+  "roughness_m": 0.02,
+  "rough_tile_m": 0.12,
+  "range_noise_m": 0.04,
+  "nominal_return_fraction": 0.97,
+  "offset_return_fraction": 0.92,
+  "offset_noise_factor": 1.2,
+  "obstructed_return_fraction": 0.33,
+  "nominal_nav_error_m": 0.15,
+  "nav_ramp_s": 20.0,
+  "nav_report_lag_s": 5.0,
+  "vertical_nav_factor": 0.05,
+  "dead_reckoning_drift_m_s": 0.5,
+  "fc_failsafe_after_fix_loss_s": 8.0,
+  "timing_error_s": 0.5,
+  "resync_duration_s": 15.0,
+  "resync_success_p": 0.8,
+  "resync_after_restart_s": 15.0,
+  "operator_manual_reset_s": 120.0
+ },
+ "seeds": {
+  "development": [
+   1000,
+   1019
+  ],
+  "evaluation": [
+   3000,
+   3059
+  ],
+  "note": "Seeds 2000 to 2059 were the evaluation seeds of version 1 and are spent: they may be used for development of version 2 and never again for evaluation."
+ },
+ "families": [
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9"
+ ],
+ "replay_families": [
+  "R1",
+  "R4",
+  "R5",
+  "R6"
+ ],
+ "configs": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "I",
+  "J",
+  "K"
+ ],
+ "analysis": {
+  "primary_outcome": "verified_tiles: tiles the system accepted whose accepted pass meets 'requirement' against simulator truth; area = tiles x 0.6 ha",
+  "failure_outcome": "incorrectly_accepted_tiles: accepted by the system, not meeting the requirement against truth",
+  "primary_comparisons": [
+   "J-C",
+   "I-C",
+   "I-D"
+  ],
+  "feature_removal": {
+   "I-D": "corroborated return rule against the eager one",
+   "J-I": "ground-control check added to the integrated system",
+   "K-C": "ground-control check added to adaptive observation alone",
+   "D-C": "replication of the version 1 primary comparison on new seeds"
+  },
+  "statistics": "paired by (family, seed); mean difference with a 95% percentile bootstrap interval (4000 resamples, fixed seed); wins, ties, losses",
+  "strata": "also reported separately for missions in which no configuration ended early (flight-controller failsafe or requested contingency)",
+  "evaluation_rule": "evaluation seeds 3000 to 3059 are run once after this file is committed; any rerun after a code change must be disclosed with both results",
+  "hypotheses": {
+   "H1": "I verifies more tiles than D (paired interval above zero): the eager return rule was the main cost of integration",
+   "H2": "J accepts at most half as many wrong tiles as C overall, and at most half as many in family F8",
+   "H3": "J verifies no more than 1.0 tile fewer than C (lower end of the paired interval above -1.0). Development seeds gave -1.68, so this is expected to fail and is kept as stated",
+   "H4": "I does not increase flight time with true navigation error over the limit by more than 10 s per mission compared with D (reported, whichever way it falls)"
+  }
+ },
+ "rationale": {
+  "requirement": "an elevation tile is useful for repeat-survey differencing only if its bias and scatter are small against the change sought; 0.10 m bias and 0.15 m RMSE are placeholders for a decimetre-class objective, not a customer specification",
+  "nav_requirement": "max_ekf_variance 0.8 is the FS_EKF_THRESH read back from the recorded ArduCopter runs; max_h_sigma_m 1.5 is a configured limit for this demonstrator; neither is a universal safe value",
+  "budget": "energy is flight distance; 35% above the base plan with 10% held as return reserve",
+  "seeds": "development 1000 to 1019 as in version 1; the version 1 evaluation seeds are spent; evaluation 3000 to 3059 were not run before the freeze",
+  "version_2": "Two changes motivated by version 1's held-out results: the return request is made only when the navigation source itself is invalid, and four control tiles of surveyed elevation on the base plan are compared with what was measured. Both were implemented and run once on development seeds; no parameter was adjusted afterwards. The control-failure prior 0.5 is assumed."
+ },
+ "control": {
+  "tiles": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    11
+   ]
+  ],
+  "survey_sigma_m": 0.02,
+  "max_abs_residual_m": 0.1,
+  "basis": "The residual limit equals the bias requirement; it was set by that rule and not tuned. Tile positions were chosen before any version 2 run: near the start, two mid-site, near the end, all on the base plan so they cost no extra flight."
+ }
+}

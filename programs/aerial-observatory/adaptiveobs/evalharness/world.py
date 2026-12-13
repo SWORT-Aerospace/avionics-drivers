@@ -98,6 +98,21 @@ class World:
         loss = (self.ev.get("nav") or {}).get("loss")
         return bool(loss and loss["t0"] <= t <= loss["t1"])
 
+    def control_points(self) -> dict:
+        """Surveyed elevations for the protocol's control tiles (protocol version 2).
+
+        This is the one deliberate disclosure from the truth side to the
+        operational side: it stands for ground control surveyed before the
+        flight, so it carries its own survey error and covers only the listed
+        tiles. It says nothing about any measurement the instrument makes.
+        """
+        c = self.p.get("control")
+        if not c:
+            return {}
+        rng = np.random.default_rng([self.seed, 31])
+        return {tuple(t): {"elevation_m": float(self.z0[t[0], t[1]] + rng.normal(0.0, c["survey_sigma_m"])),
+                           "sigma_m": c["survey_sigma_m"]} for t in c["tiles"]}
+
     # ---- VehiclePort -----------------------------------------------------
     def state(self) -> dict:
         return {"t_s": self.t, "xy": self.xy, "energy_remaining_m": self.budget_m - self.used,

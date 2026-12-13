@@ -85,3 +85,13 @@ def severe(nq: NavigationQuality | None, req: dict) -> bool:
     return bool((nq.h_sigma_m is not None and nq.h_sigma_m > k * req["max_h_sigma_m"])
                 or (nq.ekf_pos_horiz_variance is not None
                     and nq.ekf_pos_horiz_variance > k * req["max_ekf_variance"]))
+
+
+def source_invalid(nq: NavigationQuality | None) -> bool:
+    """The source itself says there is no usable estimate (no report, no fix, or not valid).
+
+    This is the corroborated trigger used from protocol version 2: a large
+    reported accuracy number alone is an alarm; the source withdrawing its
+    estimate is a different kind of evidence.
+    """
+    return nq is None or not nq.valid
