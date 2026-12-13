@@ -146,3 +146,103 @@ file; H on development seeds reproduces that configuration and is in
    probably narrow the gap to C and give back some wrong acceptances. That is
    a hypothesis for a new protocol version with new evaluation seeds, not
    something to adjust and rerun on these.
+
+---
+
+# Results of `adaptive-observation/2`
+
+Held-out seeds 3000 to 3059, run once after the freeze in `4b92015`.
+Simulation and replay only. Frozen outputs:
+`results/v2_evaluation_synthetic.json.gz`, `results/v2_evaluation_replay.json.gz`.
+
+## 9. Synthetic missions (540), mean tiles of 96
+
+| Configuration | Verified | Wrong | Plan completed |
+|---|---|---|---|
+| A fixed plan | 73.8 | 8.5 | 97% |
+| B resilience awareness alone | 69.4 | 6.0 | 92% |
+| C adaptive alone | **78.9** | 7.9 | 97% |
+| D integrated, version 1 rule | 74.6 | 5.9 | 92% |
+| I integrated, corroborated return | 77.7 | 5.9 | 97% |
+| J integrated, corroborated return, ground-control check | 76.4 | **0.4** | 97% |
+| K adaptive alone, ground-control check | 75.0 | 1.6 | 97% |
+
+| Paired difference | Verified | Wrong |
+|---|---|---|
+| D minus C (replication of version 1) | -4.32 [-5.49, -3.26] | -1.93 |
+| I minus D | **+3.16** [2.12, 4.31] | 0.00 |
+| I minus C | -1.16 [-1.53, -0.81] | -1.93 |
+| J minus I | -1.34 [-2.04, -0.70] | -5.52 |
+| J minus C | **-2.50** [-3.27, -1.79] | **-7.45** |
+| K minus C | -3.92 [-5.03, -2.87] | -6.25 |
+| J minus A | +2.58 [1.71, 3.37] | -8.09 |
+
+## 10. Hypotheses
+
+| | Outcome |
+|---|---|
+| H1: I verifies more than D | **Supported.** +3.16 tiles. Requested early returns fell from 45 missions to 14 (the 14 are the flight controller's own modelled failsafe, common to every configuration). |
+| H2: J accepts at most half the wrong tiles of C | **Supported.** 0.4 against 7.9 overall; 2.8 against 52.5 in F8. |
+| H3: J within 1.0 tile of C on verified | **Not supported, as expected.** -2.50, interval entirely below -1.0. |
+| H4: I adds at most 10 s of flight with true navigation error over the limit | **Supported.** +4.98 s per mission [3.12, 7.10] (35.4 s against 30.4 s). The cost is real and is the price of H1. |
+
+The version 1 primary result replicated on new seeds (D minus C: -4.32
+against -4.09).
+
+## 11. What the ground-control check does and does not do
+
+| F8 variant | C verified / wrong | J verified / wrong |
+|---|---|---|
+| Constant range bias (even seeds) | 0.0 / 93.4 | 0.0 / **0.0** |
+| True navigation error with nominal reported quality (odd seeds) | 82.2 / 11.5 | 60.2 / 5.7 |
+
+- For a constant bias the check converts "the whole site accepted and wrong"
+  into "the whole site unresolved". It does not recover the data: nothing is
+  verified in either case. Applying the measured residual as a correction was
+  not tested.
+- For an unreported navigation error it halves the wrong tiles and discards
+  22 good ones per mission, because a failed check condemns every tile
+  between two control tiles. That is the main coverage cost.
+- Outside F8 the check costs little on top of I (-0.13 tiles) but J is still
+  1.44 tiles behind C there, almost all of it inherited from using navigation
+  quality in acceptance: in F9, where the alarm is false, I and J verify 77.8
+  against C's 87.3. **The corroborated rule did not fix the false-alarm
+  family**; the loss there comes from declining good data, not from ending
+  missions.
+- On "verified minus wrong", J is at 76.0 and C at 71.0. Whether that is the
+  right score depends on what a wrong tile costs a user.
+
+## 12. Replay (240 missions)
+
+| Configuration | Verified | Wrong |
+|---|---|---|
+| A | 75.3 | 3.5 |
+| C | 74.9 | 3.0 |
+| D | 73.2 | 1.7 |
+| I | 75.2 | 1.7 |
+| J | 74.3 | 1.6 |
+
+I minus C: +0.36 verified [0.13, 0.59], -1.26 wrong. I minus D: +2.00
+[0.77, 3.48]. J minus C: -0.60 [-1.66, +0.20], -1.30 wrong. With the
+corroborated rule the integrated configuration is level with the fixed plan
+and adaptive-alone on coverage in replay, with about half their wrong tiles.
+The replay contains no constant-bias case, so it says nothing about the
+control check's main purpose. The replay's limits are unchanged
+(RESILIENCE-INTEGRATION.md).
+
+## 13. Reading, with its limits
+
+1. The eager return rule was the largest single cost of integration. That is
+   now supported on two independent seed sets.
+2. Integrated-with-corroboration (I) is still slightly behind adaptive-alone
+   on verified coverage in the synthetic world and slightly ahead in replay.
+   The honest summary is "about level on coverage, fewer wrong tiles".
+3. A ground-control check is very effective against confidently wrong data in
+   this simulator and costs coverage whenever a check fails for a transient
+   reason.
+4. All of section 8 still applies: one world model, placeholder thresholds,
+   one site. In particular the control check was evaluated against fault
+   types that were written before the check existed but by the same authors;
+   the constant bias is the easiest possible case for it.
+5. Version 2 does not claim that I or J "wins". No configuration is best on
+   both outcomes.

@@ -142,3 +142,60 @@ ended early, a stratification written into the protocol before evaluation.
 Evaluation seeds were run once. If any code that affects results changes, the
 evaluation must be rerun and both results published. As of the commit that
 adds RESULTS.md there has been no rerun.
+
+## Protocol version 2 (`adaptive-observation/2`)
+
+File: [`adaptiveobs/protocols/adaptive-observation-v2.json`](../../adaptiveobs/protocols/adaptive-observation-v2.json),
+SHA-256 `6f423bce2473...`, committed in `4b92015` and pushed before any of its
+evaluation seeds ran. Version 1 and its results are unchanged: configurations
+A to H behave exactly as before (96 version 1 evaluation missions were re-run
+after the change and compared with the frozen output; none differed).
+
+**Why a new version.** Version 1's held-out results pointed at two specific
+weaknesses: missions ended on navigation alarms, including false ones, and no
+configuration caught confidently wrong data. Changing the rules and re-running
+the same evaluation seeds would have been tuning on the test set, so the
+changes went into a new protocol with new evaluation seeds.
+
+| New configuration | What it adds |
+|---|---|
+| I | D, but a return is requested only when the navigation source itself is invalid (no report, no fix, or not valid). A large reported accuracy number alone no longer ends a mission; such data is still not accepted. |
+| J | I, plus a ground-control check |
+| K | C, plus a ground-control check |
+
+**Ground-control check.** Four tiles on the base plan are declared control
+tiles: their elevation is known from an independent survey (simulated with a
+0.02 m survey error). When one is measured and passes the ordinary onboard
+checks, the measured elevation is compared with the survey value. A residual
+above the bias requirement (0.10 m: the requirement itself, not a tuned
+number) fails the check. A tile is not accepted if the control check on
+either side of it in time failed. A repeat is only proposed once a later
+check has passed. This costs no extra flight.
+
+It is the one place where information crosses from the truth side to the
+operational side, and it is deliberate: it stands for ground control that a
+survey crew would have before flying. It covers four tiles, carries its own
+error, and says nothing about any measurement.
+
+**A correction to an earlier suggestion.** An earlier note proposed an
+"overlap check" for constant bias. That would not work: a constant range bias
+shifts every pass by the same amount, so overlapping passes agree with each
+other. Only a reference outside the instrument can see it, which is why the
+check uses surveyed control.
+
+**Seeds.** Development 1000 to 1019. The version 1 evaluation seeds (2000 to
+2059) are spent and may only be used for development. Evaluation 3000 to
+3059, run once.
+
+**What was tuned.** Nothing. Both changes were implemented, run once on
+development seeds, and frozen. The control tile positions, the residual limit
+and the assumed 0.5 recovery prior were written down before that run.
+
+**Hypotheses, written into the protocol before evaluation.**
+
+| | Hypothesis |
+|---|---|
+| H1 | I verifies more tiles than D |
+| H2 | J accepts at most half as many wrong tiles as C, overall and in family F8 |
+| H3 | J verifies no more than 1.0 tile fewer than C (lower end of the interval above -1.0). Development seeds gave -1.68, so this was expected to fail and was kept as stated |
+| H4 | I adds no more than 10 s per mission of flight with true navigation error over the limit, compared with D |

@@ -153,6 +153,8 @@ jobs:
           adaptobs protocol
           adaptobs run --family F4 --seed 1000 --config D --out "$RUNNER_TEMP/adaptobs-demo"
           adaptobs matrix --split development -n 2 --out "$RUNNER_TEMP/adaptobs-dev.json"
+          adaptobs --protocol adaptive-observation-v2 protocol
+          adaptobs --protocol adaptive-observation-v2 matrix --split development -n 1 --out "$RUNNER_TEMP/adaptobs-v2-dev.json"
 
   headers:
     name: license headers
