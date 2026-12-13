@@ -6,7 +6,16 @@ produces). Three sites per scenario, position hold.
 
 ## Grade: **D** (5 / 14)
 
-| # | Scenario | Result | Worst excursion | Failsafe |
+Scored under `resilience-grade/2`. This run was originally scored under the
+first grading version; it was rescored under `resilience-grade/2` and the grade
+and the pass/fail pattern are unchanged. The original scorecard is preserved
+alongside as `scorecard.v1.json` and `scorecard.v1.html`.
+
+The Recovery column counts how many of the three replicates entered a
+recognized recovery mode (here, LAND). That is a recorded mode change; it is
+not a claim about why the mode changed.
+
+| # | Scenario | Result | Worst excursion | Recovery |
 |---|---|---|---|---|
 | S0 | Baseline | PASS | 0.0 m | 0/3 |
 | S1 | Sudden GPS loss | WARN | 62.4 m | 3/3 (LAND) |
@@ -26,10 +35,12 @@ produces). Three sites per scenario, position hold.
   innovation test rejects the 50 m discontinuity for about 10 seconds, then
   accepts it, and the aircraft is flown the full 50 m.
 - **The drift spoofs (S5, S6) fail outright.** The estimator follows a smooth
-  drift, so the aircraft is walked the full 120 m with no failsafe, the
+  drift, so the aircraft is walked the full 120 m with no mode change, the
   classic, dangerous spoofing case.
-- **Total-loss events (S1, S2, S7) warn.** The autopilot does the right thing
-  and lands, but only after ~60 m of drift during the GPS-denied descent.
+- **Total-loss events (S1, S2, S7) warn.** The autopilot changes to LAND, a
+  recognized recovery mode, but only after ~60 m of drift during the GPS-denied
+  descent. Whether that change was a failsafe, and what triggered it, is not
+  established by the mode alone and is not claimed here.
 
 This is the expected, well-documented behaviour of an unmitigated autopilot,
 now measured and graded.
@@ -38,8 +49,9 @@ now measured and graded.
 
 | File | What |
 |---|---|
-| `scorecard.html` | the one-page report (open in a browser) |
-| `scorecard.json` | full machine-readable scorecard |
+| `scorecard.html` | the one-page report (open in a browser), `resilience-grade/2` |
+| `scorecard.json` | full machine-readable scorecard, `resilience-grade/2` |
+| `scorecard.v1.html` / `scorecard.v1.json` | the original report, kept for the record |
 | `figures/` | the two figures, regenerated from the records |
 | `records.tar.gz` | all 24 raw flight records (JSON Lines) |
 

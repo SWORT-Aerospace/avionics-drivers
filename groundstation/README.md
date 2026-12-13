@@ -20,16 +20,23 @@ track) while the estimate (amber track) stays near the target.
 - **Map**, true track vs. estimate track in metres from the hold point, with
   a live connector between where the aircraft is and where it believes it is.
   The legend is explicit that the true track is not known to the autopilot.
-- **Assessment**, an evidence-backed status (for example NAV COMPROMISED)
-  that states the displacement, that the autopilot still reports nominal, the
-  EKF innovation against the 0.80 alarm, and the likely cause, rather than a
-  single opaque score.
-- **Vehicle** and **Navigation integrity** are read out separately, because
-  an aircraft can be flying normally while its position solution is unusable.
-- **Timeline**, scrub through the flight; attack, failsafe and clear are
+- **Assessment**, an evidence-backed status (for example NAV DISPLACED) that
+  states only what the record supports: the measured displacement, that the
+  autopilot still reports GUIDED with little estimate error, and the recorded
+  EKF ratio against the 0.80 alarm. It does not infer a cause, and missing
+  evidence reads as UNAVAILABLE, never as a favourable zero.
+- **Recorded vehicle telemetry** (what the aircraft reported) and **Simulation
+  reference** (what the test environment supplies) are read out in separate
+  panels, so simulator-derived numbers are never shown as the aircraft's own.
+- **Timeline**, scrub through the flight; attack, mode change and clear are
   marked.
-- **Header and footer** carry a platform tail number, a build serial, a
-  distribution statement, and the provenance of the replay.
+- **Grade badge**, the letter grade from the authoritative Python scorecard
+  exported with the run. The browser never computes a grade of its own; a
+  withheld or absent grade reads `n/a`. A record you drag in is replayed but
+  shown ungraded.
+- **Header and footer** carry a simulation platform label, a build serial,
+  accurate repository licensing language (Apache-2.0, public; no official
+  distribution determination), and the per-record provenance of the replay.
 
 ## Replay your own flight
 

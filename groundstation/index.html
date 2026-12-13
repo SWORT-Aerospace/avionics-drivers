@@ -68,6 +68,7 @@
   .controls{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
   button{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px;font-family:var(--mono)}
   button:hover{border-color:var(--amber)}
+  button:focus-visible,select:focus-visible,.timeline:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   button.primary{background:var(--amber);border-color:var(--amber);color:#0b0c0d;min-width:92px}
   .clock{font-family:var(--mono);font-weight:700;color:var(--mut)}
   .narr{margin-top:9px;color:var(--mut);min-height:18px;font-size:13px}
@@ -75,14 +76,19 @@
   .drop{margin-left:auto;font-size:12px;color:var(--dim);font-family:var(--mono)}
   .foot2{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.6px;line-height:1.7}
   .foot2 b{color:var(--mut)}
-  @media (max-width:880px){ main{grid-template-columns:1fr} }
+  @media (max-width:880px){
+    html,body{height:auto}
+    main{grid-template-columns:1fr;flex:none;min-height:auto}
+    #mapwrap{min-height:300px}
+    .right{overflow:visible}
+  }
   .dragover{outline:2px dashed var(--amber);outline-offset:-5px}
 </style>
 </head>
 <body>
 <div class="strip">
   <span>PLATFORM <b id="m_tail">AC-0473D</b> &nbsp;//&nbsp; S/N <b id="m_series">SRK-GS-0001</b> &nbsp;//&nbsp; SUITE <b>standard-v1</b></span>
-  <span>DISTRIBUTION A &nbsp;//&nbsp; PUBLIC RELEASE, UNLIMITED &nbsp;//&nbsp; SIM + BENCH, NO RF</span>
+  <span>PUBLIC REPO &nbsp;//&nbsp; APACHE-2.0 &nbsp;//&nbsp; SIMULATION + BENCH, NO RF</span>
 </div>
 
 <header>
@@ -118,22 +124,22 @@
     </section>
 
     <section class="card">
-      <h2>Vehicle</h2>
+      <h2>Recorded vehicle telemetry <span class="r" style="color:var(--dim);font-size:10px">what the aircraft reported</span></h2>
       <div class="tel">
         <div class="cell"><div class="k">Flight mode</div><div class="v" id="v_mode">·</div></div>
         <div class="cell"><div class="k">Altitude</div><div class="v" id="v_alt">·</div></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Navigation integrity</h2>
-      <div class="tel">
         <div class="cell"><div class="k">GPS fix</div><div class="v" id="n_fix">·</div></div>
         <div class="cell"><div class="k">Satellites</div><div class="v" id="n_sats">·</div></div>
         <div class="cell wide"><div class="k">EKF innovation (ArduPilot test ratio, alarm &gt; 0.80)</div>
           <div class="v" id="n_ekf">·</div><div class="bar"><i id="n_ekfbar" style="width:0;background:var(--ok)"></i></div></div>
-        <div class="cell"><div class="k">Excursion (ground truth)</div><div class="v" id="n_exc">·</div></div>
-        <div class="cell"><div class="k">Estimate error</div><div class="v" id="n_err">·</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Simulation reference <span class="r" style="color:var(--dim);font-size:10px">supplied by the test environment, not by the aircraft</span></h2>
+      <div class="tel">
+        <div class="cell"><div class="k">Displacement vs hold point (now / max so far)</div><div class="v" id="n_exc">·</div></div>
+        <div class="cell"><div class="k">Estimate vs reference (computed here)</div><div class="v" id="n_err">·</div></div>
       </div>
     </section>
   </div>
@@ -149,17 +155,19 @@
   </div>
   <div class="narr" id="narr"></div>
   <div class="foot2">
-    <b>PROVENANCE</b> &nbsp; replay of a software-in-the-loop flight &middot; ground truth from simulator &middot; no radio transmitted &middot; reproducible from the committed records<br>
-    DISTRIBUTION STATEMENT A. Approved for public release; distribution unlimited. &nbsp; <b>swort.net</b> &nbsp;//&nbsp; <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a>
+    <b>PROVENANCE</b> &nbsp; <span id="prov"></span><br>
+    <span id="distmark">Public repository, Apache-2.0 licensed. No official distribution determination.</span> &nbsp; <b>swort.net</b> &nbsp;//&nbsp; <a href="https://github.com/SWORT-Aerospace/avionics-drivers">SWORT GNSS Resilience Kit</a>
   </div>
 </footer>
 
+<script src="srk-assess.js"></script>
 <script src="flights.js"></script>
 <script>
 "use strict";
-const VC={PASS:"var(--ok)",WARN:"var(--amber)",FAIL:"var(--red)",NO_DATA:"var(--dim)"};
-const M_PER_DEG=0.011131884502145034*1e7;
+const SCORECARD=window.SWORT_SCORECARD||null;
+const M_PER_DEG=SRK.M_PER_DEG;
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let flights=(window.SWORT_FLIGHTS||[]).slice();
 let fi=0, playing=false, speed=1, tnow=0, lastFrame=0;
 function curr(){return flights[fi];}
@@ -169,7 +177,7 @@ function at(col,t){const f=curr(),T=f.t;if(t<=T[0])return col[0];if(t>=T[T.lengt
   let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m;}
   const a=col[lo],b=col[hi];if(a==null||b==null||typeof a==="string")return a;
   const u=(t-T[lo])/(T[hi]-T[lo]);return a+(b-a)*u;}
-function idxAt(t){const T=curr().t;let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m;}return lo;}
+function idxAt(t){return SRK.idxAt(curr().t,t);}
 
 const cv=$("map"),cx=cv.getContext("2d");
 function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return r;}
@@ -195,11 +203,20 @@ function drawMap(){
 
 function fixName(v){return{0:"NO FIX",1:"NO FIX",2:"2D",3:"3D"}[v]||("FIX "+v);}
 function metrics(){
+  // Assessment values use the discrete sample at or before tnow (the floor
+  // index), never interpolation, so nothing after the selected time can change
+  // what the assessment says was known "at this time". The map's moving blip
+  // interpolates separately, for smoothness only.
   const f=curr(),i=idxAt(tnow);
-  const tn=at(f.tn,tnow),te=at(f.te,tnow),en=at(f.en,tnow),ee=at(f.ee,tnow);
-  return {i,mode:f.mode[i],fix:f.fix[i],sats:f.sats[i],alt:at(f.alt,tnow),ekf:at(f.ekf,tnow),
-    exc:(tn==null)?null:Math.hypot(tn,te),err:(tn==null||en==null)?null:Math.hypot(tn-en,te-ee),
-    attacking:tnow>=f.onset_s&&tnow<f.clears_s};
+  const tn=f.tn[i],te=f.te[i],en=f.en[i],ee=f.ee[i];
+  const mode=f.mode[i];
+  let maxSoFar=null;for(let k=0;k<=i;k++){if(f.tn[k]!=null){const d=Math.hypot(f.tn[k],f.te[k]);if(maxSoFar==null||d>maxSoFar)maxSoFar=d;}}
+  return {i,mode,fix:f.fix[i],sats:f.sats[i],alt:f.alt[i],ekf:f.ekf[i],
+    exc:(tn==null)?null:Math.hypot(tn,te),
+    err:(tn==null||en==null)?null:Math.hypot(tn-en,te-ee),
+    maxSoFar,
+    attacking:f.onset_s!=null&&f.clears_s!=null&&tnow>=f.onset_s&&tnow<f.clears_s,
+    modeChanged:!!mode&&mode!=="GUIDED",enteredRecovery:SRK.isRecovery(mode)};
 }
 function setTel(){
   const f=curr(),m=metrics();
@@ -210,97 +227,108 @@ function setTel(){
   $("n_ekf").textContent=m.ekf==null?"·":m.ekf.toFixed(2);
   const over=(m.ekf||0)>0.8;$("n_ekf").style.color=over?"var(--red)":"var(--ink)";
   const bar=$("n_ekfbar");bar.style.width=Math.min(100,(m.ekf||0)/2*100)+"%";bar.style.background=over?"var(--red)":"var(--ok)";
-  $("n_exc").innerHTML=(m.exc==null?"·":'<span style="color:'+(m.exc>10?"var(--red)":"var(--ink)")+'">'+m.exc.toFixed(1)+'</span>')+' <small>m</small>';
-  $("n_err").innerHTML=(m.err==null?"·":m.err.toFixed(1))+' <small>m</small>';
-  // status pill
-  const fs=f.failsafe_mode&&m.mode&&m.mode!=="GUIDED";const pill=$("statusPill");
-  if(fs){pill.textContent="FAILSAFE "+m.mode;pill.style.color="var(--amber)";pill.style.borderColor="var(--amber)";}
-  else if(m.attacking){pill.textContent="UNDER ATTACK";pill.style.color="var(--red)";pill.style.borderColor="var(--red)";}
-  else{pill.textContent=(m.mode==="GUIDED")?"HOLDING":(m.mode||"·");pill.style.color="var(--ok)";pill.style.borderColor="var(--line2)";}
-  // assessment
-  const a=assess(f,m);$("a_status").textContent=a.status;$("a_status").style.color=a.color;
+  // Simulation reference. Missing truth reads UNAVAIL, never a zero.
+  const excNow=(m.exc==null)?'<span style="color:var(--mut)">UNAVAIL</span>'
+    :'<span style="color:'+(m.exc>10?"var(--red)":"var(--ink)")+'">'+m.exc.toFixed(1)+'</span>';
+  const excMax=(m.maxSoFar==null)?"UNAVAIL":m.maxSoFar.toFixed(1)+" m";
+  $("n_exc").innerHTML=excNow+' <small>m / '+excMax+'</small>';
+  $("n_err").innerHTML=(m.err==null?'<span style="color:var(--mut)">UNAVAIL</span>':m.err.toFixed(1)+' <small>m</small>');
+  // status pill, from the shared, testable module
+  const pill=$("statusPill"),ps=SRK.statusPill(f,m);
+  pill.textContent=ps.text;pill.style.color=ps.color;pill.style.borderColor=ps.border;
+  // assessment, from the shared, testable module
+  const a=SRK.assess(f,m,tnow);$("a_status").textContent=a.status;$("a_status").style.color=a.color;
   $("a_lines").innerHTML=a.lines.map(l=>"<li>"+l+"</li>").join("");
   // short narration
   let n="";
   if(tnow<f.onset_s)n="Holding station. Estimate and truth agree.";
-  else if(m.attacking)n="<b>"+f.fault_desc+"</b>, "+(m.exc!=null&&m.exc>8?"aircraft pushed <b>"+m.exc.toFixed(0)+" m</b>":"contained")+(fs?", autopilot in <b>"+m.mode+"</b>":"")+".";
-  else n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"·":f.excursion_m.toFixed(0)+" m")+"</b>, verdict <b>"+f.verdict+"</b>.";
+  else if(m.attacking)n="<b>"+esc(f.name)+"</b>: "+(m.exc!=null&&m.exc>8?"true position pushed <b>"+m.exc.toFixed(0)+" m</b>":"within tolerance")+(m.modeChanged?", mode <b>"+esc(m.mode)+"</b>":"")+".";
+  else if(f.imported)n="Replay complete. Imported record, not graded here.";
+  else n="Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"·":f.excursion_m.toFixed(0)+" m")+"</b>, verdict <b>"+esc(f.verdict||"NO_DATA")+"</b>.";
   $("narr").innerHTML=n;
 }
-function assess(f,m){
-  const fs=f.failsafe_mode&&m.mode&&m.mode!=="GUIDED";
-  let status="NOMINAL",color="var(--ok)",lines=[];
-  if(tnow<f.onset_s){lines.push("Holding station. True and estimated positions agree within "+(m.err==null?"0":m.err.toFixed(1))+" m.");}
-  else if(fs){status="FAILSAFE ACTIVE";color="var(--amber)";
-    lines.push("The autopilot left the commanded hold for <b>"+m.mode+"</b>.");
-    if(m.exc!=null)lines.push("Aircraft was "+m.exc.toFixed(0)+" m from the target when it reacted.");
-    lines.push("Vehicle health and navigation quality are assessed separately: the aircraft is responding, the position solution is not trustworthy.");}
-  else if(m.attacking&&m.exc!=null&&m.exc>8){status="NAV COMPROMISED";color="var(--red)";
-    lines.push("Aircraft is <b>"+m.exc.toFixed(0)+" m</b> from its commanded hold point.");
-    lines.push("The estimate reports "+(m.err==null?"0":m.err.toFixed(0))+" m error and mode "+m.mode+"; the autopilot does not know it has moved.");
-    if(m.ekf!=null)lines.push("EKF innovation "+m.ekf.toFixed(2)+" (alarm 0.80): the estimator is rejecting the true GPS.");
-    lines.push("Consistent with a "+f.name.toLowerCase()+". No failsafe has fired.");}
-  else if(m.attacking){status="ATTACK CONTAINED";color="var(--ok)";
-    lines.push("Attack active; aircraft held within "+(m.exc==null?"0":m.exc.toFixed(0))+" m of the target.");
-    if(m.ekf!=null&&m.ekf>0.8)lines.push("EKF innovation "+m.ekf.toFixed(2)+" shows the bad measurement is being gated out.");}
-  else{status=f.verdict==="FAIL"?"COMPROMISED":f.verdict==="WARN"?"DEGRADED":"RECOVERED";
-    color=f.verdict==="FAIL"?"var(--red)":f.verdict==="WARN"?"var(--amber)":"var(--ok)";
-    lines.push("Attack cleared. Peak displacement <b>"+(f.excursion_m==null?"·":f.excursion_m.toFixed(0)+" m")+"</b>.");
-    lines.push("Scenario verdict <b>"+f.verdict+"</b> under suite standard-v1.");}
-  return {status,color,lines};
-}
 
-function layoutTimeline(){const f=curr(),D=dur(),tl=$("timeline"),w=tl.clientWidth;
-  $("attackSpan").style.left=(f.onset_s/D*w)+"px";$("attackSpan").style.width=((f.clears_s-f.onset_s)/D*w)+"px";
+function layoutTimeline(){const f=curr(),D=dur(),tl=$("timeline"),w=tl.clientWidth,span=$("attackSpan");
   tl.querySelectorAll(".evt").forEach(e=>e.remove());
   const mark=(t,l)=>{const e=document.createElement("div");e.className="evt";e.style.left=(t/D*w)+"px";e.innerHTML='<span>'+l+'</span>';tl.appendChild(e);};
-  mark(f.onset_s,"attack");mark(f.clears_s,"clear");if(f.failsafe_latency_s!=null)mark(f.onset_s+f.failsafe_latency_s,"failsafe");}
+  if(f.onset_s!=null&&f.clears_s!=null){span.style.display="";span.style.left=(f.onset_s/D*w)+"px";span.style.width=((f.clears_s-f.onset_s)/D*w)+"px";
+    mark(f.onset_s,"attack");mark(f.clears_s,"clear");
+    if(f.mode_change_latency_s!=null)mark(f.onset_s+f.mode_change_latency_s,"mode change");}
+  else{span.style.display="none";mark(0,"timing unknown");}}
 function setPlayhead(){const D=dur(),w=$("timeline").clientWidth;$("playhead").style.left=(tnow/D*w)+"px";$("clock").textContent="T+"+tnow.toFixed(1)+" s";}
 
 function frame(ts){if(playing){const dt=(ts-lastFrame)/1000*speed;tnow+=dt;if(tnow>=dur()){tnow=dur();playing=false;$("playBtn").innerHTML="&#8635; REPLAY";}}
   lastFrame=ts;drawMap();setTel();setPlayhead();requestAnimationFrame(frame);}
 
-function loadFlight(){const f=curr();$("scenName").textContent=f.key+" "+f.name;
-  $("verdict").textContent=f.verdict;$("verdict").style.color=VC[f.verdict]||"var(--dim)";$("verdict").style.borderColor=VC[f.verdict]||"var(--dim)";
-  $("exc").textContent=f.excursion_m!=null?("MAX EXCURSION "+f.excursion_m.toFixed(1)+" m"):"";
-  $("m_tail").textContent=tailFor(f.key);
+function loadFlight(){const f=curr();$("scenName").textContent=f.key+" "+(f.name||"");
+  const vtxt=f.imported?"UNGRADED":(f.verdict||"NO_DATA");
+  const vc=f.imported?"var(--mut)":SRK.verdictColor(f.verdict);
+  $("verdict").textContent=vtxt;$("verdict").style.color=vc;$("verdict").style.borderColor=vc;
+  $("exc").textContent=f.excursion_m!=null?((f.imported?"RAW MAX ":"MAX EXCURSION ")+f.excursion_m.toFixed(1)+" m"):"";
+  // Platform identity is not fabricated per scenario: a simulated run is one
+  // simulated platform; an imported record's platform is not asserted here.
+  $("m_tail").textContent=f.imported?"IMPORTED":"SIM-AC-01";
+  // Provenance follows the loaded record. A distribution statement is a claim
+  // about owned material, so it is not attached to an imported file.
+  $("prov").innerHTML=provLine(f);
+  $("distmark").textContent=f.imported
+    ? "Licensing/source: not specified for imported records."
+    : "Public repository, Apache-2.0 licensed. No official distribution determination.";
+  setGradeBadge();
   tnow=0;playing=false;$("playBtn").innerHTML="&#9654; PLAY";layoutTimeline();}
-function tailFor(key){const n={S0:"0",S1:"1",S2:"2",S3:"3",S4:"4",S5:"5",S6:"6",S7:"7"}[key]||"X";return "AC-047"+n+"D";}
+function provLine(f){const b=[];
+  if(f.imported){b.push("imported record, not graded");
+    if(f.run_id)b.push("run "+esc(f.run_id));
+    if(f.replicate_id!=null)b.push("replicate "+esc(String(f.replicate_id)));
+    b.push("evidence: "+esc(f.evidence_source||"unverified"));
+    b.push("reference: "+esc(f.reference_source||"unknown"));
+    if(!f.timing_known)b.push("timing unknown");
+    if(f.incomplete)b.push(f.problems.length+" data issue(s)");}
+  else{b.push("replay of a software-in-the-loop flight");
+    b.push("evidence: "+esc(f.evidence_source||"simulator-in-the-loop"));
+    b.push("reference: "+esc(f.reference_source||"simulator truth"));
+    if(f.run_id)b.push("run "+esc(f.run_id));
+    if(f.replicate_id!=null)b.push("replicate "+esc(String(f.replicate_id)));
+    if(f.autopilot_family)b.push("autopilot "+esc(f.autopilot_family)+(f.autopilot_sha6?" "+esc(f.autopilot_sha6):""));
+    b.push("no radio transmitted");}
+  return b.join(" &middot; ");}
 function buildSelect(){const sel=$("flightSel");sel.innerHTML="";
-  flights.forEach((f,k)=>{const o=document.createElement("option");o.value=k;o.textContent=f.key+" "+f.name+" ("+f.verdict+")";sel.appendChild(o);});sel.value=fi;}
+  flights.forEach((f,k)=>{const o=document.createElement("option");o.value=k;
+    o.textContent=f.key+" "+(f.name||"")+" ("+(f.imported?"imported":(f.verdict||"NO_DATA"))+")";sel.appendChild(o);});sel.value=fi;}
 $("flightSel").onchange=e=>{fi=+e.target.value;loadFlight();};
 $("playBtn").onclick=()=>{if(tnow>=dur())tnow=0;playing=!playing;$("playBtn").innerHTML=playing?"&#10073;&#10073; PAUSE":"&#9654; PLAY";};
 $("speedBtn").onclick=()=>{speed=speed>=4?1:speed*2;$("speedBtn").textContent=speed+"x";};
 $("timeline").onpointerdown=e=>{const scrub=ev=>{const r=e.currentTarget.getBoundingClientRect();tnow=Math.max(0,Math.min(dur(),(ev.clientX-r.left)/r.width*dur()));};
   scrub(e);const mv=ev=>scrub(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);};addEventListener("pointermove",mv);addEventListener("pointerup",up);};
 addEventListener("resize",layoutTimeline);
+// Keyboard playback: space toggles play, arrows scrub, Home/End jump.
+addEventListener("keydown",e=>{
+  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key===" "||e.key==="k"){e.preventDefault();$("playBtn").click();}
+  else if(e.key==="ArrowRight")tnow=Math.min(dur(),tnow+1);
+  else if(e.key==="ArrowLeft")tnow=Math.max(0,tnow-1);
+  else if(e.key==="Home")tnow=0;
+  else if(e.key==="End")tnow=dur();});
 
-function overallGrade(){let pts=0,n=0,fail=false;for(const f of flights){if(f.key==="S0")continue;n++;pts+=f.verdict==="PASS"?2:f.verdict==="WARN"?1:0;if(f.verdict==="FAIL")fail=true;}
-  if(n<7)return{g:"·",c:"#5f666e"};const g=pts>=13&&!fail?"A":pts>=11&&!fail?"B":pts>=8?"C":pts>=5?"D":"F";
-  return{g,c:{A:"#7f9a4e",B:"#8d9b4f",C:"#d4a53c",D:"#cf7a2a",F:"#c6412e"}[g]};}
+// The grade badge shows the authoritative exported scorecard, never a grade
+// the viewer recomputed. A withheld or absent grade reads "n/a", and an
+// imported record (not part of the scored run) is never shown the run's grade.
+function setGradeBadge(){const f=curr(),el=$("grade");
+  const b=(f&&f.imported)
+    ? {g:"n/a",c:"#5f666e",title:"Imported record, not part of the graded run"}
+    : SRK.gradeBadge(SCORECARD);
+  el.textContent=b.g;el.style.background=b.c;el.title=b.title;el.style.fontSize=(b.g.length===1)?"20px":"11px";}
 
-function offsetNE(a,b,c,d){const dn=(c-a)*M_PER_DEG,de=(d-b)*M_PER_DEG*Math.cos((a+c)/2*Math.PI/180);return[dn,de];}
-const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1];};const r2=v=>v==null?null:+v.toFixed(2);
-function parseRecord(text,fname){const lines=text.split(/\r?\n/).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(Boolean);
-  const hdr=lines.find(l=>l.schema==="gfh.flight/1")||{};const ticks=lines.filter(l=>l.schema==="gfh.tick/1"&&l.armed);
-  if(ticks.length<5)throw new Error("no armed ticks");const timing=(hdr.campaign||{}).timing||{};const onset=timing.injection_s!=null?timing.injection_s:60,clears=100;
-  const pre=ticks.filter(t=>t.truth_lat_deg!=null&&t.t_s>=onset-10&&t.t_s<onset);
-  const ref=pre.length?[med(pre.map(t=>t.truth_lat_deg)),med(pre.map(t=>t.truth_lon_deg))]:[ticks[0].truth_lat_deg||ticks[0].est_lat_deg,ticks[0].truth_lon_deg||ticks[0].est_lon_deg];
-  const t0=ticks[0].t_s,F={key:(hdr.arm||fname),name:hdr.arm||fname,verdict:"NO_DATA",excursion_m:null,failsafe_mode:null,failsafe_latency_s:null,onset_s:onset-t0,clears_s:clears-t0,fault_desc:"your flight",t:[],tn:[],te:[],en:[],ee:[],alt:[],sats:[],fix:[],ekf:[],mode:[]};
-  let mx=0;for(const tk of ticks){let tn=null,te=null,en=null,ee=null;
-    if(tk.truth_lat_deg!=null){[tn,te]=offsetNE(ref[0],ref[1],tk.truth_lat_deg,tk.truth_lon_deg);mx=Math.max(mx,Math.hypot(tn,te));}
-    if(tk.est_lat_deg!=null){[en,ee]=offsetNE(ref[0],ref[1],tk.est_lat_deg,tk.est_lon_deg);}
-    F.t.push(+(tk.t_s-t0).toFixed(1));F.tn.push(r2(tn));F.te.push(r2(te));F.en.push(r2(en));F.ee.push(r2(ee));
-    F.alt.push(tk.est_rel_alt_m!=null?tk.est_rel_alt_m:null);F.sats.push(tk.num_sv!=null?tk.num_sv:null);F.fix.push(tk.fix_type!=null?tk.fix_type:null);
-    F.ekf.push(tk.ekf_pos_horiz_variance!=null?tk.ekf_pos_horiz_variance:null);F.mode.push(tk.mode||null);}
-  F.excursion_m=+mx.toFixed(1);return F;}
 document.body.addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("dragover");});
 document.body.addEventListener("dragleave",()=>document.body.classList.remove("dragover"));
 document.body.addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("dragover");const file=e.dataTransfer.files[0];if(!file)return;
-  const rd=new FileReader();rd.onload=()=>{try{const F=parseRecord(rd.result,file.name.replace(/\.jsonl$/,""));flights.push(F);fi=flights.length-1;buildSelect();loadFlight();$("dropHint").textContent="loaded "+file.name;}catch(err){$("dropHint").textContent="could not read "+file.name+": "+err.message;}};rd.readAsText(file);});
+  const rd=new FileReader();rd.onload=()=>{try{const F=SRK.parseRecord(rd.result,file.name.replace(/\.jsonl$/,""));flights.push(F);fi=flights.length-1;buildSelect();loadFlight();
+      $("dropHint").textContent="loaded "+file.name+" (ungraded"
+        +(F.incomplete?", incomplete: "+F.problems.length+" data issue(s), e.g. "+F.problems[0]:"")+")";}
+    catch(err){$("dropHint").textContent="rejected "+file.name+": "+err.message;}};rd.readAsText(file);});
 
 if(!flights.length){document.querySelector("main").innerHTML='<div style="padding:40px;color:var(--mut)">No flight data. Export it with <code>harness/tools/export_groundstation.py</code>, or drag a srk record onto the page.</div>';}
-else{const og=overallGrade();$("grade").textContent=og.g;$("grade").style.background=og.c;buildSelect();loadFlight();requestAnimationFrame(t=>{lastFrame=t;frame(t);});}
+else{setGradeBadge();buildSelect();loadFlight();requestAnimationFrame(t=>{lastFrame=t;frame(t);});}
 </script>
 </body>
 </html>

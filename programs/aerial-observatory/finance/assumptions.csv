@@ -1,0 +1,14 @@
+key,value,unit,category,note
+# category is one of: sourced (a cited public figure), quote (a real supplier quote), illustrative (a placeholder to be replaced).
+# EVERY value below is ILLUSTRATIVE. None is a supplier quote or a committed price. Replace them before using this model for any decision.
+survey_price,6000,USD_per_survey,illustrative,"Price for one accepted corridor survey of a defined area. Placeholder."
+acquisition_cost_per_attempt,2200,USD_per_attempt,illustrative,"Cost to attempt one acquisition (partner-aircraft or UAV sortie), whether or not it is usable. Placeholder."
+weather_abort_rate,0.25,fraction,illustrative,"Share of acquisition attempts aborted or rejected for weather/quality and needing a re-fly. Placeholder."
+data_processing_cost_per_survey,400,USD_per_survey,illustrative,"Cloud processing + storage for one survey. Placeholder."
+analyst_review_hours,4,hours_per_survey,illustrative,"Human review/QA time per delivered survey. Placeholder."
+analyst_hourly_rate,70,USD_per_hour,illustrative,"Loaded analyst cost. Placeholder."
+travel_mobilisation_per_survey,300,USD_per_survey,illustrative,"Travel/mobilisation amortised per survey. Placeholder."
+fixed_software_annual,40000,USD_per_year,illustrative,"Platform, licences, compute baseline. Placeholder."
+fixed_staff_annual,260000,USD_per_year,illustrative,"Core team not charged per survey. Placeholder."
+fixed_insurance_annual,35000,USD_per_year,illustrative,"Liability/operations insurance. Placeholder."
+fixed_sales_annual,90000,USD_per_year,illustrative,"Sales and support. Placeholder."
