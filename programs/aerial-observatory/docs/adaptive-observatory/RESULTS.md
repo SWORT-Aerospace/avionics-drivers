@@ -1,0 +1,148 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Results of `adaptive-observation/1`
+
+All numbers are from simulation or replay. Counts are tiles out of 96 per
+mission (0.6 ha each), averaged over missions. "Verified" means accepted by
+the system and meeting the requirement against truth. "Wrong" means accepted
+by the system and not meeting it. Intervals are paired 95% bootstrap
+intervals. Frozen outputs: [`results/`](results/). Print any table with
+`python tools/adaptive_summary.py <file>`.
+
+## 1. Primary comparison, held-out synthetic seeds (540 missions)
+
+| Configuration | Verified | Wrong | Unresolved | Never recorded | Good passes left unresolved | Follow-up tiles | of which unnecessary | Plan completed |
+|---|---|---|---|---|---|---|---|---|
+| A fixed plan | 72.9 | 8.6 | 12.1 | 2.5 | 3.7 | 0 | 0 | 97% |
+| B resilience awareness alone | 68.5 | 6.1 | 15.5 | 5.9 | 5.6 | 0 | 0 | 91% |
+| C adaptive observation alone | 78.0 | 8.1 | 7.5 | 2.3 | 3.0 | 4.8 | 1.7 | 97% |
+| D integrated | 73.9 | 6.0 | 10.0 | 6.1 | 4.1 | 5.4 | 2.2 | 91% |
+
+| Paired difference | Verified | Wrong |
+|---|---|---|
+| D minus C | **-4.09** [-5.17, -3.05] | -2.17 |
+| D minus B | +5.38 [4.78, 6.01] | about 0 |
+| D minus A | +1.04 [-0.15, 2.16] | -2.65 |
+| B minus A | -4.35 | -2.5 |
+
+**The primary hypothesis is not supported.** The integrated system verified
+fewer tiles than adaptive observation alone. What it bought is fewer wrong
+acceptances: about a quarter fewer than C. Whether that trade is worth having
+depends on what a wrong accepted tile costs a user compared with a missing
+one, which is a question for a design partner and is not answered here. On the
+simple score "verified minus wrong", C is at 69.9 and D at 68.0.
+
+### Where the loss comes from
+
+| Stratum (defined in the protocol) | n | D minus C, verified | D minus C, wrong |
+|---|---|---|---|
+| No configuration ended the mission early | 491 | -1.10 [-1.51, -0.74] | -1.45 [-1.83, -1.08] |
+| Some configuration ended early | 49 | -34.0 [-40.9, -27.2] | -9.3 |
+
+In 49 missions the navigation-aware configurations asked the flight controller
+to return, and gave up on average 34 tiles each time. By family, D minus C is
+-13.1 (F3 navigation only), -14.4 (F4 both) and **-9.3 in F9**, where the
+navigation alarm was false and the true position was fine. In every other
+family the difference is zero. The contingency rule acts on reported quality,
+cannot tell a benign alarm from a real one, and pays the same price for both.
+
+In the 491 missions without an early end the integrated system is still 1.1
+tiles behind, because it declines data that C accepts and some of that data
+was good ("good passes left unresolved": 4.1 against 3.0).
+
+## 2. Feature removal
+
+| Comparison | What it isolates | Verified | Reading |
+|---|---|---|---|
+| C minus E | recoverability model against a simple repeat rule | +0.18 [-0.04, 0.41] | no demonstrated coverage benefit |
+| C against E, follow-up tiles | | 4.8 against 7.6; unnecessary 1.7 against 3.1 | same coverage for about 37% less follow-up flying |
+| D minus F | the same, with navigation coupling | +0.45 | small |
+| G minus C | checker navigation gate only | -0.12; wrong +0.26 | the gate alone does not help |
+| D minus H | slope-aware use of navigation accuracy | +0.06 | no effect; a design change made after seeing development results, and it did not earn its place |
+| D minus G | navigation in acceptance plus contingency | -3.96; wrong -2.42 | this is where both the loss and the reduction in wrong tiles arise |
+
+By family, C minus E is +3.15 in F2 (sensor only) and +1.33 in F5 (persistent
+obstruction), where knowing that a repeat will not help saves budget, and
+-1.37 in F9. The hypothesis "the recoverability model increases verified
+coverage" is not supported overall; "it reduces wasted follow-up flight" is
+supported in this simulator.
+
+## 3. Low reported uncertainty, wrong data (F8)
+
+In the misleading-proxy family every configuration accepted about 53 of 96
+tiles that did not meet the requirement. A constant range bias produces a
+clean plane fit, full returns and a small fit uncertainty. No onboard signal
+in this design can see it, and the navigation-aware configurations are no
+better in the half of the family where reported navigation quality is nominal
+while the true error is not. **This is a failure of all four systems**, and it
+is the strongest argument in this milestone for an independent check
+(overlapping lines, a calibration surface, or ground control) before any
+accuracy claim.
+
+## 4. Replay of recorded SITL navigation behaviour (240 missions)
+
+| Configuration | Verified | Wrong |
+|---|---|---|
+| A fixed plan | **75.4** | 3.5 |
+| B | 73.2 | 2.0 |
+| C | 74.7 | 2.9 |
+| D | 73.2 | **1.7** |
+
+D minus C: -1.50 verified [-2.82, -0.39]. Here the fixed plan verified the
+most tiles of all. In 70 of 240 missions the mission ended early, most of them
+because the recorded flight controller itself landed (sudden GPS loss); the
+adaptive configurations had by then spent flight distance on follow-ups.
+Where no mission ended early (170), D was +0.65 [0.44, 0.87] verified and
+-1.40 wrong against C: the one condition in this milestone where the
+integrated system is ahead on both, and a small effect. It should be treated
+as a lead to test, not a finding, because the stratum is post hoc with respect
+to what each configuration did, and the replay has the limits listed in
+RESILIENCE-INTEGRATION.md.
+
+## 5. Safety-relevant counters
+
+- Reserve violations: 0 in 780 missions times 8 configurations. This shows the
+  checker's arithmetic is consistent with the simulator's, which shares the
+  same energy model. It is not evidence about a real battery.
+- Follow-up flight time outside the navigation requirement: C 3.7 s, D 0.8 s
+  per mission (synthetic).
+- Longest planner decision: 20.7 ms on the evaluation host, an x86 cloud
+  machine. No embedded timing exists.
+
+## 6. Development seeds, for comparison
+
+On the 20 development seeds the picture was the same before the freeze: D
+below C on verified (74.6 against 78.3), fewer wrong (6.0 against 8.3). The
+configuration without the slope-aware change (H) scored 74.5, so the
+direction of the primary comparison was visible before that change and was
+not altered by it. The run from before the change was not kept as a separate
+file; H on development seeds reproduces that configuration and is in
+`results/development_synthetic.json.gz`.
+
+## 7. Hypotheses, as tested
+
+| Hypothesis | Outcome |
+|---|---|
+| Integrated (D) gives more verified coverage than adaptive alone (C) | **Not supported.** D is lower. |
+| D gives more verified coverage than resilience awareness alone (B) | Supported in this simulator. |
+| D gives more verified coverage than a fixed plan (A) | Not established; the interval includes zero. In replay the fixed plan is ahead. |
+| D accepts fewer wrong tiles than C | Supported in this simulator, synthetic and replay. |
+| The recoverability model beats a simple repeat rule on coverage | Not supported. It uses less follow-up flight for equal coverage. |
+| Slope-aware navigation use helps | Not supported. |
+| Any configuration catches confident wrong data | **Not supported. None does.** |
+
+## 8. What these results cannot say
+
+1. The world is a model written by the same people who wrote the planner. The
+   error budget, the fault durations and the recovery behaviour are
+   assumptions. Different assumptions could reverse any comparison here.
+2. Navigation-aware acceptance wins or loses according to how well reported
+   accuracy tracks true error. In the synthetic families that relationship
+   was chosen; in replay it comes from a simulated estimator under simulated
+   faults. Neither is a receiver in the field.
+3. The requirement thresholds are placeholders. Results at other thresholds
+   were not computed.
+4. One site geometry, one speed, one budget.
+5. The contingency rule's parameters were not tuned. A less eager rule would
+   probably narrow the gap to C and give back some wrong acceptances. That is
+   a hypothesis for a new protocol version with new evaluation seeds, not
+   something to adjust and rerun on these.
