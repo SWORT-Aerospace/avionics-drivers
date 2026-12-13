@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Terrain Watch validation
 
+> **Read section 5 first.** It corrects how the evidence in sections 2 to 4
+> should be labelled (validation, not held-out evaluation) and records a
+> held-out check on the real example that failed.
+
 ## 1. Acceptance matrix (written before any result was produced)
 
 These criteria were fixed before the comparison code was run on any data. They
@@ -199,3 +203,93 @@ Glaciers cover 13.5% of the site. What this does and does not show:
 10. **The vertical datum is as stated by the source** ("height above mean sea
     level"), not further specified; both surveys come from the same provider
     and product family.
+
+## 5. Evidence roles, corrected on 2026-12-13
+
+Sections 1 to 4 are kept as written. This section corrects how their evidence
+should be labelled, and adds one new measurement. No acceptance criterion and
+no detection-limit rule was changed.
+
+### What the earlier wording got wrong
+
+The pipeline calls one set of stable cells "independent checkpoints". They are
+independent of the alignment fit and of nothing else. The same cells were used
+for three decisions:
+
+1. to **accept or reject** a co-registration solution (change 5 in section 3);
+2. to **set** the detection limit (the 95th percentile of their own residuals);
+3. to **report** the residual after alignment and the off-glacier rate.
+
+So the "about 5% of stable cells exceed the limit" in section 4 was true by
+construction on the cells that defined the limit, and the reported checkpoint
+spread was measured on the cells that selected the alignment. Those are
+validation numbers. They were not held-out evaluation, and should not have
+been read as such. The split was also an interleaved checkerboard, and
+neighbouring cells of an elevation model share error, so even for the
+alignment the independence was weaker than the word suggests.
+
+| Role | Cells | Used for | Status of numbers measured on them |
+|---|---|---|---|
+| Calibration | alignment-control blocks | fitting the vertical offset or the co-registration | in-sample |
+| Validation | checkpoint blocks ("independent checkpoints" in the output) | accepting a co-registration; setting the detection limit | development evidence; optimistic for false-detection rate |
+| Held-out evaluation | none until this section | nothing | did not exist in milestone 3 |
+
+Also development evidence, not evaluation: the whole real example, because
+detection rule 6 was revised after looking at all of its off-glacier cells;
+and the synthetic matrix cases V3c and V4, which changes 2 and 4 were made to
+satisfy. The synthetic criteria themselves were fixed first and never moved,
+which is why the two M3C2 magnitude misses (V2, V8) still stand as misses.
+
+### What changed in the code
+
+A project may now declare a third role
+(`stable_areas.split.holdout: {side, fraction, guard_m}`): a contiguous region,
+separated by a guard band, that is excluded from the alignment fit, from the
+co-registration acceptance test and from the detection limit. After everything
+else is fixed, the pipeline reports the residual there and the share of its
+stable cells that exceed the detection limit (`held_out_evaluation`). Every
+run now carries an `evidence_roles` block; a run without a hold-out says it
+has no held-out evidence. Without the option, outputs are numerically
+unchanged: the acceptance matrix and the 60 existing tests reproduce.
+
+### New measurement: the real example with the eastern quarter held out
+
+The region (east, 25% of the grid, 1000 m guard band) was written into the
+project files before the pipeline was run on it, and it was run once. The
+detection rule is the milestone-3 rule, unchanged. Frozen in
+[`results/heldout_evidence.json`](results/heldout_evidence.json); reproduce
+with `terrain run examples/longyearbyen/project_coregistered_heldout.json`.
+
+| | Vertical offset only | With co-registration |
+|---|---|---|
+| Held-out stable cells | 248,291 | 248,291 |
+| Median residual on validation checkpoints | -0.05 m | -0.01 m |
+| **Median residual on held-out stable ground** | **+2.93 m** | **+2.67 m** |
+| Robust spread (NMAD), validation; held-out | 2.87 m; 2.06 m | 2.05 m; 1.76 m |
+| **Held-out stable cells over the detection limit** (nominal 5%) | **19.5%** | **17.7%** |
+| The same, by slope class (0 to 10, 10 to 30, over 30 degrees) | 28.4%, 11.4%, 2.0% | 18.0%, 21.3%, 7.8% |
+
+**This is a failed check, recorded as one.** The detection limit derived on
+interleaved checkpoints does not transfer to ground 1 km away: there the
+stable-ground difference is offset by nearly 3 m and three to four times as
+many cells exceed the limit as the limit allows for. A single site-wide shift
+does not describe the disagreement between these two elevation models; the
+error varies across the site.
+
+What it does and does not show:
+
+- It does show that the false-detection rate quoted in section 4 was
+  optimistic, and that candidates in a region with no nearby stable control
+  are not supported by the stated limit.
+- It does not show which survey is wrong, or whether part of the offset is
+  real ground change on terrain we declared stable (limit 8 in section 4).
+- It is still the same dataset that the detection rule was developed on. The
+  region was held out of the fitting, not out of our earlier viewing. An
+  independent dataset remains missing.
+- It is not a ground-truth accuracy test. No surveyed reference points exist
+  for this site in this repository.
+
+Consequence for use, added to the list in section 2: do not quote a single
+site-wide detection limit for a real project. Either require stable control
+distributed across the site, including near every area of interest, or report
+a held-out region and widen the limit to what it shows.

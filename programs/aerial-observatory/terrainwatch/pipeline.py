@@ -89,10 +89,10 @@ def _load_surveys(p: Project) -> tuple[Grid, dict]:
     return grid, data
 
 
-def _stable_masks(p: Project, grid: Grid) -> tuple[np.ndarray | None, np.ndarray | None, dict]:
+def _stable_masks(p: Project, grid: Grid):
     sa = p.stable_areas
     if sa.get("mode", "none") == "none":
-        return None, None, {"mode": "none", "note": "no stable areas declared"}
+        return None, None, None, {"mode": "none", "note": "no stable areas declared"}
     feats, layers = [], []
     for rel in sa.get("paths", []):
         f, info = read_geometries(p.root / rel, p.crs, bounds=grid.bounds())
@@ -108,16 +108,48 @@ def _stable_masks(p: Project, grid: Grid) -> tuple[np.ndarray | None, np.ndarray
         if buf > 0:
             inside = ndimage.binary_erosion(inside, iterations=max(1, int(round(buf / grid.cell))))
         stable = inside
-    block = float((sa.get("split") or {}).get("block_m", 50 * grid.cell))
+    split = sa.get("split") or {}
+    block = float(split.get("block_m", 50 * grid.cell))
     cb = M.checkerboard(grid, block)
-    control, check = stable & cb, stable & ~cb
+    # Optional third role: a contiguous region held out of every decision. It is
+    # separated from the rest by a guard band, because neighbouring cells of an
+    # elevation model share error and an interleaved split is not independent.
+    heldout, hold_info = None, None
+    ho = split.get("holdout")
+    if ho:
+        side, frac = ho.get("side", "east"), float(ho.get("fraction", 0.25))
+        guard = float(ho.get("guard_m", block))
+        rows, cols = np.indices(stable.shape)
+        n_axis = grid.ncols if side in ("east", "west") else grid.nrows
+        pos = cols if side in ("east", "west") else rows
+        width, g_cells = int(round(frac * n_axis)), int(round(guard / grid.cell))
+        far = side in ("east", "south")                       # rows increase southward
+        region = pos >= n_axis - width if far else pos < width
+        band = ((pos >= n_axis - width - g_cells) & ~region) if far else ((pos < width + g_cells) & ~region)
+        heldout = stable & region
+        stable_used = stable & ~region & ~band
+        hold_info = {"method": "contiguous region", "side": side, "fraction": frac, "guard_m": guard,
+                     "held_out_cells": int(heldout.sum()), "guard_band_stable_cells": int((stable & band).sum()),
+                     "note": "never used for alignment, for accepting a co-registration, or for the detection limit"}
+    else:
+        stable_used = stable
+    control, check = stable_used & cb, stable_used & ~cb
     info = {"mode": sa["mode"], "status": sa.get("status"), "layers": layers, "buffer_m": buf,
             "stable_cells": int(stable.sum()),
             "split": {"method": "checkerboard", "block_m": block,
                       "alignment_control_cells": int(control.sum()),
                       "independent_checkpoint_cells": int(check.sum()),
-                      "note": "checkpoints are never used to estimate alignment"}}
-    return control, check, info
+                      "note": "checkpoints are never used to estimate alignment",
+                      "holdout": hold_info},
+            "evidence_roles": {
+                "calibration": "alignment-control cells: the vertical offset or co-registration is fitted here",
+                "validation": ("checkpoint cells: used to ACCEPT OR REJECT a co-registration and to SET the "
+                               "detection limit. They are independent of the alignment fit only. Residuals "
+                               "and exceedance rates on them are not a held-out evaluation"),
+                "held_out": ("a contiguous region behind a guard band, used for no decision; "
+                             "results on it are reported after everything else is fixed" if ho else
+                             "none declared: this run has no held-out evaluation evidence")}}
+    return control, check, heldout, info
 
 
 def _provider_lod(a: Survey, b: Survey, shape) -> tuple[np.ndarray | None, dict]:
@@ -141,7 +173,7 @@ def _offset_warning(st: dict | None) -> str | None:
 
 
 def _run_interval(p: Project, idx: int, a: Survey, b: Survey, grid: Grid, data: dict,
-                  control, check, dist_grids) -> tuple[dict, dict]:
+                  control, check, dist_grids, heldout=None) -> tuple[dict, dict]:
     t0 = time.perf_counter()
     A, B = data[a.id], data[b.id]
     backend = p.backend
@@ -281,6 +313,25 @@ def _run_interval(p: Project, idx: int, a: Survey, b: Survey, grid: Grid, data: 
                 "deserve extra scrutiny")
 
     state = M.classify(d, lod)
+    # Held-out evaluation: computed last, from cells no decision above has seen.
+    heldout_eval = None
+    if heldout is not None:
+        hs = M.stats(d, heldout)
+        heldout_eval = {"residual": hs, "cells": 0 if hs is None else hs["n"]}
+        if hs is not None and lod is not None:
+            m = heldout & np.isfinite(d) & np.isfinite(lod)
+            exc = np.abs(d[m]) > lod[m]
+            heldout_eval["exceedance_rate"] = float(exc.mean()) if m.any() else None
+            heldout_eval["nominal_rate"] = 0.05
+            if slope is not None:
+                heldout_eval["by_slope_class"] = [
+                    {"slope_deg": [lo, min(hi, 90.0)], "cells": int((m & (slope >= lo) & (slope < hi)).sum()),
+                     "exceedance_rate": (float((np.abs(d) > lod)[m & (slope >= lo) & (slope < hi)].mean())
+                                         if (m & (slope >= lo) & (slope < hi)).any() else None)}
+                    for lo, hi in M.SLOPE_CLASSES]
+            heldout_eval["note"] = ("share of held-out stable cells that exceed the detection limit set "
+                                    "elsewhere; about 5% is expected if the limit transfers to ground it "
+                                    "was not derived from")
     cands, labels = M.find_candidates(d, lod, state, grid, min_cells, backend)
     iid = f"I{idx}"
     lim_common = [
@@ -337,7 +388,7 @@ def _run_interval(p: Project, idx: int, a: Survey, b: Survey, grid: Grid, data: 
             "horizontal_shift_diagnostic_after": hshift_after,
             "horizontal_alignment": ("applied by co-registration (see coregistration)" if coreg else
                                      "not applied; horizontal misregistration is diagnosed, not corrected")},
-        "uncertainty": uinfo, "warnings": warnings, "cells": counts,
+        "uncertainty": uinfo, "held_out_evaluation": heldout_eval, "warnings": warnings, "cells": counts,
         "candidates": cands,
         "sensitivity": M.sensitivity(d, lod, grid, min_cells, backend),
         "timing": {"compute_seconds": round(time.perf_counter() - t0, 3)},
@@ -369,7 +420,7 @@ def run_project(p: Project, out_dir: str | Path | None = None) -> tuple[dict, di
     """Run every interval of a project. Returns (findings, arrays-by-interval)."""
     t_all = time.perf_counter()
     grid, data = _load_surveys(p)
-    control, check, stable_info = _stable_masks(p, grid)
+    control, check, heldout, stable_info = _stable_masks(p, grid)
 
     dist_grids, asset_info, asset_geoms = None, None, []
     if p.assets:
@@ -383,7 +434,7 @@ def run_project(p: Project, out_dir: str | Path | None = None) -> tuple[dict, di
 
     intervals, arrays = [], {}
     for k, (a, b) in enumerate(p.intervals(), start=1):
-        res, arr = _run_interval(p, k, a, b, grid, data, control, check, dist_grids)
+        res, arr = _run_interval(p, k, a, b, grid, data, control, check, dist_grids, heldout)
         for c in res["candidates"]:
             c["customer_priority"] = _priority(c, p.priority_rules)
             c["review_state"] = "unreviewed"

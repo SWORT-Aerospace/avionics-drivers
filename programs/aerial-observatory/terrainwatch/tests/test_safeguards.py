@@ -305,3 +305,29 @@ def test_real_example_runs_with_provenance_and_plausible_evidence():
     assert iv["uncertainty"]["significance"] == "reported"
     top = iv["candidates"][0]
     assert top["direction"] == "surface_lowering" and top["mean_change_m"] < -5.0   # glacier thinning
+
+
+# ---- evidence roles: calibration, validation, held-out ------------------------
+
+def test_a_declared_holdout_region_is_used_for_no_decision_and_is_reported(tmp_path):
+    pj = build_three_date_project(tmp_path, backend="dod")[0]
+    raw = json.loads(Path(pj).read_text())
+    raw["stable_areas"]["split"]["holdout"] = {"side": "east", "fraction": 0.25}
+    Path(pj).write_text(json.dumps(raw))
+    with_hold, _ = run_project(load_project(pj))
+    raw["stable_areas"]["split"].pop("holdout")
+    Path(pj).write_text(json.dumps(raw))
+    without, _ = run_project(load_project(pj))
+
+    sp, sp0 = with_hold["stable_areas"]["split"], without["stable_areas"]["split"]
+    ho = sp["holdout"]
+    assert ho["held_out_cells"] > 0 and sp0["holdout"] is None
+    # held-out and guard-band cells were removed from both decision roles
+    used = sp["alignment_control_cells"] + sp["independent_checkpoint_cells"]
+    assert used + ho["held_out_cells"] + ho["guard_band_stable_cells"] == with_hold["stable_areas"]["stable_cells"]
+    assert used < sp0["alignment_control_cells"] + sp0["independent_checkpoint_cells"]
+    ev = with_hold["intervals"][0]["held_out_evaluation"]
+    assert ev["cells"] > 0 and 0.0 <= ev["exceedance_rate"] <= 0.15     # stationary synthetic noise
+    assert without["intervals"][0]["held_out_evaluation"] is None
+    roles = with_hold["stable_areas"]["evidence_roles"]
+    assert "ACCEPT OR REJECT" in roles["validation"] and "no held-out" in without["stable_areas"]["evidence_roles"]["held_out"]
