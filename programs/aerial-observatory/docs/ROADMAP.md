@@ -44,6 +44,17 @@ later. The earlier ordering is kept at the end for the record.
   bench pod; (4) hardware in the loop; (5) shadow carriage. Each needs its own
   exit criterion before work starts.
 
+## Phase 1c - Follow-up experiments (met, 2026-12-13)
+- **Delivered:** adaptive-observation protocol version 2 (corroborated return
+  rule, ground-control check), frozen before its evaluation seeds and run
+  once; a no-change test of the point-cloud backend on real public lidar.
+- **Outcome:** both changes did what they were built for; the integrated
+  design still does not beat adaptive observation alone on verified coverage.
+  The no-change test raised 116 false candidates and its held-out check passed
+  (4.28% against 5%).
+- **Still open:** a real repeat point-cloud pair with real change; the
+  false-alarm loss in the adaptive experiment; control points are assumed.
+
 ## Phase 2 - Real point clouds and a timed review
 - **Deliver:** one real multi-date ground point-cloud dataset (a prospect's
   sample or an open dataset) through the `m3c2` backend, reviewed by a person

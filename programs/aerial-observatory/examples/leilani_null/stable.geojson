@@ -1,0 +1,40 @@
+{
+ "type": "FeatureCollection",
+ "name": "whole site, inset 20 m",
+ "swort_crs": "EPSG:32605",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "note": "No change is expected anywhere over two to three days, so the whole site is declared stable."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       298918.69,
+       2152472.21
+      ],
+      [
+       299878.69,
+       2152472.21
+      ],
+      [
+       299878.69,
+       2153432.21
+      ],
+      [
+       298918.69,
+       2153432.21
+      ],
+      [
+       298918.69,
+       2152472.21
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

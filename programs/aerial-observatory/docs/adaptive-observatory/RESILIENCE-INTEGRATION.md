@@ -68,6 +68,11 @@ second, independent position reference (for example a second receiver with
 `EK3_AFFINITY`, or a non-GNSS source), which changes the simulated vehicle
 and therefore needs its own suite definition.
 
+**Follow-up, done on the same day:** that test was flown. A second receiver
+with lane affinity takes the grade to A when the fault reaches one receiver,
+and leaves it at D when the fault reaches both. See
+[`docs/harness/DUAL-RECEIVER.md`](../../../../docs/harness/DUAL-RECEIVER.md).
+
 **Not done:** an evaluation on unseen seeds. The suite's scenarios are fixed,
 without a seed parameter, so there is no held-out set to run without editing
 the suite, and the suite was deliberately not edited. With a null result there

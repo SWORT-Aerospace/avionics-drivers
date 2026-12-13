@@ -65,6 +65,17 @@ GPS-spoofing weakness of an unmitigated autopilot, now measured and
 reproducible. The full report is in
 [`results/standard-v1/arducopter-4.7.3-sitl/`](results/standard-v1/arducopter-4.7.3-sitl/).
 
+### Two follow-up experiments (simulation only)
+
+<p align="center">
+  <img src="docs/figures/dual_receiver.png" alt="Worst displacement per scenario for one receiver, two receivers with the fault on one, and two receivers with the fault on both" width="86%">
+</p>
+
+| Question | Answer | Record |
+|---|---|---|
+| Does a second GPS receiver help? | With EKF lane affinity the grade goes from **D to A** when the fault reaches one receiver, and stays at **D** when it reaches both. A second receiver helps against a faulty receiver, not against a jammer or spoofer that covers the whole aircraft | [`docs/harness/DUAL-RECEIVER.md`](docs/harness/DUAL-RECEIVER.md) |
+| Does an older release grade the same? | ArduCopter 4.6.3 grades **F**, 4 of 14. Spoofing results match 4.7.3 to within a metre. Its worst jamming flight drifted further, but flights vary too much to call the releases different | [`docs/harness/SECOND-BUILD.md`](docs/harness/SECOND-BUILD.md) |
+
 ## The adaptive-observation experiment
 
 A separate, simulation-only study in the observation program. Question: if a
@@ -163,8 +174,12 @@ ships with all eight flights loaded, and you can drag any `srk` record onto
 it to replay your own.
 
 <p align="center">
-  <img src="docs/figures/groundstation.png" alt="SWORT Ground Station" width="88%">
+  <img src="docs/figures/groundstation-replay.gif" alt="Ground Station replay of the slow drift spoof: the true aircraft is walked 121 m from its hold point while the autopilot's estimate stays put" width="88%">
 </p>
+
+That clip is the slow drift spoof (S5) from the committed sample run, replayed
+at 4x: a recording of a software-in-the-loop flight, not a live aircraft. A
+still of the full page is in [`docs/figures/groundstation.png`](docs/figures/groundstation.png).
 
 A hosted copy can go live on GitHub Pages at
 `https://swort-aerospace.github.io/avionics-drivers/`. To turn it on, open

@@ -68,6 +68,29 @@ coverage under a fixed budget. **On the held-out evaluation seeds it did not.**
 Full tables, the replay results and the failed hypotheses are in
 [RESULTS.md](RESULTS.md).
 
+## Second round: two fixes tested (protocol version 2)
+
+Two weaknesses above were turned into changes, frozen as a new protocol before
+any new evaluation seed was run, then evaluated once on fresh seeds.
+
+| Change | What it does | Held-out result (540 synthetic missions) |
+|---|---|---|
+| Corroborated return (I) | return only when the navigation source itself is reported invalid, not on a poor quality score alone | **+3.2** verified tiles over D (interval 2.1 to 4.3); still 1.2 behind C; missions ended early fall from 45 to 14 |
+| Ground-control check (J) | compare four surveyed control tiles with what the instrument measured, and refuse the data if they disagree | wrong tiles **0.4** against 7.9 for C; under a constant height bias, 0 wrong against 93 |
+
+| Mean of 96 tiles | Verified | Accepted but wrong |
+|---|---|---|
+| C. Adaptive observation alone | **78.9** | 7.9 |
+| D. Integrated, eager return | 74.6 | 5.9 |
+| I. Integrated, corroborated return | 77.7 | 5.9 |
+| J. I plus ground-control check | 76.4 | **0.4** |
+
+What did not improve: the integrated design still verifies fewer tiles than
+adaptive observation alone, and the false-alarm case (navigation reported bad
+when it was fine) still costs about 9 tiles. The control check needs surveyed
+ground points, which the simulation assumes exist. Details are in
+[RESULTS.md](RESULTS.md) sections 9 to 13 and [PROTOCOL.md](PROTOCOL.md).
+
 ## See one mission
 
 `adaptobs run` writes a self-contained replay page. The operator view shows
@@ -105,6 +128,7 @@ adaptobs run --family F4 --seed 2000 --config D --out /tmp/adaptobs-demo
 #   open /tmp/adaptobs-demo/console.html
 adaptobs matrix --split evaluation --out /tmp/eval.json            # about 2 minutes
 adaptobs matrix --split evaluation --replay --out /tmp/replay.json # recorded-flight replay
+adaptobs --protocol adaptive-observation-v2 matrix --split evaluation --out /tmp/eval2.json  # second round
 python programs/aerial-observatory/tools/adaptive_summary.py /tmp/eval.json
 python programs/aerial-observatory/tools/plot_adaptive_results.py /tmp/eval.json /tmp/eval.png   # needs matplotlib
 pytest programs/aerial-observatory/adaptiveobs -q

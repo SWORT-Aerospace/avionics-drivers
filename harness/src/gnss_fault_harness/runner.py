@@ -17,7 +17,8 @@ def cell_path(out_dir: Path, arm: str, flight_id: int) -> Path:
 def run_campaign(campaign: Campaign, binary: Path, out_dir: Path, *,
                  defaults: Path | None = None, eeprom: Path | None = None,
                  style: str = "auto", arms: list[str] | None = None,
-                 flights: list[int] | None = None, log=print) -> list[dict]:
+                 flights: list[int] | None = None, log=print,
+                 fault_receivers: str = "first") -> list[dict]:
     """Fly every selected cell. A failed cell is recorded and the campaign continues."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -38,7 +39,7 @@ def run_campaign(campaign: Campaign, binary: Path, out_dir: Path, *,
             sitl.start()
             try:
                 link = Link(sitl.url)
-                summary = fly(link, campaign, arm, flight, path, identity)
+                summary = fly(link, campaign, arm, flight, path, identity, fault_receivers=fault_receivers)
             except Exception as exc:  # noqa: BLE001 - recorded per cell
                 summary = {"error": f"{type(exc).__name__}: {exc}"}
             finally:

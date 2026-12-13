@@ -44,7 +44,8 @@ hypothesis was not supported. See
 
 ## What does not exist
 
-A run on a customer's data or on a real point-cloud pair; three real dates of
+A run on a customer's data or on a real repeat point-cloud pair (the one real
+point-cloud run is a no-change test within a single campaign); three real dates of
 one site; any comparison with surveyed reference points; a timed human review;
 point-cloud co-registration; a customer, a conversation with one, or a price
 anyone has agreed to.

@@ -1,0 +1,65 @@
+{
+  "schema": "swort.terrain_project/1",
+  "project_id": "LEILANI-2019-NULL",
+  "title": "Leilani Estates area, Hawaii: one 2019 lidar campaign split by flight day (real point clouds, no change expected)",
+  "data_status": "real",
+  "crs": "EPSG:32605",
+  "vertical_reference": "as delivered in the USGS collection; the vertical reference was not read from collection metadata and is not verified here. Both inputs come from one collection, so it is common to both",
+  "units": "m",
+  "surveys": [
+    {
+      "id": "day_a",
+      "kind": "pointcloud",
+      "path": "../../data/leilani/day_a.laz",
+      "acquisition_date": "2019-07-19",
+      "source": "U.S. Geological Survey 3D Elevation Program, collection HI_Volcano_B1_2019, public bucket usgs-lidar-public (Entwine index); ground class only; reprojected from EPSG:3857 to EPSG:32605 by tools/fetch_usgs_ept.py",
+      "license": "U.S. Government work, public domain",
+      "crs": "EPSG:32605",
+      "vertical_reference": "as delivered in the USGS collection; the vertical reference was not read from collection metadata and is not verified here. Both inputs come from one collection, so it is common to both",
+      "units": "m",
+      "notes": "Points timestamped 2019-07-19."
+    },
+    {
+      "id": "day_b",
+      "kind": "pointcloud",
+      "path": "../../data/leilani/day_b.laz",
+      "acquisition_date": "2019-07-21",
+      "source": "U.S. Geological Survey 3D Elevation Program, collection HI_Volcano_B1_2019, public bucket usgs-lidar-public (Entwine index); ground class only; reprojected from EPSG:3857 to EPSG:32605 by tools/fetch_usgs_ept.py",
+      "license": "U.S. Government work, public domain",
+      "crs": "EPSG:32605",
+      "vertical_reference": "as delivered in the USGS collection; the vertical reference was not read from collection metadata and is not verified here. Both inputs come from one collection, so it is common to both",
+      "units": "m",
+      "notes": "Points timestamped 2019-07-21 and 2019-07-22."
+    }
+  ],
+  "stable_areas": {
+    "mode": "polygons",
+    "status": "declared: whole site",
+    "paths": [
+      "stable.geojson"
+    ],
+    "split": {
+      "method": "checkerboard",
+      "block_m": 100,
+      "holdout": {
+        "side": "east",
+        "fraction": 0.25,
+        "guard_m": 50
+      }
+    }
+  },
+  "alignment": {
+    "method": "vertical_offset"
+  },
+  "comparison": {
+    "backend": "m3c2",
+    "core_spacing_m": 2.0,
+    "cyl_radius_m": 1.0,
+    "normal_radii_m": [
+      2.0,
+      4.0
+    ],
+    "max_distance_m": 5.0,
+    "min_cells": 4
+  }
+}

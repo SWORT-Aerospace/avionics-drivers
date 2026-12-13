@@ -40,6 +40,8 @@ HYPOTHESES = {
     "high_noise": "the surface fit is noisy; a passing instrument disturbance or rough ground may explain it",
     "inconsistent_repeats": "two passes that each look acceptable disagree with each other",
     "failed_onboard_checks": "the tile failed the onboard checks (no hypothesis formed in this mode)",
+    "control_check_failed": "a control tile of surveyed elevation, measured close in time to this tile, "
+                            "disagreed with its survey value; a calibration or position offset may explain it",
 }
 
 
@@ -54,7 +56,7 @@ class TileEntry:
 
 class Planner:
     def __init__(self, site: Site, protocol: dict, mode: str, nav_accept: bool, reserve_m: float,
-                 nav_slope_aware: bool = False):
+                 nav_slope_aware: bool = False, control: dict | None = None):
         assert mode in ("fixed", "naive", "recov")
         self.site, self.p, self.mode, self.nav_accept, self.reserve_m = site, protocol, mode, nav_accept, reserve_m
         self.nav_slope_aware = nav_slope_aware
@@ -63,6 +65,10 @@ class Planner:
         self.book = {(l, i): TileEntry() for l in range(site.lines) for i in range(site.tiles)}
         self._n = 0
         self._recent_noise: list[float] = []
+        # Ground control: tiles whose elevation was surveyed independently. Operational
+        # knowledge supplied before the flight, not simulator truth about the measurement.
+        self.control = control or {}
+        self.control_checks: list[dict] = []
 
     # ---- evidence in ------------------------------------------------------
     def ingest(self, oq: ObservationQuality, rec: MeasurementRecord, nav: NavigationQuality | None,
@@ -74,6 +80,14 @@ class Planner:
             nav_why = "meets the navigation requirement" if nav_ok else "; ".join(why)
         self.book[tuple(oq.tile)].obs.append({"oq": oq, "rec": rec, "nav_ok": nav_ok, "nav_why": nav_why,
                                               "health_ok": health.usable})
+        tile = tuple(oq.tile)
+        if tile in self.control and rec.value is not None and self._basic_fail(self.book[tile].obs[-1]) is None:
+            c = self.control[tile]
+            res = rec.value - c["elevation_m"]
+            lim = self.p["control"]["max_abs_residual_m"]
+            self.control_checks.append({"t": oq.t_s, "tile": list(tile), "residual_m": round(res, 4),
+                                        "limit_m": lim, "ok": abs(res) <= lim,
+                                        "observation_id": oq.observation_id, "_new": True})
         if oq.noise_estimate_m is not None and oq.return_fraction >= self.acc["min_return_fraction"]:
             self._recent_noise = (self._recent_noise + [oq.noise_estimate_m])[-5:]
 
@@ -88,7 +102,22 @@ class Planner:
         return s[len(s) // 2] <= self.acc["max_noise_est_m"]
 
     # ---- judging what was collected ----------------------------------------
+    def _control_fail(self, t: float) -> bool:
+        """Did the control check on either side of time t fail? No check on a side counts as no evidence."""
+        before = [c for c in self.control_checks if c["t"] <= t]
+        after = [c for c in self.control_checks if c["t"] > t]
+        return bool((before and not before[-1]["ok"]) or (after and not after[0]["ok"]))
+
+    def control_ok_now(self) -> bool:
+        return not self.control_checks or self.control_checks[-1]["ok"]
+
     def _fails(self, o: dict) -> str | None:
+        basic = self._basic_fail(o)
+        if basic is None and self.control and self._control_fail(o["oq"].t_s):
+            return "control_check_failed"
+        return basic
+
+    def _basic_fail(self, o: dict) -> str | None:
         oq = o["oq"]
         if not o["health_ok"]:
             return "instrument_fault_at_acquisition"
@@ -136,6 +165,9 @@ class Planner:
         if self.mode == "naive":
             return "repeat_segment", "failed_onboard_checks", True, self.priors["failed_onboard_checks"]
         ready = ctx["health_ok"] and (ctx["nav_ok"] or not self.nav_accept)
+        if hyp == "control_check_failed":
+            # A repeat is only worth flying once a later control check has passed.
+            return "repeat_segment", hyp, ready and self.control_ok_now(), self.priors[hyp]
         if hyp == "low_return":
             if e.alt_tried:
                 e.gave_up = "low return on both supported geometries: persistent obstruction suspected"

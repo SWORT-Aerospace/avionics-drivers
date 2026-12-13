@@ -67,6 +67,32 @@ that the elevations are accurate.
 - **Nothing else.** No elevation, date or outline was altered or invented, and
   no third acquisition was manufactured.
 
+## The real point-cloud no-change test: Leilani Estates area, Hawaii, 2019
+
+| Item | Value |
+|---|---|
+| Source | U.S. Geological Survey 3D Elevation Program, collection `HI_Volcano_B1_2019` |
+| Access | public bucket `usgs-lidar-public` (Entwine point tiles), no account needed |
+| Licence | U.S. Government work, public domain |
+| Status | real |
+| Extent | 1 km square, UTM zone 5N (EPSG:32605), reprojected from EPSG:3857 by the fetch tool |
+| Points kept | ground class only, 29,119,310 |
+| In Git | no. The clouds are about 29 million points and stay out of the repository |
+
+Fetch and prepare (about 1 GB of downloads):
+
+```bash
+cd programs/aerial-observatory
+python tools/fetch_usgs_ept.py --collection HI_Volcano_B1_2019 \
+    --lon -154.9110 --lat 19.4610 --half-size-m 500 --utm-epsg 32605 \
+    --classes 2 --out data/leilani/2019_ground.laz
+python tools/prepare_leilani_null_test.py
+terrain run examples/leilani_null/project.json --out data/runs/leilani_null
+```
+
+The two "surveys" are one campaign split by GPS timestamp into flight days.
+They are not a repeat survey. See VALIDATION.md section 6.
+
 ## Synthetic data
 
 `terrain demo-synthetic` and the acceptance matrix generate their inputs on the
@@ -81,6 +107,12 @@ status. Synthetic results are not survey results.
 | A real multi-date point-cloud pair (AHK rock glacier, Winiwarter et al. 2021, doi:10.11588/data/XHYB10, CC BY 4.0) | To run the M3C2 backend on real clouds | Not obtained. heiDATA and Zenodo are blocked by this environment's network policy, and attaching the `3dgeo-heidelberg/py4dgeo-test-data` repository was declined by the session's permission checks. No workaround was attempted |
 | A third real acquisition of the Longyearbyen site | To run the three-date history on real data | Not available in the pinned source. None was manufactured |
 | A real erosion or deposition site near real infrastructure | To match the pilot's change category | Not found in a reachable, clearly licensed form |
+
+Also sought on 2026-12-13 and not obtained:
+
+- A real repeat lidar pair over the same ground. `HI_Hawaii_Island_2017` was
+  tried against `HI_Volcano_B1_2019` at Leilani Estates and at the Kilauea
+  summit. The 2017 collection returned no points in either box.
 
 ## Third-party software
 

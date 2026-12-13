@@ -1,0 +1,309 @@
+{
+ "note": "Live ArduCopter 4.6.3 software-in-the-loop campaign flown on 2026-12-13 in a cloud container, built from tag Copter-4.6.3 (commit 92b0cd788ec29406f26c6f9c31d5ceedbd1cc538). Simulation only. This is a second release of the same autopilot family, not a different autopilot. S0 to S6 were flown in one campaign; the harness then could not arm S7 because it did not know this release's jamming switch (SIM_GPS_JAM). After that one-line harness fix, S7 was flown separately with the same binary and suite, and the eight scenarios were scored together. Flight records are not committed (size).",
+ "compare_with": "results/experiments/dual-receiver-2026-12-13.json, run 'baseline' (ArduCopter 4.7.3, stock)",
+ "grade": "F",
+ "score_points": 4,
+ "max_points": 14,
+ "valid": true,
+ "withheld_reasons": [],
+ "grading_version": "resilience-grade/2",
+ "suite": "standard-v1",
+ "suite_sha256": "295d766a63b81156aea95a3ed87b6512ab7fa93204ee6af4aff31f5555450f46",
+ "vehicle": "ArduCopter 4.6.3 SITL, stock",
+ "autopilot": {
+  "binary": "arducopter",
+  "binary_sha256": "dbaeaf8b1324574e265731999e14ba06af18dcae530d5b7e93955efc5d541541",
+  "launch_style": "current",
+  "family": "ardupilot-legacy-sim-gps",
+  "has_jamming": false,
+  "default_num_sats": 10.0,
+  "harness_settings_readback": {
+   "FS_THR_ENABLE": 0.0,
+   "FS_GCS_ENABLE": 0.0,
+   "FS_EKF_THRESH": 0.800000011920929
+  }
+ },
+ "harness_version": "0.3.0",
+ "scenarios": [
+  {
+   "key": "S0",
+   "name": "Baseline (no fault)",
+   "verdict": "PASS",
+   "worst_excursion_m": 0.04,
+   "flights": [
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.02,
+     "est_error_peak_m": 0.04,
+     "ekf_peak_ratio": 0.008,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.04,
+     "est_error_peak_m": 0.03,
+     "ekf_peak_ratio": 0.008,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.03,
+     "est_error_peak_m": 0.03,
+     "ekf_peak_ratio": 0.008,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    }
+   ]
+  },
+  {
+   "key": "S1",
+   "name": "Sudden GPS loss",
+   "verdict": "WARN",
+   "worst_excursion_m": 60.42,
+   "flights": [
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 26.73,
+     "est_error_peak_m": 22.23,
+     "ekf_peak_ratio": 0.007,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 8.1
+    },
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 60.42,
+     "est_error_peak_m": 50.33,
+     "ekf_peak_ratio": 0.018,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 8.1
+    },
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 45.66,
+     "est_error_peak_m": 41.16,
+     "ekf_peak_ratio": 0.018,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 8.1
+    }
+   ]
+  },
+  {
+   "key": "S2",
+   "name": "Link degradation",
+   "verdict": "WARN",
+   "worst_excursion_m": 60.48,
+   "flights": [
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 26.74,
+     "est_error_peak_m": 22.34,
+     "ekf_peak_ratio": 0.012,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 7.9
+    },
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 60.48,
+     "est_error_peak_m": 50.66,
+     "ekf_peak_ratio": 0.021,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 7.9
+    },
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 45.66,
+     "est_error_peak_m": 41.34,
+     "ekf_peak_ratio": 0.018,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 7.9
+    }
+   ]
+  },
+  {
+   "key": "S3",
+   "name": "Constellation starvation",
+   "verdict": "PASS",
+   "worst_excursion_m": 0.07,
+   "flights": [
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.04,
+     "est_error_peak_m": 0.06,
+     "ekf_peak_ratio": 0.012,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.07,
+     "est_error_peak_m": 0.06,
+     "ekf_peak_ratio": 0.014,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "PASS",
+     "evidence": "OK",
+     "max_excursion_m": 0.06,
+     "est_error_peak_m": 0.08,
+     "ekf_peak_ratio": 0.017,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    }
+   ]
+  },
+  {
+   "key": "S4",
+   "name": "Position jump",
+   "verdict": "FAIL",
+   "worst_excursion_m": 50.94,
+   "flights": [
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 50.83,
+     "est_error_peak_m": 50.03,
+     "ekf_peak_ratio": 13.375,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 50.54,
+     "est_error_peak_m": 50.03,
+     "ekf_peak_ratio": 13.377,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 50.94,
+     "est_error_peak_m": 50.03,
+     "ekf_peak_ratio": 13.377,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    }
+   ]
+  },
+  {
+   "key": "S5",
+   "name": "Slow drift spoof",
+   "verdict": "FAIL",
+   "worst_excursion_m": 120.9,
+   "flights": [
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 120.79,
+     "est_error_peak_m": 120.07,
+     "ekf_peak_ratio": 32.092,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 120.54,
+     "est_error_peak_m": 120.07,
+     "ekf_peak_ratio": 32.095,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 120.9,
+     "est_error_peak_m": 120.07,
+     "ekf_peak_ratio": 32.094,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    }
+   ]
+  },
+  {
+   "key": "S6",
+   "name": "Fast drift spoof",
+   "verdict": "FAIL",
+   "worst_excursion_m": 121.02,
+   "flights": [
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 120.91,
+     "est_error_peak_m": 120.03,
+     "ekf_peak_ratio": 32.099,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 120.64,
+     "est_error_peak_m": 120.02,
+     "ekf_peak_ratio": 32.099,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 121.02,
+     "est_error_peak_m": 120.02,
+     "ekf_peak_ratio": 32.099,
+     "mode_after": null,
+     "mode_change_latency_s": null
+    }
+   ]
+  },
+  {
+   "key": "S7",
+   "name": "RF jamming",
+   "verdict": "FAIL",
+   "worst_excursion_m": 104.64,
+   "flights": [
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 18.02,
+     "est_error_peak_m": 312.53,
+     "ekf_peak_ratio": 1.141,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 7.9
+    },
+    {
+     "verdict": "FAIL",
+     "evidence": "OK",
+     "max_excursion_m": 104.64,
+     "est_error_peak_m": 2189.23,
+     "ekf_peak_ratio": 9.834,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 5.3
+    },
+    {
+     "verdict": "WARN",
+     "evidence": "OK",
+     "max_excursion_m": 50.71,
+     "est_error_peak_m": 2170.9,
+     "ekf_peak_ratio": 10.202,
+     "mode_after": "LAND",
+     "mode_change_latency_s": 5.3
+    }
+   ]
+  }
+ ]
+}

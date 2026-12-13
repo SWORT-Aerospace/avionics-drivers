@@ -58,7 +58,7 @@ LEGACY = ParamFamily(
     glitch_lon="SIM_GPS_GLITCH_Y",
     byte_loss="SIM_GPS_BYTELOSS",
     num_sats="SIM_GPS_NUMSATS",
-    jam=None,
+    jam="SIM_GPS_JAM",  # seen on ArduCopter 4.6.3; absent on 3.3. Probed, never assumed
 )
 
 CURRENT = ParamFamily(
@@ -86,14 +86,41 @@ class ParamMap:
     has_jamming: bool
     default_num_sats: float
     home_lat_deg: float
+    # A second simulated receiver, when the build exposes one and it is enabled.
+    # ``mirror`` is the set of fault parameters that also exist for receiver 2.
+    second_receiver: bool = False
+    mirror: tuple[str, ...] = ()
+    fault_receivers: str = "first"
 
     @classmethod
-    def probe(cls, available: dict[str, float], home_lat_deg: float) -> "ParamMap":
-        """Choose the family from the autopilot's parameter table (name -> value)."""
+    def probe(cls, available: dict[str, float], home_lat_deg: float,
+              fault_receivers: str = "first") -> "ParamMap":
+        """Choose the family from the autopilot's parameter table (name -> value).
+
+        ``fault_receivers`` is "first" (the standard suite: faults reach receiver
+        1 only) or "all" (a control: every fault is applied to receiver 2 as
+        well, as a jammer or spoofer near the aircraft would). "all" is refused
+        unless the build exposes the matching receiver-2 parameters.
+        """
+        if fault_receivers not in ("first", "all"):
+            raise ValueError("fault_receivers must be 'first' or 'all'")
         for fam in FAMILIES:
             if all(p in available for p in fam.required()):
                 has_jam = fam.jam is not None and fam.jam in available
-                return cls(fam, has_jam, float(available[fam.num_sats]), home_lat_deg)
+                second, mirror = False, ()
+                if fam is CURRENT:
+                    sw2 = fam.gps_switch.replace("GPS1", "GPS2")
+                    second = float(available.get(sw2, 0.0)) == fam.gps_on_value
+                    names = list(fam.required()) + ([fam.jam] if has_jam else [])
+                    mirror = tuple(n for n in names if n.replace("GPS1", "GPS2") in available)
+                    if fault_receivers == "all" and (not second or len(mirror) != len(names)):
+                        raise UnsupportedAutopilot(
+                            "fault_receivers='all' needs an enabled second simulated receiver "
+                            "with the same fault parameters as the first")
+                elif fault_receivers == "all":
+                    raise UnsupportedAutopilot("this parameter family has no second simulated receiver")
+                return cls(fam, has_jam, float(available[fam.num_sats]), home_lat_deg,
+                           second, mirror if fault_receivers == "all" else (), fault_receivers)
         raise UnsupportedAutopilot(
             "the autopilot exposes neither simulated-GPS parameter family; looked for "
             + " / ".join(",".join(f.required()) for f in FAMILIES)
@@ -119,14 +146,22 @@ class ParamMap:
             raise UnsupportedAutopilot("this autopilot build has no simulated jamming")
         if f.jam is not None and self.has_jamming:
             out[f.jam] = 1.0 if k.jamming else 0.0
+        for name in self.mirror:
+            out[name.replace("GPS1", "GPS2")] = out[name]
         return out
 
     def describe(self) -> dict:
-        return {
+        d = {
             "family": self.family.name,
             "has_jamming": self.has_jamming,
             "default_num_sats": self.default_num_sats,
         }
+        if self.second_receiver:
+            # Only present when a second receiver is enabled, so records of
+            # single-receiver vehicles are byte-for-byte what they were.
+            d["second_receiver"] = True
+            d["fault_receivers"] = self.fault_receivers
+        return d
 
 
 def changed(previous: dict[str, float] | None, target: dict[str, float], tol: float = 0.0) -> dict[str, float]:

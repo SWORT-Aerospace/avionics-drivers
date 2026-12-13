@@ -18,7 +18,7 @@ def _seeds(protocol: dict, split: str, n: int | None) -> list[int]:
 
 def cmd_protocol(a) -> int:
     from .evalharness.experiment import load_protocol
-    p = load_protocol()
+    p = load_protocol(a.protocol)
     print(f"{p['id']}  sha256 {p['_sha256']}\n{p['status']}")
     return 0
 
@@ -26,7 +26,7 @@ def cmd_protocol(a) -> int:
 def cmd_run(a) -> int:
     from .evalharness.experiment import load_protocol, run_one
     from . import console
-    p = load_protocol()
+    p = load_protocol(a.protocol)
     r = run_one(p, a.family, a.seed, a.config, keep_log=True)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -47,7 +47,7 @@ def cmd_run(a) -> int:
 
 def cmd_matrix(a) -> int:
     from .evalharness.experiment import load_protocol, run_matrix
-    p = load_protocol()
+    p = load_protocol(a.protocol)
     fams = p["replay_families"] if a.replay else p["families"]
     res = run_matrix(p, a.family or fams, _seeds(p, a.split, a.n), a.config or p["configs"])
     res["split"], res["kind"] = a.split, "replay" if a.replay else "synthetic"
@@ -71,6 +71,8 @@ def cmd_matrix(a) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="adaptobs", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    ap.add_argument("--protocol", default="adaptive-observation-v1",
+                    help="protocol file name without .json (adaptive-observation-v1 or adaptive-observation-v2)")
     sub.add_parser("protocol", help="print the frozen protocol id and hash").set_defaults(fn=cmd_protocol)
     sp = sub.add_parser("run", help="run one mission and write its log, truth file and console page")
     sp.add_argument("--family", default="F4")

@@ -70,8 +70,14 @@ def _table(fam):
 def test_probe_picks_family_from_available_names():
     cur = ParamMap.probe(_table(CURRENT), home_lat_deg=-35.36)
     assert cur.family is CURRENT and cur.has_jamming
-    leg = ParamMap.probe(_table(LEGACY), home_lat_deg=-35.36)
+    old = _table(LEGACY)
+    old.pop("SIM_GPS_JAM", None)  # ArduCopter 3.3 has no simulated jamming
+    leg = ParamMap.probe(old, home_lat_deg=-35.36)
     assert leg.family is LEGACY and not leg.has_jamming and not leg.supports("jamming")
+    # ArduCopter 4.6 keeps the old names but does have a jamming switch.
+    mid = ParamMap.probe({**old, "SIM_GPS_JAM": 0.0}, home_lat_deg=-35.36)
+    assert mid.family is LEGACY and mid.has_jamming
+    assert mid.to_params(Knobs(jamming=True))["SIM_GPS_JAM"] == 1.0
     with pytest.raises(UnsupportedAutopilot):
         ParamMap.probe({"SIM_GPS1_ENABLE": 1.0}, 0.0)
 
@@ -93,7 +99,9 @@ def test_current_family_param_values():
 
 
 def test_legacy_family_inverts_the_gps_switch_and_has_no_jamming():
-    pm = ParamMap.probe(_table(LEGACY), home_lat_deg=0.0)
+    old = _table(LEGACY)
+    old.pop("SIM_GPS_JAM", None)
+    pm = ParamMap.probe(old, home_lat_deg=0.0)
     assert pm.to_params(Knobs(gps_enabled=False))["SIM_GPS_DISABLE"] == 1.0
     assert pm.to_params(NOMINAL)["SIM_GPS_DISABLE"] == 0.0
     with pytest.raises(UnsupportedAutopilot):
@@ -110,3 +118,35 @@ def test_changed_sends_only_differences():
     assert changed(None, a) == a
     assert changed(a, {"X": 1.0, "Y": 3.0}) == {"Y": 3.0}
     assert changed(a, dict(a)) == {}
+
+
+def _table_two_receivers(enabled: float) -> dict[str, float]:
+    t = _table(CURRENT)
+    t.update({n.replace("GPS1", "GPS2"): 0.0 for n in t if "GPS1" in n})
+    t["SIM_GPS2_ENABLE"] = enabled
+    return t
+
+
+def test_single_receiver_description_is_unchanged_and_faults_do_not_touch_receiver_two():
+    pm = ParamMap.probe(_table_two_receivers(0.0), home_lat_deg=0.0)
+    assert set(pm.describe()) == {"family", "has_jamming", "default_num_sats"}
+    assert not any("GPS2" in k for k in pm.to_params(Knobs(gps_enabled=False)))
+
+
+def test_second_receiver_is_recorded_and_left_clean_by_the_standard_suite():
+    pm = ParamMap.probe(_table_two_receivers(1.0), home_lat_deg=0.0)
+    assert pm.describe()["second_receiver"] is True and pm.describe()["fault_receivers"] == "first"
+    assert not any("GPS2" in k for k in pm.to_params(Knobs(offset_n_m=50.0)))
+
+
+def test_fault_receivers_all_mirrors_every_fault_parameter_and_is_refused_without_a_second_receiver():
+    pm = ParamMap.probe(_table_two_receivers(1.0), home_lat_deg=0.0, fault_receivers="all")
+    out = pm.to_params(Knobs(gps_enabled=False, offset_n_m=50.0))
+    for k, v in list(out.items()):
+        if "GPS1" in k:
+            assert out[k.replace("GPS1", "GPS2")] == v
+    assert out["SIM_GPS2_ENABLE"] == 0.0
+    with pytest.raises(UnsupportedAutopilot):
+        ParamMap.probe(_table_two_receivers(0.0), home_lat_deg=0.0, fault_receivers="all")
+    with pytest.raises(UnsupportedAutopilot):
+        ParamMap.probe(_table(LEGACY), home_lat_deg=0.0, fault_receivers="all")

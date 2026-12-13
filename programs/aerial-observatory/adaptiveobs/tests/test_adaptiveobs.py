@@ -249,3 +249,41 @@ def test_console_page_keeps_truth_out_of_the_operator_payload():
     op = html.split("const OP = ", 1)[1].split(";\nconst EV", 1)[0]
     assert "meets_requirement" not in op and "meets_requirement" in html
     assert chr(0x2014) not in html and chr(0x2013) not in html
+
+
+# ---- protocol version 2 -------------------------------------------------------
+P2 = X.load_protocol("adaptive-observation-v2")
+
+
+def test_protocol_v2_is_the_frozen_one_and_keeps_v1_evaluation_seeds_out():
+    assert P2["_sha256"] == (PKG / "protocols" / "adaptive-observation-v2.sha256").read_text().split()[0]
+    lo, hi = P2["seeds"]["evaluation"]
+    v1lo, v1hi = P["seeds"]["evaluation"]
+    assert hi < v1lo or lo > v1hi
+    assert P2["control"]["max_abs_residual_m"] == P2["requirement"]["max_abs_bias_m"]
+
+
+def test_ground_control_check_stops_a_constant_bias_from_being_accepted():
+    # Development seed 1000 in F8 is the constant range bias variant: clean fits, wrong elevations.
+    c = X.run_one(P2, "F8", 1000, "C")["metrics"]
+    j = X.run_one(P2, "F8", 1000, "J", keep_log=True)
+    assert c["incorrectly_accepted_tiles"] > 80
+    assert j["metrics"]["incorrectly_accepted_tiles"] == 0
+    checks = [e for e in j["result"]["log"] if e["kind"] == "control_check"]
+    assert checks and not any(e["ok"] for e in checks)
+    assert all("_new" not in e for e in checks)
+
+
+def test_control_values_reach_only_configurations_that_declare_them():
+    k = X.run_one(P2, "F1", 1000, "C", keep_log=True)
+    assert not [e for e in k["result"]["log"] if e["kind"] == "control_check"]
+
+
+def test_corroborated_rule_does_not_return_on_an_accuracy_alarm_alone():
+    from adaptiveobs import navquality as NQ
+    alarm = NQ.from_report(10.0, {"age_s": 0.2, "h_sigma_m": 40.0, "ekf_pos_horiz_variance": None,
+                                  "fix_type": 3, "num_sv": 12}, "test", "simulation")
+    lost = NQ.from_report(10.0, {"age_s": 0.2, "h_sigma_m": 40.0, "ekf_pos_horiz_variance": None,
+                                 "fix_type": 1, "num_sv": 3}, "test", "simulation")
+    assert NQ.severe(alarm, P2["nav_requirement"]) and not NQ.source_invalid(alarm)
+    assert NQ.source_invalid(lost) and NQ.source_invalid(None)
