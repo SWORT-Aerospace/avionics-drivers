@@ -82,7 +82,7 @@ class SitlProcess:
     proc: subprocess.Popen | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
-        self.binary = Path(self.binary)
+        self.binary = Path(self.binary).resolve()
         # SITL runs with the work directory as its cwd, so every path handed to it
         # must be absolute: a relative --out made the defaults file unfindable.
         self.workdir = Path(self.workdir).resolve()
