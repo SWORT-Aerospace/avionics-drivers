@@ -1,5 +1,31 @@
 # Changelog
 
+## Follow-up experiments (2026-12-13)
+
+Simulation, replay and public data only. No flight, no hardware.
+
+- **Resilience kit, dual receiver:** a second simulated receiver with
+  `EK3_AFFINITY 1` takes stock ArduCopter 4.7.3 from grade D (5 of 14) to A
+  (14 of 14) when faults reach one receiver. With the new
+  `--fault-receivers all` control, where every fault reaches both receivers,
+  the grade stays at D. See `docs/harness/DUAL-RECEIVER.md`.
+- **Resilience kit, second build:** ArduCopter 4.6.3 grades F (4 of 14). Same
+  spoofing failures; worse worst-case jamming drift, within flight-to-flight
+  spread. See `docs/harness/SECOND-BUILD.md`.
+- **Harness fixes:** a relative `--sitl` path now works; the older parameter
+  family uses the jamming switch when the autopilot has one.
+- **Adaptive observation, protocol version 2** (frozen before its evaluation
+  seeds): a corroborated return rule recovers most of the coverage the eager
+  rule lost (+3.2 of 96 tiles), and a ground-control check cuts wrongly
+  accepted tiles under a constant height bias from 93 to 0 of 96. The
+  integrated design still does not beat adaptive observation alone on
+  verified coverage. See `RESULTS.md` sections 9 to 13.
+- **Terrain Watch on real point clouds:** first run of the `m3c2` backend on
+  real lidar (USGS 3DEP, public domain), as a no-change test. It raised 116
+  false candidates; 4.28% of held-out stable cells exceeded a limit built for
+  5%. No detection rate can be taken from a no-change test.
+- **Ground Station:** animated replay clip in the README.
+
 ## Observation program: adaptive-observation demonstrator (2026-12-13)
 
 Simulation and replay only. No flight, no hardware.
