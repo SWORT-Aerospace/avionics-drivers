@@ -75,6 +75,7 @@ evidence about ArduPilot or about any detector.
 | **The suite flown against a real ArduCopter 4.7.3 SITL** gives grade D, with the documented spoof-failure pattern | Three sites, built-from-source binary | [`results/standard-v1/arducopter-4.7.3-sitl/`](../results/standard-v1/arducopter-4.7.3-sitl/) |
 | A two-receiver vehicle is recorded as such, the standard suite leaves receiver 2 untouched, and `--fault-receivers all` mirrors every fault parameter or is refused | Direct | `test_faults_params.py` (three tests) |
 | **A second receiver with EKF lane affinity** takes ArduCopter 4.7.3 SITL from D to A when faults reach one receiver, and leaves it at D when they reach both | Five live SITL campaigns, parameters only | [`docs/harness/DUAL-RECEIVER.md`](harness/DUAL-RECEIVER.md), [`results/experiments/`](../results/experiments/) |
+| A grade earned with faults on one of two receivers carries a scope note; one receiver, or faults on both, carries none | Direct | `test_scope_notes.py` (three tests) |
 | **A second release, ArduCopter 4.6.3 SITL**, grades F (4 of 14): same spoofing failures as 4.7.3, worse worst-case jamming drift. The older parameter family now supports jamming when the autopilot has the switch | One live SITL campaign plus S7 flown after a harness fix; two tests | [`docs/harness/SECOND-BUILD.md`](harness/SECOND-BUILD.md), `test_faults_params.py` |
 
 The committed sample run is real: a from-source ArduCopter 4.7.3 SITL binary,

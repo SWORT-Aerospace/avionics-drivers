@@ -80,6 +80,8 @@ def _grade_and_report(records: Path, vehicle: str, html_out: Path | None, figure
         print("  grade withheld; the run is not dependable for the following reasons:")
         for r in card.withheld_reasons:
             print(f"    - {r}")
+    for n in card.scope_notes:
+        print(f"  scope: {n}")
     if card.headline_excursion_m is not None:
         print(f"  worst-case excursion under attack: {card.headline_excursion_m:.1f} m\n")
     print(f"  {'#':3s}{'scenario':28s}{'result':8s}{'excursion':12s}recovery")

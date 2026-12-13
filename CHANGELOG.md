@@ -12,6 +12,9 @@ Simulation, replay and public data only. No flight, no hardware.
 - **Resilience kit, second build:** ArduCopter 4.6.3 grades F (4 of 14). Same
   spoofing failures; worse worst-case jamming drift, within flight-to-flight
   spread. See `docs/harness/SECOND-BUILD.md`.
+- **Scope note on grades:** a grade earned with faults on one of two
+  receivers now says so in `srk`, the HTML report and the scorecard
+  (`scope_notes`). The letter and the grading version are unchanged.
 - **Harness fixes:** a relative `--sitl` path now works; the older parameter
   family uses the jamming switch when the autopilot has one.
 - **Adaptive observation, protocol version 2** (frozen before its evaluation

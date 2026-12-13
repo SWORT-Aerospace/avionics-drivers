@@ -7,6 +7,10 @@
 
 ## The short answer
 
+<p align="center">
+  <img src="../figures/dual_receiver.png" alt="Worst displacement per scenario for one receiver, two receivers with the fault on one, and two receivers with the fault on both" width="92%">
+</p>
+
 | Vehicle configuration | Fault reaches | Grade | Points |
 |---|---|---|---|
 | Stock, one receiver | receiver 1 | D | 5 of 14 |
@@ -115,11 +119,18 @@ have been graded A with no warning. Now:
 - The two runs flown before this change (rows 2 and 3) do not carry those
   header fields; the summary file marks that.
 
-**Open issue, not fixed here:** the grade itself does not yet account for this.
-A scorecard for a two-receiver vehicle under the standard suite should say
-"faults reached one of two receivers" beside the grade, or be withheld until
-the both-receivers control has been flown. That is a grading-version change
-and deserves its own review.
+**The scorecard now says so.** A scorecard for a two-receiver vehicle flown
+under the standard suite carries a scope note beside the grade: "faults
+reached receiver 1 of 2: this grade covers a faulty receiver, not interference
+that reaches both receivers". The note is printed by `srk`, shown in the HTML
+report and stored in the scorecard as `scope_notes`. It never changes the
+letter, so the grading version is unchanged. Three tests cover it. The grade A
+run above was flown before its records carried the receiver fields, so its
+stored scorecard has no note; a new run of the same command does.
+
+Still open: whether such a grade should be withheld until the both-receivers
+control has been flown. That would be a grading-version change and deserves
+its own review.
 
 ## Reproduce
 

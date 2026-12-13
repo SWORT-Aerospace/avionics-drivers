@@ -78,6 +78,9 @@ def render(card: Scorecard, *, figures: dict[str, Path] | None = None) -> str:
             'Re-run with a stable vehicle before reading them.</div>')
     else:
         status_banner = ""
+    if card.scope_notes:
+        status_banner += ('<div class="invalid"><b>What this grade covers.</b><ul>'
+                          + "".join(f"<li>{e(n)}</li>" for n in card.scope_notes) + "</ul></div>")
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

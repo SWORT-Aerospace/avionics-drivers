@@ -68,6 +68,9 @@ class Scorecard:
     autopilot: dict
     scenarios: list[ScenarioResult]
     harness_version: str = field(default=__version__)
+    # What the grade does not cover. A note never changes the grade; it stops a
+    # reader from taking the grade further than the campaign went.
+    scope_notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -180,6 +183,16 @@ def _gate(flights: list[Flight], by_scenario: dict[str, list[tuple[Flight, Vehic
     return reasons
 
 
+def scope_notes_for(autopilot: dict) -> list[str]:
+    """Limits on what a grade covers, read from the recorded autopilot identity."""
+    notes = []
+    if autopilot.get("second_receiver") and autopilot.get("fault_receivers", "first") != "all":
+        notes.append(
+            "faults reached receiver 1 of 2: this grade covers a faulty receiver, not "
+            "interference that reaches both receivers; fly --fault-receivers all for that")
+    return notes
+
+
 def build_scorecard(flights: list[Flight], *, vehicle: str, autopilot: dict,
                     require_replicates: int | None = None) -> Scorecard:
     """Score every recorded flight and assemble the grade, or withhold it."""
@@ -219,4 +232,5 @@ def build_scorecard(flights: list[Flight], *, vehicle: str, autopilot: dict,
         grade=grade, grading_version=GRADING_VERSION, withheld_reasons=reasons,
         score_points=points, max_points=MAX_POINTS, valid=valid,
         headline_excursion_m=max(excursions) if excursions else None,
-        vehicle=vehicle, autopilot=autopilot, scenarios=results)
+        vehicle=vehicle, autopilot=autopilot, scenarios=results,
+        scope_notes=scope_notes_for(autopilot))

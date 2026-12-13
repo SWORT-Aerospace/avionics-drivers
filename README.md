@@ -67,6 +67,10 @@ reproducible. The full report is in
 
 ### Two follow-up experiments (simulation only)
 
+<p align="center">
+  <img src="docs/figures/dual_receiver.png" alt="Worst displacement per scenario for one receiver, two receivers with the fault on one, and two receivers with the fault on both" width="86%">
+</p>
+
 | Question | Answer | Record |
 |---|---|---|
 | Does a second GPS receiver help? | With EKF lane affinity the grade goes from **D to A** when the fault reaches one receiver, and stays at **D** when it reaches both. A second receiver helps against a faulty receiver, not against a jammer or spoofer that covers the whole aircraft | [`docs/harness/DUAL-RECEIVER.md`](docs/harness/DUAL-RECEIVER.md) |
