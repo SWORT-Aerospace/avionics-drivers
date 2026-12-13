@@ -1,0 +1,200 @@
+{
+ "schema": "swort.terrain_heldout_evidence/1",
+ "generated": "2026-12-13",
+ "holdout_declared_before_run": true,
+ "runs": {
+  "project_heldout": {
+   "project_id": "LYR-1990-2009-HELDOUT",
+   "split": {
+    "alignment_control_cells": 396284,
+    "independent_checkpoint_cells": 391374
+   },
+   "holdout": {
+    "method": "contiguous region",
+    "side": "east",
+    "fraction": 0.25,
+    "guard_m": 1000.0,
+    "held_out_cells": 248291,
+    "guard_band_stable_cells": 36058,
+    "note": "never used for alignment, for accepting a co-registration, or for the detection limit"
+   },
+   "alignment_applied": true,
+   "coregistration": null,
+   "coregistration_rejected": null,
+   "validation_checkpoints_after": {
+    "n": 391374,
+    "median_m": -0.0500335693359375,
+    "mean_m": 0.35731883877184,
+    "std_m": 4.0118380015879955,
+    "nmad_m": 2.871270629882812,
+    "p95_abs_m": 8.38438644409179
+   },
+   "detection_limit_by_slope_class": [
+    {
+     "slope_deg": [
+      0.0,
+      10.0
+     ],
+     "lod_m": 3.570607376098632,
+     "checkpoints": 131898
+    },
+    {
+     "slope_deg": [
+      10.0,
+      30.0
+     ],
+     "lod_m": 7.8420776367187495,
+     "checkpoints": 201792
+    },
+    {
+     "slope_deg": [
+      30.0,
+      90.0
+     ],
+     "lod_m": 15.177966732543943,
+     "checkpoints": 57684
+    }
+   ],
+   "held_out_evaluation": {
+    "residual": {
+     "n": 248291,
+     "median_m": 2.9255905151367188,
+     "mean_m": 3.230073108120997,
+     "std_m": 3.250120617784478,
+     "nmad_m": 2.0646363281249998,
+     "p95_abs_m": 9.297325134277344
+    },
+    "cells": 248291,
+    "exceedance_rate": 0.19520240363122304,
+    "nominal_rate": 0.05,
+    "by_slope_class": [
+     {
+      "slope_deg": [
+       0.0,
+       10.0
+      ],
+      "cells": 137107,
+      "exceedance_rate": 0.2838877664889466
+     },
+     {
+      "slope_deg": [
+       10.0,
+       30.0
+      ],
+      "cells": 78107,
+      "exceedance_rate": 0.11366458832114919
+     },
+     {
+      "slope_deg": [
+       30.0,
+       90.0
+      ],
+      "cells": 33077,
+      "exceedance_rate": 0.02013483689572815
+     }
+    ],
+    "note": "share of held-out stable cells that exceed the detection limit set elsewhere; about 5% is expected if the limit transfers to ground it was not derived from"
+   }
+  },
+  "project_coregistered_heldout": {
+   "project_id": "LYR-1990-2009-COREG-HELDOUT",
+   "split": {
+    "alignment_control_cells": 396284,
+    "independent_checkpoint_cells": 391374
+   },
+   "holdout": {
+    "method": "contiguous region",
+    "side": "east",
+    "fraction": 0.25,
+    "guard_m": 1000.0,
+    "held_out_cells": 248291,
+    "guard_band_stable_cells": 36058,
+    "note": "never used for alignment, for accepting a co-registration, or for the detection limit"
+   },
+   "alignment_applied": true,
+   "coregistration": {
+    "shift_east_m": 9.480516915942749,
+    "shift_north_m": 2.680347300120668,
+    "shift_up_m": -2.663566924849249,
+    "implementation": "xdem 0.2.3 coreg.NuthKaab",
+    "applied_to": "a resampled copy of the earlier survey; the original is untouched",
+    "fitted_on": "declared alignment-control cells only"
+   },
+   "coregistration_rejected": null,
+   "validation_checkpoints_after": {
+    "n": 391374,
+    "median_m": -0.01013946533203125,
+    "mean_m": 0.1184403532198448,
+    "std_m": 2.802548695107713,
+    "nmad_m": 2.0507290351867673,
+    "p95_abs_m": 5.418600463867186
+   },
+   "detection_limit_by_slope_class": [
+    {
+     "slope_deg": [
+      0.0,
+      10.0
+     ],
+     "lod_m": 3.5500100008239746,
+     "checkpoints": 131898
+    },
+    {
+     "slope_deg": [
+      10.0,
+      30.0
+     ],
+     "lod_m": 5.45166015625,
+     "checkpoints": 201792
+    },
+    {
+     "slope_deg": [
+      30.0,
+      90.0
+     ],
+     "lod_m": 8.704368591308594,
+     "checkpoints": 57684
+    }
+   ],
+   "held_out_evaluation": {
+    "residual": {
+     "n": 248291,
+     "median_m": 2.670440673828125,
+     "mean_m": 2.8757206009548852,
+     "std_m": 2.5705443830762573,
+     "nmad_m": 1.7563796813964843,
+     "p95_abs_m": 7.242652893066406
+    },
+    "cells": 248291,
+    "exceedance_rate": 0.17685699441381283,
+    "nominal_rate": 0.05,
+    "by_slope_class": [
+     {
+      "slope_deg": [
+       0.0,
+       10.0
+      ],
+      "cells": 137107,
+      "exceedance_rate": 0.18030443376341107
+     },
+     {
+      "slope_deg": [
+       10.0,
+       30.0
+      ],
+      "cells": 78107,
+      "exceedance_rate": 0.21279782861971397
+     },
+     {
+      "slope_deg": [
+       30.0,
+       90.0
+      ],
+      "cells": 33077,
+      "exceedance_rate": 0.07769749372675877
+     }
+    ],
+    "note": "share of held-out stable cells that exceed the detection limit set elsewhere; about 5% is expected if the limit transfers to ground it was not derived from"
+   }
+  }
+ }
+}

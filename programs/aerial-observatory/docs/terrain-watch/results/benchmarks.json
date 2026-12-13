@@ -1,0 +1,58 @@
+{
+  "schema": "swort.terrain_bench/1",
+  "cpu_count": 4,
+  "peak_memory_gb_whole_run": 1.77,
+  "rows": [
+    {
+      "backend": "dod",
+      "cells": 1000000,
+      "points_per_survey": null,
+      "compare_seconds": 0.2
+    },
+    {
+      "backend": "dod",
+      "cells": 4000000,
+      "points_per_survey": null,
+      "compare_seconds": 0.78
+    },
+    {
+      "backend": "dod",
+      "cells": 16000000,
+      "points_per_survey": null,
+      "compare_seconds": 3.52
+    },
+    {
+      "backend": "m3c2",
+      "cells": 30976,
+      "points_per_survey": 247808,
+      "laz_megabytes_per_survey": 1.6,
+      "read_seconds_per_survey": 0.02,
+      "compare_seconds": 1.06
+    },
+    {
+      "backend": "m3c2",
+      "cells": 124609,
+      "points_per_survey": 996872,
+      "laz_megabytes_per_survey": 6.9,
+      "read_seconds_per_survey": 0.07,
+      "compare_seconds": 1.56
+    },
+    {
+      "backend": "m3c2",
+      "cells": 499849,
+      "points_per_survey": 3998792,
+      "laz_megabytes_per_survey": 28.6,
+      "read_seconds_per_survey": 0.36,
+      "compare_seconds": 7.3
+    },
+    {
+      "backend": "m3c2",
+      "cells": 1000000,
+      "points_per_survey": 8000000,
+      "laz_megabytes_per_survey": 58.3,
+      "read_seconds_per_survey": 0.75,
+      "compare_seconds": 15.51
+    }
+  ],
+  "note": "synthetic inputs; times are for this machine only and exclude report writing"
+}

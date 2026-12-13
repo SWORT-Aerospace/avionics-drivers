@@ -83,6 +83,11 @@ class SitlProcess:
 
     def __post_init__(self) -> None:
         self.binary = Path(self.binary)
+        # SITL runs with the work directory as its cwd, so every path handed to it
+        # must be absolute: a relative --out made the defaults file unfindable.
+        self.workdir = Path(self.workdir).resolve()
+        self.defaults = Path(self.defaults).resolve() if self.defaults else None
+        self.eeprom = Path(self.eeprom).resolve() if self.eeprom else None
         if not (self.binary.is_file() and self.binary.stat().st_mode & 0o111):
             raise AutopilotError(f"SITL binary {self.binary} is missing or not executable")
         if self.style == "auto":

@@ -1,0 +1,23 @@
+key,value,unit,category,note
+# Existing-data pilot scenario (SWORT Terrain Watch, provisional). No aircraft, no acquisition, no sensor hardware.
+# category: hypothesis = a planning figure fixed for this milestone and not validated with any customer;
+#           measured   = taken from a measurement recorded in this repository;
+#           illustrative = a placeholder to be replaced by a tracked figure.
+# No value below is a quote, a signed price or an observed customer outcome.
+pilot_price,1500,USD_per_pilot,hypothesis,"Price hypothesis for one bounded pilot. Not offered to or accepted by any customer."
+specialist_hours,8,hours_per_pilot,hypothesis,"Planned specialist time for one pilot: intake check, run, review of candidates, walkthrough. NOT measured: no reviewed pilot has been timed."
+specialist_hourly_rate,75,USD_per_hour,hypothesis,"Loaded specialist rate used for planning."
+compute_storage_cost,50,USD_per_pilot,hypothesis,"Allowance for compute and storage. Measured compute time for the tested data sizes is seconds (docs/terrain-watch/results/benchmarks.json), so this is an upper allowance, not a measurement."
+customer_support_cost,100,USD_per_pilot,hypothesis,"Allowance for customer communication outside the specialist hours."
+rework_allowance,150,USD_per_pilot,hypothesis,"Budget for the ONE correction round included in the pilot (equal to 2 specialist hours). Do not also add hours for that round."
+downside_additional_hours,12,hours_per_pilot,hypothesis,"Downside case fixed for this milestone: specialist time beyond plan, on top of everything above."
+extra_correction_round_hours,2,hours_per_round,illustrative,"Specialist time for each correction round BEYOND the included one. Placeholder."
+sample_check_hours,1.5,hours_per_check,illustrative,"Unpaid sample-data check done before any payment. Placeholder."
+sample_checks_per_paid_pilot,3,checks_per_paid_pilot,illustrative,"Sample checks performed for each pilot that goes ahead; the rest are rejected datasets or prospects who do not proceed. Placeholder."
+acquisition_hours_per_paid_pilot,6,hours_per_paid_pilot,illustrative,"Outreach and discovery time spent to win one paid pilot. Placeholder: no outreach has been sent."
+refund_rate,0.10,fraction,illustrative,"Share of pilots refunded in full after the work was done. Placeholder."
+deposit_fraction,0.5,fraction,illustrative,"Share of the price invoiced at kickoff; the rest on acceptance. Placeholder."
+days_to_final_payment,30,days,illustrative,"Days from delivery to receipt of the final payment. Placeholder."
+one_time_development_hours,120,hours,illustrative,"One-time work to make the workflow pilot-ready (point-cloud co-registration, customer intake). Placeholder: replace with tracked hours."
+recurring_overhead_per_month,200,USD_per_month,illustrative,"Recurring non-labour overhead (hosting, software, insurance share). Placeholder."
+pilots_per_month,1,pilots_per_month,illustrative,"Planning volume used only to spread the recurring overhead. Placeholder."

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # DECISION 0002 - Initial market is corridor monitoring, storm response as add-on
 
-- **Status:** accepted (strategic judgement; **not** validated customer demand)
+- **Status:** **superseded as the entry market** by DECISION 0004 (2026-12-01); kept for the record. Corridor clearance remains a possible later product.
+- **Original status:** accepted (strategic judgement; **not** validated customer demand)
 - **Date:** 2026-12-01
 - **Context:** five candidate applications were scored against explicit criteria
   (recurring, evidence precedent, fits the airborne niche, low measurement risk,

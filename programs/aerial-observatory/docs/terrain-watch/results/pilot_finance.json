@@ -1,0 +1,244 @@
+{
+  "schema": "swort.pilot_finance/1",
+  "assumptions_file": "pilot_assumptions.csv",
+  "assumption_categories_present": [
+    "hypothesis",
+    "illustrative"
+  ],
+  "result": {
+    "price": 1500.0,
+    "base": {
+      "direct_cost": 900.0,
+      "contribution": 600.0,
+      "contribution_margin": 0.4,
+      "components": {
+        "specialist_labour": 600.0,
+        "compute_storage": 50.0,
+        "customer_support": 100.0,
+        "included_correction_round": 150.0
+      }
+    },
+    "downside": {
+      "direct_cost": 1800.0,
+      "contribution": -300.0,
+      "contribution_margin": -0.2,
+      "additional_specialist_hours": 12.0
+    },
+    "breakeven_additional_hours": 8.0,
+    "sensitivity": {
+      "specialist_hours": [
+        {
+          "total_specialist_hours": 6,
+          "direct_cost": 750.0,
+          "contribution": 750.0,
+          "contribution_margin": 0.5
+        },
+        {
+          "total_specialist_hours": 8,
+          "direct_cost": 900.0,
+          "contribution": 600.0,
+          "contribution_margin": 0.4
+        },
+        {
+          "total_specialist_hours": 10,
+          "direct_cost": 1050.0,
+          "contribution": 450.0,
+          "contribution_margin": 0.3
+        },
+        {
+          "total_specialist_hours": 12,
+          "direct_cost": 1200.0,
+          "contribution": 300.0,
+          "contribution_margin": 0.2
+        },
+        {
+          "total_specialist_hours": 16,
+          "direct_cost": 1500.0,
+          "contribution": 0.0,
+          "contribution_margin": 0.0
+        },
+        {
+          "total_specialist_hours": 20,
+          "direct_cost": 1800.0,
+          "contribution": -300.0,
+          "contribution_margin": -0.2
+        }
+      ],
+      "extra_correction_rounds": [
+        {
+          "extra_correction_rounds": 0,
+          "direct_cost": 900.0,
+          "contribution": 600.0,
+          "contribution_margin": 0.4
+        },
+        {
+          "extra_correction_rounds": 1,
+          "direct_cost": 1050.0,
+          "contribution": 450.0,
+          "contribution_margin": 0.3
+        },
+        {
+          "extra_correction_rounds": 2,
+          "direct_cost": 1200.0,
+          "contribution": 300.0,
+          "contribution_margin": 0.2
+        },
+        {
+          "extra_correction_rounds": 3,
+          "direct_cost": 1350.0,
+          "contribution": 150.0,
+          "contribution_margin": 0.1
+        }
+      ],
+      "rejected_datasets_and_unpaid_sample_review": [
+        {
+          "sample_checks_per_paid_pilot": 1,
+          "acquisition_hours_per_paid_pilot": 0.0,
+          "unpaid_sample_review": 112.5,
+          "acquisition": 0.0,
+          "loaded_contribution": 487.5,
+          "loaded_margin": 0.325
+        },
+        {
+          "sample_checks_per_paid_pilot": 2,
+          "acquisition_hours_per_paid_pilot": 0.0,
+          "unpaid_sample_review": 225.0,
+          "acquisition": 0.0,
+          "loaded_contribution": 375.0,
+          "loaded_margin": 0.25
+        },
+        {
+          "sample_checks_per_paid_pilot": 3,
+          "acquisition_hours_per_paid_pilot": 0.0,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 0.0,
+          "loaded_contribution": 262.5,
+          "loaded_margin": 0.175
+        },
+        {
+          "sample_checks_per_paid_pilot": 5,
+          "acquisition_hours_per_paid_pilot": 0.0,
+          "unpaid_sample_review": 562.5,
+          "acquisition": 0.0,
+          "loaded_contribution": 37.5,
+          "loaded_margin": 0.025
+        }
+      ],
+      "acquisition": [
+        {
+          "sample_checks_per_paid_pilot": 3.0,
+          "acquisition_hours_per_paid_pilot": 0,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 0.0,
+          "loaded_contribution": 262.5,
+          "loaded_margin": 0.175
+        },
+        {
+          "sample_checks_per_paid_pilot": 3.0,
+          "acquisition_hours_per_paid_pilot": 4,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 300.0,
+          "loaded_contribution": -37.5,
+          "loaded_margin": -0.025
+        },
+        {
+          "sample_checks_per_paid_pilot": 3.0,
+          "acquisition_hours_per_paid_pilot": 6,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 450.0,
+          "loaded_contribution": -187.5,
+          "loaded_margin": -0.125
+        },
+        {
+          "sample_checks_per_paid_pilot": 3.0,
+          "acquisition_hours_per_paid_pilot": 8,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 600.0,
+          "loaded_contribution": -337.5,
+          "loaded_margin": -0.225
+        },
+        {
+          "sample_checks_per_paid_pilot": 3.0,
+          "acquisition_hours_per_paid_pilot": 16,
+          "unpaid_sample_review": 337.5,
+          "acquisition": 1200.0,
+          "loaded_contribution": -937.5,
+          "loaded_margin": -0.625
+        }
+      ],
+      "refunds": [
+        {
+          "refund_rate": 0.0,
+          "expected_contribution": 600.0
+        },
+        {
+          "refund_rate": 0.1,
+          "expected_contribution": 450.0
+        },
+        {
+          "refund_rate": 0.25,
+          "expected_contribution": 225.0
+        },
+        {
+          "refund_rate": 0.4,
+          "expected_contribution": 0.0
+        }
+      ],
+      "breakeven_refund_rate": 0.4,
+      "labour_source": {
+        "contractor": {
+          "cash_out": 900.0,
+          "cash_contribution": 600.0,
+          "economic_contribution": 600.0
+        },
+        "founder": {
+          "cash_out": 300.0,
+          "cash_contribution": 1200.0,
+          "economic_contribution": 600.0,
+          "unpaid_founder_hours": 8.0,
+          "note": "cash contribution is not profit: it is unpaid founder time"
+        }
+      },
+      "payment_timing": [
+        {
+          "deposit_fraction": 0.0,
+          "contractor_cash_exposure": 900.0,
+          "founder_cash_exposure": 300.0,
+          "days_exposed": 30.0
+        },
+        {
+          "deposit_fraction": 0.5,
+          "contractor_cash_exposure": 150.0,
+          "founder_cash_exposure": 0.0,
+          "days_exposed": 30.0
+        },
+        {
+          "deposit_fraction": 1.0,
+          "contractor_cash_exposure": 0.0,
+          "founder_cash_exposure": 0.0,
+          "days_exposed": 30.0
+        }
+      ]
+    },
+    "loaded_base": {
+      "sample_checks_per_paid_pilot": 3.0,
+      "acquisition_hours_per_paid_pilot": 6.0,
+      "unpaid_sample_review": 337.5,
+      "acquisition": 450.0,
+      "loaded_contribution": -187.5,
+      "loaded_margin": -0.125
+    },
+    "one_time_vs_recurring": {
+      "one_time_development_cost": 9000.0,
+      "recurring_overhead_per_pilot": 200.0,
+      "contribution_after_unpaid_work_and_overhead": -387.5,
+      "pilots_to_recover_development_at_direct_contribution": 15.0,
+      "pilots_to_recover_development_after_unpaid_work_and_overhead": null
+    },
+    "customer_value": {
+      "cash_savings": null,
+      "capacity_released_hours": null,
+      "status": "UNKNOWN: no customer baseline has been measured; pilot acceptance is not proof of savings"
+    }
+  }
+}

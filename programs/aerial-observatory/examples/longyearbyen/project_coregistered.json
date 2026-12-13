@@ -1,0 +1,60 @@
+{
+  "schema": "swort.terrain_project/1",
+  "project_id": "LYR-1990-2009-COREG",
+  "title": "Longyearbyen area, Svalbard: 1990 to 2009 (real public elevation models), co-registered",
+  "data_status": "real",
+  "crs": "EPSG:25833",
+  "vertical_reference": "height above mean sea level, as stated by the source; vertical datum not further specified",
+  "units": "m",
+  "surveys": [
+    {
+      "id": "1990",
+      "kind": "dem",
+      "path": "../../data/longyearbyen/DEM_1990.tif",
+      "acquisition_date": "1990",
+      "source": "Norwegian Polar Institute, Terrengmodell Svalbard (S0 Terrengmodell), doi:10.21334/NPOLAR.2014.DCE53A47; cropped copy hosted by GlacioHack/xdem-data at commit ca0e872",
+      "license": "CC BY 4.0 (Norwegian Polar Institute)",
+      "crs": "EPSG:25833",
+      "vertical_reference": "height above mean sea level, as stated by the source; vertical datum not further specified",
+      "units": "m",
+      "notes": "Elevation model from stereo aerial photographs, 20 m grid. Only the year of acquisition is known here. No accuracy statement accompanies the file."
+    },
+    {
+      "id": "2009",
+      "kind": "dem",
+      "path": "../../data/longyearbyen/DEM_2009_ref.tif",
+      "acquisition_date": "2009",
+      "source": "Norwegian Polar Institute, Terrengmodell Svalbard (S0 Terrengmodell), doi:10.21334/NPOLAR.2014.DCE53A47; cropped copy hosted by GlacioHack/xdem-data at commit ca0e872",
+      "license": "CC BY 4.0 (Norwegian Polar Institute)",
+      "crs": "EPSG:25833",
+      "vertical_reference": "height above mean sea level, as stated by the source; vertical datum not further specified",
+      "units": "m",
+      "notes": "Elevation model from stereo aerial photographs, 20 m grid. Only the year of acquisition is known here. No accuracy statement accompanies the file."
+    }
+  ],
+  "stable_areas": {
+    "mode": "outside_polygons",
+    "status": "real",
+    "paths": [
+      "../../data/longyearbyen/glacier_mask/CryoClim_GAO_SJ_1990.shp",
+      "../../data/longyearbyen/glacier_mask/CryoClim_GAO_SJ_2010.shp"
+    ],
+    "buffer_m": 100,
+    "split": {
+      "method": "checkerboard",
+      "block_m": 1000
+    }
+  },
+  "alignment": {
+    "method": "nuth_kaab"
+  },
+  "comparison": {
+    "backend": "dod",
+    "min_cells": 4
+  },
+  "assets": {
+    "path": "synthetic_asset.geojson",
+    "status": "synthetic",
+    "buffer_m": 200
+  }
+}

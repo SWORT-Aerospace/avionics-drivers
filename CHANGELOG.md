@@ -1,5 +1,48 @@
 # Changelog
 
+## Observation program: adaptive-observation demonstrator (2026-12-13)
+
+Simulation and replay only. No flight, no hardware.
+
+- **Adaptive-observation demonstrator** (`programs/aerial-observatory/adaptiveobs/`,
+  command `adaptobs`): six typed interface records, a science-module emulator,
+  a bounded planner, an independent constraint checker, and an evaluation
+  harness that alone holds truth. Protocol `adaptive-observation/1` was frozen
+  before evaluation.
+- **Result:** on held-out seeds the integrated navigation-aware configuration
+  verified fewer tiles than adaptive observation alone (-4.1 of 96) and
+  accepted fewer wrong ones (-2.2). No configuration detected confidently
+  wrong data. Recorded as a negative result.
+- **Terrain Watch evidence roles:** runs now report calibration, validation
+  and held-out evidence separately. A held-out check on the real example
+  failed (17.7% to 19.5% of held-out stable cells over a limit set for 5%).
+  Earlier "independent checkpoint" figures are relabelled as validation.
+- **Resilience kit:** baseline reproduced live in SITL (grade D, 5 of 14);
+  `FS_EKF_THRESH` 0.6 made no difference. Fixed: a relative `--out` path
+  stopped SITL from starting.
+
+## Observation program: Terrain Watch 0.1.0 (2026-12-01)
+
+Separate from the resilience kit, whose behaviour and version are unchanged.
+
+- **Terrain Watch** (`programs/aerial-observatory/terrainwatch/`, command
+  `terrain`): compares repeat terrain surveys a customer already holds. Two
+  named backends (`m3c2` through py4dgeo for point clouds, `dod` for elevation
+  grids), explicit stable areas with independent checkpoints, a detection limit
+  from the data, candidates near assets, history across dates, a review page,
+  and JSON, CSV and GeoJSON exports.
+- **Real public example** (Svalbard elevation models, 1990 and 2009, CC BY
+  4.0), downloaded by a pinned, checksummed script. No data is stored here.
+- **Validation record** written before the results: 16 of 18 synthetic cases
+  met, 2 misses recorded and pinned in tests. No field validation.
+- **Commercial material**: decision record 0004, draft pilot statement of work,
+  existing-data pilot finance scenario, outreach pack. Nothing was sent.
+- Research register: new sources with their access status, and six corrected
+  overstatements. Roadmap reordered. The scalar `obs` demo is now labelled a
+  legacy example.
+- Tests: 60 in the observation program (58 passed, 2 skipped in a clean
+  install without the optional co-registration package or downloaded data).
+
 ## 0.5.1 (2026-12-01)
 
 Follow-up to Milestone 1, hardening provenance and import trust.
