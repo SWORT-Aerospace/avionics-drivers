@@ -405,7 +405,8 @@ def _median(xs: list[float]) -> float | None:
 
 
 def fly(link: Link, campaign: Campaign, arm: Arm, flight: FlightSpec, out_path: Path,
-        autopilot_identity: dict, wall_timeout_s: float | None = None) -> dict:
+        autopilot_identity: dict, wall_timeout_s: float | None = None,
+        fault_receivers: str = "first") -> dict:
     """Fly one (arm, flight) cell and write its record. Returns the summary."""
     from .geo import horizontal_m
 
@@ -421,7 +422,7 @@ def fly(link: Link, campaign: Campaign, arm: Arm, flight: FlightSpec, out_path: 
     link.set_param("SIM_WIND_DIR", flight.wind_dir_deg, on_other=tb.feed)
 
     available = link.fetch_params(on_other=tb.feed)
-    pmap = ParamMap.probe(available, flight.home_lat_deg)
+    pmap = ParamMap.probe(available, flight.home_lat_deg, fault_receivers)
     if arm.fault is not None and not pmap.supports(arm.fault.kind):
         raise AutopilotError(f"arm {arm.name!r}: this autopilot cannot simulate {arm.fault.kind}")
     applied = pmap.to_params(NOMINAL)

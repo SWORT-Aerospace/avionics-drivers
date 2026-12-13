@@ -73,6 +73,8 @@ evidence about ArduPilot or about any detector.
 | Ground-station assessment and grade display: missing evidence reads unavailable, the badge shows only the exported scorecard, imports are strict and ungraded, and the viewer agrees with the backend on the bundled fixture | Node, no browser | `groundstation/srk-assess.test.cjs` |
 | `srk list` / `score` / `report` | Synthetic runs | `test_cli_*` |
 | **The suite flown against a real ArduCopter 4.7.3 SITL** gives grade D, with the documented spoof-failure pattern | Three sites, built-from-source binary | [`results/standard-v1/arducopter-4.7.3-sitl/`](../results/standard-v1/arducopter-4.7.3-sitl/) |
+| A two-receiver vehicle is recorded as such, the standard suite leaves receiver 2 untouched, and `--fault-receivers all` mirrors every fault parameter or is refused | Direct | `test_faults_params.py` (three tests) |
+| **A second receiver with EKF lane affinity** takes ArduCopter 4.7.3 SITL from D to A when faults reach one receiver, and leaves it at D when they reach both | Five live SITL campaigns, parameters only | [`docs/harness/DUAL-RECEIVER.md`](harness/DUAL-RECEIVER.md), [`results/experiments/`](../results/experiments/) |
 
 The committed sample run is real: a from-source ArduCopter 4.7.3 SITL binary,
 flown through the full suite. The `sitl` CI workflow rebuilds that binary and

@@ -57,7 +57,8 @@ def cmd_test(a) -> int:
     print(f"vehicle: {a.vehicle}\nflying {len(camp.arms)} scenarios x {len(camp.flights)} sites "
           f"into {out}\n")
     run_campaign(camp, Path(a.sitl), out, defaults=a.defaults and Path(a.defaults),
-                 eeprom=a.eeprom and Path(a.eeprom), style=a.style, arms=only)
+                 eeprom=a.eeprom and Path(a.eeprom), style=a.style, arms=only,
+                 fault_receivers=a.fault_receivers)
     return _grade_and_report(out, a.vehicle, Path(a.out) / "scorecard.html", figures_dir=None,
                              json_out=Path(a.out) / "scorecard.json")
 
@@ -129,6 +130,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--out", required=True, help="output directory for records and scorecard")
     sp.add_argument("--speedup", type=float, default=8.0)
     sp.add_argument("--scenario", action="append", help="run only this scenario key (repeatable)")
+    sp.add_argument("--fault-receivers", default="first", choices=("first", "all"),
+                    help="first: the standard suite, faults reach receiver 1 only. all: a control for "
+                         "vehicles with a second simulated receiver, applying every fault to both")
     sp.set_defaults(fn=cmd_test)
 
     sp = sub.add_parser("score", help="re-grade recorded flights, print scorecard JSON")
