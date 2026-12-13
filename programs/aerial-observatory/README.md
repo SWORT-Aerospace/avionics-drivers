@@ -22,16 +22,24 @@ deposition near infrastructure. See
 
 **Start here: [`docs/terrain-watch/README.md`](docs/terrain-watch/README.md).**
 
+A second, separate line of work lives beside it: the **adaptive-observation
+demonstrator**, a simulation-only experiment on whether a science module
+should use navigation quality when deciding what to re-measure. Its primary
+hypothesis was not supported. See
+[`docs/adaptive-observatory/README.md`](docs/adaptive-observatory/README.md).
+
 ## What works now
 
 | | State |
 |---|---|
-| Repeat-survey comparison pipeline (`terrain`), two named backends | runs end to end; 31 tests |
+| Repeat-survey comparison pipeline (`terrain`), two named backends | runs end to end; 32 tests |
+| Evidence roles (calibration, validation, held-out) reported by every run | working; the real example's held-out check **failed** (see VALIDATION section 5) |
 | Real public two-date example (Svalbard, 1990 and 2009, elevation grids) | runs with pinned, checksummed data; plausibility evidence only |
 | Synthetic acceptance matrix, written before the results | 16 of 18 cases met; 2 recorded misses |
 | Review page and exports (JSON, CSV, GeoJSON) | working |
 | Existing-data pilot finance scenario | working; planning figures, not measurements |
 | Pilot statement of work and outreach pack | drafted; **nothing sent** |
+| Adaptive-observation demonstrator (`adaptobs`): interfaces, pod emulator, planner, constraint checker, evaluation harness, replay console | runs; 22 tests; simulation and replay only; integrated design did not beat adaptive-alone on verified coverage |
 | Legacy scalar demo (`obs`) | still runs; 22 tests; an example, not the product |
 
 ## What does not exist
@@ -81,6 +89,9 @@ validation case that misses its criterion is recorded as a miss.
 programs/aerial-observatory/
   terrainwatch/       Terrain Watch: project intake, comparison, limits, candidates,
                       history, review page, exports, validation matrix, tests
+  adaptiveobs/        adaptive-observation demonstrator: interface records, pod emulator,
+                      planner, constraint checker, coordinator, replay console;
+                      evalharness/ holds truth and is never imported by the rest
   examples/           the real two-date example project (data is downloaded, not stored)
   tools/              data fetch with checksums; real-data plausibility evidence
   finance/            existing-data pilot scenario (current); acquisition scenario (historical)
@@ -89,6 +100,9 @@ programs/aerial-observatory/
     terrain-watch/           README, capability table, validation, data provenance,
                              pilot statement of work, outreach pack, satellite context,
                              frozen results, figures
+    adaptive-observatory/    README, architecture, frozen protocol, results, resilience
+                             integration, pod interface and budget, design-partner
+                             brief, unsent drafts, frozen outputs
     decisions/               decision records 0001 to 0004
     RESEARCH-SOURCES.md      source register, access status, and corrections
     ROADMAP.md               phases with measurable exit criteria

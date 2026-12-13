@@ -136,7 +136,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -e "programs/aerial-observatory[dev,terrain]"
+      - run: pip install -e "programs/aerial-observatory[dev,terrain,adaptive]"
       - run: pytest programs/aerial-observatory -q -rs
       - name: legacy scalar demo and finance models run
         run: |
@@ -148,6 +148,11 @@ jobs:
           terrain demo-synthetic --out "$RUNNER_TEMP/tw-demo"
           terrain demo-synthetic --out "$RUNNER_TEMP/tw-demo-pc" --backend m3c2
           terrain matrix
+      - name: adaptive-observation demonstrator (protocol hash, one mission, short matrix)
+        run: |
+          adaptobs protocol
+          adaptobs run --family F4 --seed 1000 --config D --out "$RUNNER_TEMP/adaptobs-demo"
+          adaptobs matrix --split development -n 2 --out "$RUNNER_TEMP/adaptobs-dev.json"
 
   headers:
     name: license headers

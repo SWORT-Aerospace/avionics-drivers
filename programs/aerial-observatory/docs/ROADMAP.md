@@ -25,6 +25,25 @@ later. The earlier ordering is kept at the end for the record.
 - **Not met and carried forward:** a real point-cloud pair; three real dates;
   comparison with surveyed reference points; a timed human review.
 
+## Phase 1b - Adaptive-observation demonstrator in simulation (met; primary hypothesis not supported)
+- **Delivered (2026-12-13):** typed interfaces, pod emulator, bounded planner,
+  independent constraint checker, truth-separated evaluation harness, nine
+  synthetic and four replay scenario families, a protocol frozen before
+  evaluation, comparative results, a replay console.
+- **Exit criterion (MET):** four configurations compared on held-out seeds
+  under matched budgets, with negative results published.
+- **Outcome:** the integrated configuration verified fewer tiles than adaptive
+  observation alone and accepted fewer wrong ones; no configuration caught
+  confidently wrong data. See `adaptive-observatory/RESULTS.md`.
+- **Also recorded:** a held-out check on the Terrain Watch real example
+  failed (`terrain-watch/VALIDATION.md`, section 5). Phase 1's "residuals on
+  independent checkpoints" were validation evidence, not held-out evidence.
+- **Next gates, none started:** (1) replay on an operator's real rejected-data
+  logs; (2) a new protocol version testing a less eager contingency rule and
+  an overlap-based check for constant bias, on new evaluation seeds; (3)
+  bench pod; (4) hardware in the loop; (5) shadow carriage. Each needs its own
+  exit criterion before work starts.
+
 ## Phase 2 - Real point clouds and a timed review
 - **Deliver:** one real multi-date ground point-cloud dataset (a prospect's
   sample or an open dataset) through the `m3c2` backend, reviewed by a person

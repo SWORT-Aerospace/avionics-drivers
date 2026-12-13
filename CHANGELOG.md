@@ -1,5 +1,26 @@
 # Changelog
 
+## Observation program: adaptive-observation demonstrator (2026-12-13)
+
+Simulation and replay only. No flight, no hardware.
+
+- **Adaptive-observation demonstrator** (`programs/aerial-observatory/adaptiveobs/`,
+  command `adaptobs`): six typed interface records, a science-module emulator,
+  a bounded planner, an independent constraint checker, and an evaluation
+  harness that alone holds truth. Protocol `adaptive-observation/1` was frozen
+  before evaluation.
+- **Result:** on held-out seeds the integrated navigation-aware configuration
+  verified fewer tiles than adaptive observation alone (-4.1 of 96) and
+  accepted fewer wrong ones (-2.2). No configuration detected confidently
+  wrong data. Recorded as a negative result.
+- **Terrain Watch evidence roles:** runs now report calibration, validation
+  and held-out evidence separately. A held-out check on the real example
+  failed (17.7% to 19.5% of held-out stable cells over a limit set for 5%).
+  Earlier "independent checkpoint" figures are relabelled as validation.
+- **Resilience kit:** baseline reproduced live in SITL (grade D, 5 of 14);
+  `FS_EKF_THRESH` 0.6 made no difference. Fixed: a relative `--out` path
+  stopped SITL from starting.
+
 ## Observation program: Terrain Watch 0.1.0 (2026-12-01)
 
 Separate from the resilience kit, whose behaviour and version are unchanged.

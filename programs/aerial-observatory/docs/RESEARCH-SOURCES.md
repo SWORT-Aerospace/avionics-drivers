@@ -39,6 +39,8 @@ S7 `www.iceye.com/solutions/insurance/flood-insights`.
 **S8 is not available.** The XTECH Interceptor paper was not supplied in the
 conversation or the repository. Its contents have not been read and are not
 summarised or invented here. If provided, it will be added to this register.
+Status re-checked on 2026-12-13: still missing; see
+`adaptive-observatory/INTERCEPTOR-METHODS.md`.
 
 ---
 
@@ -265,3 +267,80 @@ except where noted; these corrections govern.
 | C4 | **Terrestrial laser scanning precision carried over to UAV data.** M3C2 was developed and demonstrated on terrestrial laser scans (the paper's title says so), where detection limits at the centimetre scale and below are reported (prior knowledge of the paper, not re-read here) | Those figures belong to that sensor, range and registration. UAV photogrammetry and UAV or airborne lidar have different, usually larger and more spatially correlated errors. This program quotes **no** detection limit from the literature. The limit in every run is estimated from that run's own stable ground, and in the one real example here it is metres |
 | C5 | **Public NASA data read as NASA endorsement.** Part 1 says the program "claims none", but several documents place NASA sources beside the product description | Stated without qualification: NASA has no involvement with, knowledge of, or position on this program. No NASA data is used in Terrain Watch. Using a public NASA product later would be use of public data and nothing more |
 | C6 | **Scheduled mission products read as available datasets.** S4 describes NISAR products and performance; OPERA lists NISAR-based products with future dates | A product on a schedule is not a dataset someone has downloaded for a site. No NISAR or OPERA granule has been retrieved, and no coverage, latency or quality over any site has been checked. Every satellite product in this program's documents is "listed by the provider", not "verified available" |
+
+
+---
+
+# Part 3 - Adaptive-observation sources (milestone 4)
+
+Accessed 2026-12-13 from a network that allows a fixed list of hosts. Each
+retrieval was tried once, with one bounded retry on an alternative official
+host where one existed. Network settings were not changed. "Access" says how
+much was actually read; nothing below is taken from memory of a paper that
+could not be opened.
+
+| # | Source | Access | Used for |
+|---|---|---|---|
+| A1 | NASA Dynamic Targeting on CogniSAT-6 (`www.nasa.gov/.../how-nasa-is-testing-ai-to-make-earth-observing-satellites-smarter/`) | **inaccessible** (host not reachable; the `www.jpl.nasa.gov` copy returned 403) | nothing |
+| A2 | NASA ASTRA field test (`science.nasa.gov/blogs/planetary-expeditions/2026/09/15/nasa-field-tests-ai-fleet-capability-for-science-exploration/`) | **full text** of a NASA blog post; no technical paper | framing only |
+| A3 | Informative path planning survey or paper, Springer, DOI `10.1007/s10514-020-09903-2` | **inaccessible** (host not reachable) | nothing |
+| A4 | GOFusion, arXiv `2610.25261` | **inaccessible**; publication status **not verified** | nothing |
+| A5 | F Prime (`github.com/nasa/fprime`, README on `devel`) | repository **README only**; the project site was not reachable | pod framework trade |
+| A6 | NASA cFS (`github.com/nasa/cFS`, README on `main`) | repository **README only** | pod framework trade |
+
+## A2 - ASTRA field test (NASA blog)
+
+- **Demonstrated, as described:** in July 2026 at the Virginia Tech
+  Transportation Institute, a fleet of three robots (a drone and two ground
+  rovers) chose areas of interest from goals set by people, weighed risk
+  against science value, assigned the best-suited robot, checked for hazards,
+  re-planned on new information and reported to its human team. When the drone
+  found a new area of interest it kept its task and brought in another robot.
+- **Conditions:** a field test on Earth by NASA Goddard with Noblis, Aurora
+  Engineering and the University of Tulsa. The stated purpose is future
+  planetary missions.
+- **Limitations:** a blog post. No metrics, no comparison against a baseline,
+  no failure cases, no method description.
+- **Relevance:** it supports the framing that follow-up observation chosen by
+  the system, inside limits set by people, is an active research direction. It
+  is a ground-robot fleet for planetary science, not a single airborne
+  instrument, and offers nothing we could reuse.
+- **Changed a decision?** No. It is one reason the demonstrator keeps the
+  operator's priorities and risk limits as explicit inputs and does not let
+  the planner define them. A fleet was not added.
+
+## A5 - F Prime (README)
+
+- **States:** a component-driven framework for "spaceflight and other embedded
+  software applications", "tailored but not limited to small-scale spaceflight
+  systems such as CubeSats, SmallSats, and instruments"; discrete components
+  with defined interfaces, a C++ framework, modelling tools with code
+  generation, unit and integration test tools.
+- **Limitations of this read:** README only. Supported platforms, resource
+  needs and heritage details are on pages that were not reachable.
+- **Changed a decision?** It is the proposed candidate for the pod processor
+  at the bench gate (`adaptive-observatory/POD.md`). It was not adopted now.
+
+## A6 - cFS (README)
+
+- **States:** "a generic flight software architecture framework used on
+  flagship spacecraft, human spacecraft, cubesats, and Raspberry Pi". The open
+  bundle is a demo: it "has not been fully verified as an operational system"
+  and "should not be flown as is"; mission verification is the mission's job.
+  Apache-2.0. A separate government version exists under a user agreement.
+- **Changed a decision?** Yes, narrowly: recorded as the heavier option and
+  not proposed for a single-instrument pod.
+
+## A1, A3, A4 - not read
+
+No capability, condition or limitation is recorded for these, because none
+was read. In particular: no informative-path-planning method from A3 is
+claimed as the basis of the planner (it is a simple marginal-cost rule,
+documented in `ARCHITECTURE.md`), and nothing from A4 was adopted. Gaussian
+splatting, a language model, radar and multi-vehicle operation were
+considered only as "is there evidence in hand that this milestone needs it",
+and the answer in each case was no.
+
+**Consequence for novelty:** with the planning literature unread, this
+program makes no claim that its result is new. The finding in
+`adaptive-observatory/RESULTS.md` is a result about our simulator.
