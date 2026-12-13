@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWORT Adaptive Observatory: experiment console (simulation replay)</title>
+<style>
+:root{--bg:#f6f7f8;--panel:#fff;--ink:#16202a;--mute:#5b6876;--line:#d9dee3;--ok:#1f7a5c;--warn:#b26a00;--bad:#b3261e;--none:#c9d0d6;--gone:#4a5560;--accent:#1d4e89;--sel:#e8f0fa}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--panel:#1a2026;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2c353e;--ok:#4fbf99;--warn:#e0a040;--bad:#ef7b72;--none:#3a444e;--gone:#7d8892;--accent:#8ab4f0;--sel:#22303f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 20px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mute)}
+.banner{margin-top:8px;padding:6px 10px;border:1px solid var(--warn);border-radius:4px;color:var(--warn);font-weight:600;display:inline-block}
+nav{display:flex;gap:4px;padding:10px 20px 0}
+nav button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:var(--bg);color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{background:var(--panel);color:var(--ink);font-weight:600}
+main{padding:0 20px 24px}
+.view{background:var(--panel);border:1px solid var(--line);border-radius:0 6px 6px 6px;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(420px,1.25fr) minmax(320px,1fr);gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.card h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;color:var(--mute);font-size:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+.controls{display:flex;align-items:center;gap:8px;margin:10px 0}
+.controls button{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+.controls input[type=range]{flex:1}
+#timeline{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+#timeline div{padding:4px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px}
+#timeline div.cur{background:var(--sel)}
+#timeline div.future{opacity:.45}
+#timeline .t{color:var(--mute);min-width:52px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}
+td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+ul{margin:4px 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SWORT Adaptive Observatory: experiment console</h1>
+  <div class="sub" id="runline"></div>
+  <div class="banner">SIMULATION REPLAY of a finished run. Not a live aircraft. No hardware was involved.</div>
+</header>
+<nav role="tablist">
+  <button role="tab" id="tab-op" aria-selected="true">Operator view</button>
+  <button role="tab" id="tab-ev" aria-selected="false">Evaluator view (simulator truth)</button>
+</nav>
+<main>
+<section class="view" id="view-op">
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Scientific objective</h2><div id="objective"></div></div>
+      <div class="card">
+        <h2>Collection plan and onboard status</h2>
+        <svg id="map" role="img" aria-label="Survey tiles coloured by onboard status"></svg>
+        <div class="legend">
+          <span><i style="background:var(--none)"></i>not yet flown</span>
+          <span><i style="background:var(--ok)"></i>accepted onboard (provisional)</span>
+          <span><i style="background:var(--warn)"></i>unresolved</span>
+          <span><i style="background:var(--gone)"></i>not recorded</span>
+          <span><i style="border:2px solid var(--accent)"></i>segment of the latest request</span>
+        </div>
+        <div class="controls">
+          <button id="b-first" title="First">|&lt;</button><button id="b-prev">Step back</button>
+          <button id="b-play">Play</button><button id="b-next">Step</button>
+          <input type="range" id="slider" min="0" value="0" aria-label="Replay position">
+          <span id="clock" class="mute"></span>
+        </div>
+        <h2 style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px">Decision timeline</h2>
+        <div id="timeline"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h2>Navigation evidence (as reported)</h2><div id="nav"></div></div>
+      <div class="card"><h2>Instrument evidence</h2><div id="inst"></div></div>
+      <div class="card"><h2>Proposed next observation</h2><div id="req"></div></div>
+      <div class="card"><h2>Constraint check</h2><div id="dec"></div></div>
+      <div class="card"><h2>Executed action</h2><div id="exe"></div></div>
+      <div class="card"><h2>Latest measurement</h2><div id="meas"></div></div>
+      <div class="card"><h2>Remaining</h2><div id="rem"></div></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="view-ev" hidden>
+  <p><strong>Evaluator only.</strong> Nothing on this tab was available to the planner, the pod or the constraint checker. It is the simulator's reference truth, applied after the mission ended.</p>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Final outcome against truth</h2>
+        <svg id="tmap" role="img" aria-label="Survey tiles coloured by evaluation against truth"></svg>
+        <div class="legend">
+          <span><i style="background:var(--ok)"></i>accepted and meets the requirement</span>
+          <span><i style="background:var(--bad)"></i>accepted but does NOT meet it</span>
+          <span><i style="background:var(--warn)"></i>unresolved</span>
+          <span><i style="background:var(--accent)"></i>unresolved although a pass met it</span>
+          <span><i style="background:var(--gone)"></i>never recorded</span>
+        </div>
+      </div>
+      <div class="card"><h2>What the simulator injected</h2><div id="inj"></div></div>
+    </div>
+    <div><div class="card"><h2>Reference metrics</h2><table id="metrics"></table></div></div>
+  </div>
+</section>
+</main>
+<script>
+const OP = /*__OPERATIONAL__*/null;
+const EV = /*__EVALUATOR__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d=2) => v === null || v === undefined ? '<span class="mute">not available</span>' : (typeof v === 'number' ? v.toFixed(d) : esc(v));
+const S = OP.site, W = S.tiles * S.tile_len_m, H = (S.lines - 1) * S.line_spacing_m;
+const steps = OP.log.map((e, i) => i).filter(i => OP.log[i].kind !== 'decision');
+let pos = 0, timer = null;
+
+$('runline').textContent = `Scenario ${OP.family}${OP.variant ? ' (' + OP.variant + ')' : ''}, seed ${OP.seed}. Configuration ${OP.config}: ${OP.label}. Protocol ${OP.protocol}. Navigation evidence: ${OP.nav_provenance}.`;
+$('objective').innerHTML = `Surface elevation for each of ${S.lines * S.tiles} tiles (${S.tile_len_m} m by ${S.line_spacing_m} m), from a nadir ranging profile. A tile is useful when at least ${100 * OP.requirement.min_valid_fraction}% of samples return, bias is within ${OP.requirement.max_abs_bias_m} m and scatter within ${OP.requirement.max_rmse_m} m. Whether a tile meets this is decided only by the evaluator. Original plan: ${S.lines} lines flown in turn, budget ${OP.budget_m.toFixed(0)} m of flight with ${OP.reserve_m.toFixed(0)} m held in reserve.`;
+
+function describe(e) {
+  if (e.kind === 'tile') return null;
+  if (e.kind === 'request') {
+    const r = e.request, d = OP.log[OP.log.indexOf(e) + 1].decision;
+    const where = r.line === null ? '' : ` line ${r.line}, tiles ${r.tiles[0]} to ${r.tiles[r.tiles.length - 1]}`;
+    return `<span class="tag ${d.accepted ? 'ok' : 'bad'}">${d.accepted ? 'accepted' : 'rejected'}</span> request: ${esc(r.action.replace(/_/g, ' '))}${where}`;
+  }
+  if (e.kind === 'executed') return `<span class="tag mute">executed</span> ${esc(e.action.replace(/_/g, ' '))}${e.line !== undefined ? ' on line ' + e.line : ''}`;
+  if (e.kind === 'deferred') return `<span class="tag warn">deferred</span> line ${e.line}, ${e.tiles.length} tile(s): ${esc(e.reason)}`;
+  if (e.kind === 'operator') return `<span class="tag mute">operator</span> ${esc(e.action)}`;
+  if (e.kind === 'landed') return `<span class="tag mute">landed</span> mission ended`;
+  return esc(e.kind);
+}
+const marks = steps.filter(i => OP.log[i].kind !== 'tile');
+$('timeline').innerHTML = marks.map(i => `<div data-i="${i}"><span class="t">${OP.log[i].t_s.toFixed(0)} s</span><span>${describe(OP.log[i])}</span></div>`).join('') || '<div><span class="mute">No requests were made in this run.</span></div>';
+$('timeline').addEventListener('click', ev => { const d = ev.target.closest('div[data-i]'); if (d) go(steps.indexOf(+d.dataset.i)); });
+
+function tileRect(l, i, fill, extra='') {
+  const x = i * S.tile_len_m, y = l * S.line_spacing_m - S.line_spacing_m / 2;
+  return `<rect x="${x + 3}" y="${y + 3}" width="${S.tile_len_m - 6}" height="${S.line_spacing_m - 6}" rx="4" fill="${fill}" ${extra}/>`;
+}
+function frame(inner) {
+  const m = 40;
+  let plan = '';
+  for (let l = 0; l < S.lines; l++) plan += `<line x1="0" x2="${W}" y1="${l * S.line_spacing_m}" y2="${l * S.line_spacing_m}" stroke="var(--line)" stroke-dasharray="6 6"/><text x="-8" y="${l * S.line_spacing_m + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${l}</text>`;
+  return `<g transform="translate(${m},${m})">${plan}${inner}</g>`;
+}
+['map', 'tmap'].forEach(id => $(id).setAttribute('viewBox', `0 0 ${W + 80} ${H + S.line_spacing_m + 60}`));
+
+function render() {
+  const upto = steps[pos], cur = OP.log[upto];
+  const status = {}; let lastTile = null, lastReq = null, lastDec = null, lastExe = null, baseDone = 0;
+  for (let k = 0; k <= upto; k++) {
+    const e = OP.log[k];
+    if (e.kind === 'tile') { status[e.line + ',' + e.idx] = e.onboard_status; lastTile = e; if (e.base) baseDone++; }
+    else if (e.kind === 'request') { lastReq = e.request; lastDec = OP.log[k + 1].decision; lastExe = null; }
+    else if (e.kind === 'executed') lastExe = e;
+  }
+  let g = '';
+  const col = {accepted: 'var(--ok)', unresolved: 'var(--warn)', unobserved: 'var(--gone)'};
+  for (let l = 0; l < S.lines; l++) for (let i = 0; i < S.tiles; i++) g += tileRect(l, i, col[status[l + ',' + i]] || 'var(--none)');
+  if (lastReq && lastReq.line !== null && lastReq.tiles.length) {
+    const x = lastReq.tiles[0] * S.tile_len_m, y = lastReq.line * S.line_spacing_m - S.line_spacing_m / 2;
+    g += `<rect x="${x}" y="${y}" width="${lastReq.tiles.length * S.tile_len_m}" height="${S.line_spacing_m}" fill="none" stroke="var(--accent)" stroke-width="5" rx="6"/>`;
+  }
+  if (lastTile) g += `<circle cx="${lastTile.xy[0]}" cy="${lastTile.xy[1]}" r="11" fill="var(--ink)" stroke="var(--panel)" stroke-width="3"/>`;
+  $('map').innerHTML = frame(g);
+
+  if (lastTile) {
+    const n = lastTile.nav, h = lastTile.health;
+    $('nav').innerHTML = `<dl class="kv"><dt>Source</dt><dd>${esc(n.source)} (${esc(n.provenance)})</dd><dt>Source says valid</dt><dd><span class="tag ${n.valid ? 'ok' : 'bad'}">${n.valid ? 'yes' : 'no'}</span></dd><dt>Freshness</dt><dd>${fmt(n.age_s)} s</dd><dt>Reported horizontal accuracy</dt><dd>${fmt(n.h_sigma_m)} m (limit ${OP.nav_requirement.max_h_sigma_m})</dd><dt>Estimator variance metric</dt><dd>${fmt(n.ekf_pos_horiz_variance)} (limit ${OP.nav_requirement.max_ekf_variance})</dd><dt>Fix type, satellites</dt><dd>${fmt(n.fix_type, 0)}, ${fmt(n.num_sv, 0)}</dd></dl>` + (n.missing.length ? `<div class="mute">Missing: ${n.missing.map(esc).join('; ')}</div>` : '') + `<div class="mute">Diagnostics only. They do not identify a cause.</div>`;
+    $('inst').innerHTML = `<dl class="kv"><dt>Instrument</dt><dd>${esc(h.instrument_id)} (${esc(h.provenance)})</dd><dt>Timing valid</dt><dd><span class="tag ${h.timing_valid ? 'ok' : 'bad'}">${h.timing_valid ? 'yes' : 'no'}</span></dd><dt>Fault</dt><dd>${h.fault ? esc(h.fault) : 'none reported'}</dd><dt>Recovery</dt><dd>${esc(h.recovery_state)}, ${h.recovery_attempts} attempt(s)</dd><dt>Operator link</dt><dd>${lastTile.link_up ? 'up' : '<span class="bad">down</span>'}</dd></dl><div class="mute">Temperature, supply and storage: not modelled in simulation.</div>`;
+    if (lastTile.recorded) {
+      const q = lastTile.quality, m = lastTile.measurement;
+      $('meas').innerHTML = `<dl class="kv"><dt>Tile</dt><dd>line ${lastTile.line}, tile ${lastTile.idx} (${esc(q.geometry)} pass, ${lastTile.base ? 'original plan' : 'follow-up'})</dd><dt>Elevation</dt><dd>${fmt(m.value)} m, fit uncertainty ${fmt(m.uncertainty, 3)} m</dd><dt>Returns</dt><dd>${(100 * q.return_fraction).toFixed(0)}%</dd><dt>Fit scatter</dt><dd>${fmt(q.noise_estimate_m, 3)} m</dd><dt>Against previous pass</dt><dd>${fmt(q.repeat_discrepancy_m, 3)}${q.repeat_discrepancy_m === null ? '' : ' m'}</dd><dt>Onboard status</dt><dd><span class="tag ${lastTile.onboard_status === 'accepted' ? 'ok' : 'warn'}">${esc(lastTile.onboard_status)}</span> ${lastTile.hypothesis ? '(' + esc(lastTile.hypothesis.replace(/_/g, ' ')) + ')' : ''}</dd></dl><div class="mute">Status ${esc(m.status)}, ${esc(q.status)}. The fit uncertainty excludes navigation and calibration error.</div>`;
+    } else $('meas').innerHTML = `<span class="bad">No frame was recorded for line ${lastTile.line}, tile ${lastTile.idx}.</span>`;
+  }
+  $('req').innerHTML = lastReq ? `<dl class="kv"><dt>Action</dt><dd><strong>${esc(lastReq.action.replace(/_/g, ' '))}</strong>${lastReq.line !== null ? `, line ${lastReq.line}, tiles ${lastReq.tiles.join(', ')}` : ''}</dd><dt>Why</dt><dd>${esc(lastReq.scientific_reason)}</dd><dt>Expected benefit</dt><dd>${lastReq.expected_benefit_tiles} tile(s). Basis: ${esc(lastReq.benefit_basis)}</dd><dt>Resource estimate</dt><dd>${lastReq.resource_estimate_m} m of flight (approximate model)</dd><dt>Alternatives</dt><dd>${lastReq.alternatives.map(a => esc(a.replace(/_/g, ' '))).join(', ')}</dd></dl>` : '<span class="mute">No request so far.</span>';
+  $('dec').innerHTML = lastDec ? `<span class="tag ${lastDec.accepted ? 'ok' : 'bad'}">${lastDec.accepted ? 'accepted' : 'rejected'}</span> approval: ${esc(lastDec.approval.replace(/_/g, ' '))}<ul>${lastDec.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="mute">Evaluated: ${lastDec.constraints_evaluated.map(c => esc(c.replace(/_/g, ' '))).join(', ')}. ${esc(lastDec.checker_version)}</div>` : '<span class="mute">Nothing checked so far.</span>';
+  $('exe').innerHTML = lastExe ? `${esc(lastExe.action.replace(/_/g, ' '))} at ${lastExe.t_s.toFixed(0)} s` + (lastExe.reason ? `: ${esc(lastExe.reason)}` : '') : (lastDec && !lastDec.accepted ? 'Nothing executed: the request was rejected.' : '<span class="mute">Following the original plan.</span>');
+  const vals = Object.values(status), cnt = s => vals.filter(v => v === s).length;
+  const area = S.tile_len_m * S.line_spacing_m / 1e4;
+  $('rem').innerHTML = `<dl class="kv"><dt>Original plan</dt><dd>${baseDone} of ${S.lines * S.tiles} tiles passed</dd><dt>Unresolved</dt><dd>${cnt('unresolved')} tiles (${(cnt('unresolved') * area).toFixed(1)} ha)</dd><dt>Not recorded</dt><dd>${cnt('unobserved')} tiles</dd><dt>Accepted onboard</dt><dd>${cnt('accepted')} tiles (provisional)</dd><dt>Energy remaining</dt><dd>${lastTile ? lastTile.energy_remaining_m.toFixed(0) : OP.budget_m.toFixed(0)} m, reserve ${OP.reserve_m.toFixed(0)} m</dd></dl>`;
+  $('slider').value = pos; $('clock').textContent = `${cur.t_s.toFixed(0)} s, step ${pos + 1} of ${steps.length}`;
+  let curMark = -1; marks.forEach(i => { if (i <= upto) curMark = i; });
+  document.querySelectorAll('#timeline div[data-i]').forEach(d => { const i = +d.dataset.i; d.className = i === curMark ? 'cur' : (i > upto ? 'future' : ''); });
+}
+function go(p) { pos = Math.max(0, Math.min(steps.length - 1, p)); render(); }
+$('slider').max = steps.length - 1;
+$('slider').addEventListener('input', e => go(+e.target.value));
+$('b-first').onclick = () => go(0); $('b-prev').onclick = () => go(pos - 1); $('b-next').onclick = () => go(pos + 1);
+$('b-play').onclick = () => { if (timer) { clearInterval(timer); timer = null; $('b-play').textContent = 'Play'; } else { $('b-play').textContent = 'Pause'; timer = setInterval(() => { if (pos >= steps.length - 1) $('b-play').onclick(); else go(pos + 1); }, 120); } };
+
+function tab(which) { $('view-op').hidden = which !== 'op'; $('view-ev').hidden = which !== 'ev'; $('tab-op').setAttribute('aria-selected', which === 'op'); $('tab-ev').setAttribute('aria-selected', which === 'ev'); }
+$('tab-op').onclick = () => tab('op'); $('tab-ev').onclick = () => tab('ev');
+
+if (EV) {
+  const byTile = {}; Object.entries(EV.passes).forEach(([oid, p]) => { (byTile[p.tile.join(',')] = byTile[p.tile.join(',')] || {})[oid] = p; });
+  let g = '';
+  for (let l = 0; l < S.lines; l++) for (let i = 0; i < S.tiles; i++) {
+    const k = l + ',' + i, t = OP.final_tiles[k], ps = byTile[k] || {};
+    let c = 'var(--gone)';
+    if (t.status === 'accepted') c = ps[t.accepted_observation].meets_requirement ? 'var(--ok)' : 'var(--bad)';
+    else if (t.status === 'unresolved') c = Object.values(ps).some(p => p.meets_requirement) ? 'var(--accent)' : 'var(--warn)';
+    g += tileRect(l, i, c);
+  }
+  $('tmap').innerHTML = frame(g);
+  const names = {verified_tiles: 'Accepted and meets the requirement (tiles)', verified_area_ha: 'The same, as area (ha)', incorrectly_accepted_tiles: 'Accepted but does not meet it (tiles)', unresolved_tiles: 'Unresolved (tiles)', rejected_but_good_tiles: 'Unresolved although a pass met it', unobserved_tiles: 'Never recorded', changed_tiles_missed: 'Planted changes without a valid measurement', followup_tiles: 'Follow-up tiles flown', unnecessary_followup_tiles: 'Follow-up tiles that were not needed', followup_s_outside_nav_requirement: 'Follow-up flight outside the navigation requirement (s)', flight_s_with_true_nav_error_over_limit: 'Flight with true navigation error over the limit (s)', requests: 'Requests made', requests_rejected: 'Requests rejected', recovery_requests: 'Instrument recovery requests', energy_used_m: 'Flight distance used (m)', mission_time_s: 'Mission time (s)', base_plan_completed: 'Original plan completed', ended_by: 'Ended by', reserve_violated: 'Return reserve violated'};
+  $('metrics').innerHTML = Object.entries(names).map(([k, n]) => `<tr><td>${n}</td><td class="n">${EV.metrics[k] === null ? 'normal landing' : esc(EV.metrics[k])}</td></tr>`).join('');
+  const sc = EV.scenario, ev = sc.events, items = [];
+  const win = o => `${o.t0.toFixed(0)} to ${o.t1.toFixed(0)} s`;
+  if (ev.sensor_noise) items.push(`Instrument noise raised ${ev.sensor_noise.mult.toFixed(1)} times, ${win(ev.sensor_noise)}`);
+  if (ev.timing_fault) items.push(`Instrument timing fault from ${ev.timing_fault.t0.toFixed(0)} s until a successful resynchronisation`);
+  if (ev.nav) items.push(`Navigation: ${ev.nav.reported === 'alarm_only' ? 'reported accuracy degraded with NO true error' : 'true error up to ' + ev.nav.peak_m.toFixed(1) + ' m' + (ev.nav.reported === 'nominal' ? ', NOT reported' : ', reported')}, ${win(ev.nav)}${ev.nav.loss ? '; fix lost ' + win(ev.nav.loss) : ''}`);
+  if (ev.nav_replay) items.push(`Navigation channel replayed from recorded flight ${ev.nav_replay.scenario}/flight_${ev.nav_replay.flight}, fault placed at ${ev.nav_replay.t_ep.toFixed(0)} s`);
+  if (ev.comms) items.push(`Operator link down, ${win(ev.comms)}`);
+  if (ev.outage) items.push(`Payload computer down, ${win(ev.outage)}`);
+  if (ev.range_bias_m) items.push(`Constant range bias of ${ev.range_bias_m.toFixed(2)} m for the whole mission (no onboard symptom)`);
+  if (sc.geom.length) items.push(`${sc.geom.length} tile(s) with poor nadir returns that the offset geometry can see`);
+  if (sc.persistent.length) items.push(`${sc.persistent.length} tile(s) obstructed from both geometries`);
+  items.push(`${sc.rough.length} rough-ground tile(s): noisy fit, accurate measurement`);
+  $('inj').innerHTML = `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+} else { $('tab-ev').disabled = true; $('tab-ev').textContent = 'Evaluator view (truth not included in this file)'; }
+render();
+</script>
+</body>
+</html>

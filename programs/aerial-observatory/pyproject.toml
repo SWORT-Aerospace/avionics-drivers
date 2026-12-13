@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "swort-observatory"
 version = "0.1.0"
-description = "SWORT Aerial Observatory (provisional): Terrain Watch repeat-survey change workflow, plus the legacy scalar demo"
+description = "SWORT Aerial Observatory (provisional): Terrain Watch, the adaptive-observation demonstrator, and the legacy scalar demo"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 # The legacy `observatory` scalar demo needs only the standard library.
@@ -28,15 +28,19 @@ terrain = [
 # xdem is Apache-2.0. It is opt-in because it pulls a large dependency tree; the
 # pipeline runs without it and says so if a project asks for it.
 coreg = ["xdem>=0.1"]
+# Adaptive-observation demonstrator (simulation and replay only).
+adaptive = ["numpy>=1.26"]
 dev = ["pytest>=7"]
 
 [project.scripts]
 obs = "observatory.cli:main"
 terrain = "terrainwatch.cli:main"
+adaptobs = "adaptiveobs.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["observatory*", "terrainwatch*"]
+include = ["observatory*", "terrainwatch*", "adaptiveobs*"]
 
 [tool.setuptools.package-data]
 observatory = ["fixtures/*.json"]
+adaptiveobs = ["protocols/*.json", "console_template.html"]
