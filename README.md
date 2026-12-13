@@ -25,6 +25,16 @@ It tests the autopilot a club, a lab or an operator already flies. Where
 and watches its sensors, this stays on the bench and asks the other half of
 the question: when the GPS is attacked, what does the aircraft do?
 
+## Find your way
+
+| You want to | Go to | Time |
+|---|---|---|
+| Grade an autopilot against GPS attacks | [Install](#install), then [Use it](#use-it) | about 10 minutes, plus one SITL build |
+| Watch a recorded attack without installing anything | [`groundstation/index.html`](groundstation/) | 1 minute |
+| Compare two terrain surveys you already hold | [Terrain Watch](programs/aerial-observatory/docs/terrain-watch/README.md) | 5 minutes on the example |
+| Rerun the adaptive-observation experiment | [Adaptive observation](#the-adaptive-observation-experiment) | 3 minutes |
+| See what is proven and what is not | [Status and honesty](#status-and-honesty), [docs/VERIFICATION.md](docs/VERIFICATION.md) | |
+
 ## What is in this repository
 
 | Program | What | Status | Where |
@@ -54,6 +64,33 @@ makes it land only after about 60 metres of drift. This is the known
 GPS-spoofing weakness of an unmitigated autopilot, now measured and
 reproducible. The full report is in
 [`results/standard-v1/arducopter-4.7.3-sitl/`](results/standard-v1/arducopter-4.7.3-sitl/).
+
+## The adaptive-observation experiment
+
+A separate, simulation-only study in the observation program. Question: if a
+survey aircraft's science module could judge its own data in flight and ask
+for a repeat pass, should it also take navigation quality into account?
+
+<p align="center">
+  <img src="programs/aerial-observatory/docs/adaptive-observatory/figures/evaluation_synthetic.png" alt="Verified and wrongly accepted tiles per mission for four collection strategies, simulation only" width="86%">
+</p>
+
+**The combined design did not win.** On 540 held-out simulated missions it
+verified about 4 fewer tiles of 96 than adapting alone, and accepted about 2
+fewer wrong ones. With a constant instrument bias, every strategy accepted
+about half the site wrongly. The protocol was frozen before the evaluation
+ran, and the negative result is published as it came out. No flight, no
+hardware.
+
+```sh
+pip install -e "programs/aerial-observatory[adaptive]"
+adaptobs run --family F4 --seed 2000 --config D --out /tmp/adaptobs-demo   # then open console.html
+adaptobs matrix --split evaluation --out /tmp/eval.json                    # the full comparison, about 2 minutes
+```
+
+Details: [README](programs/aerial-observatory/docs/adaptive-observatory/README.md),
+[results](programs/aerial-observatory/docs/adaptive-observatory/RESULTS.md),
+[protocol](programs/aerial-observatory/docs/adaptive-observatory/PROTOCOL.md).
 
 ## Install
 

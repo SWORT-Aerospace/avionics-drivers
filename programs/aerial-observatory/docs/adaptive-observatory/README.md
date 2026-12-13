@@ -19,7 +19,29 @@ mission in which navigation quality and instrument quality change
 independently, flown by four systems on identical worlds, and scored against
 truth that only the evaluator holds.
 
+## In plain words
+
+An aircraft flies a survey. Some of what it collects turns out bad, and
+normally nobody knows until after landing. This experiment asks whether a
+small science module could notice in flight, and spend spare battery
+re-measuring the parts worth re-measuring.
+
+| Step | What happens | Who does it |
+|---|---|---|
+| 1. Observe | fly a survey line and record elevation for each tile | instrument (simulated) |
+| 2. Judge | score each tile: enough returns, clean fit, navigation good enough? | science module |
+| 3. Ask | propose one follow-up from a short fixed list, with the reason and the cost | planner |
+| 4. Check | accept or reject it against boundary, battery reserve and navigation limits | independent checker |
+| 5. Verify | compare what was accepted with the truth nobody onboard could see | evaluator, after the flight |
+
+Four systems fly the same missions: one that never adapts (A), one that only
+watches navigation (B), one that only adapts (C), and one that does both (D).
+
 ## The result, stated first
+
+<p align="center">
+  <img src="figures/evaluation_synthetic.png" alt="Mean verified and wrongly accepted tiles per mission for configurations A to D, held-out synthetic seeds" width="92%">
+</p>
 
 The research question was whether combining navigation-quality information
 with measurement-recoverability estimates increases independently verified
@@ -45,6 +67,18 @@ coverage under a fixed budget. **On the held-out evaluation seeds it did not.**
 
 Full tables, the replay results and the failed hypotheses are in
 [RESULTS.md](RESULTS.md).
+
+## See one mission
+
+`adaptobs run` writes a self-contained replay page. The operator view shows
+only what the system knew; a separate evaluator tab shows the truth.
+
+<p align="center">
+  <img src="figures/console-replay.jpg" alt="Replay console, operator view: collection plan, navigation and instrument evidence, proposed next observation and decision timeline. Labelled as a simulation replay." width="92%">
+</p>
+
+A screenshot shows that the page renders. It is not evidence that adaptive
+behaviour works; the evidence is the table above and [RESULTS.md](RESULTS.md).
 
 ## What exists
 
@@ -72,6 +106,7 @@ adaptobs run --family F4 --seed 2000 --config D --out /tmp/adaptobs-demo
 adaptobs matrix --split evaluation --out /tmp/eval.json            # about 2 minutes
 adaptobs matrix --split evaluation --replay --out /tmp/replay.json # recorded-flight replay
 python programs/aerial-observatory/tools/adaptive_summary.py /tmp/eval.json
+python programs/aerial-observatory/tools/plot_adaptive_results.py /tmp/eval.json /tmp/eval.png   # needs matplotlib
 pytest programs/aerial-observatory/adaptiveobs -q
 ```
 
