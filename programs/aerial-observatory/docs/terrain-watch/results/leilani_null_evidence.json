@@ -1,0 +1,211 @@
+{
+ "note": "Real point clouds, no change expected. One USGS 3DEP lidar campaign (HI_Volcano_B1_2019) over a 1 km square near Leilani Estates, Hawaii, split by flight day: 2019-07-19 against 2019-07-21 and 22. Same sensor and campaign, so this is a best-case noise floor and not a repeat survey. Project parameters, stable area and held-out region were committed (01465b3) before the comparison ran; the only change after that commit was adding the required CRS member to the stable-area file, which the intake check had refused.",
+ "inputs": {
+  "collection": "HI_Volcano_B1_2019",
+  "points_inside_box_all_classes": 234324224,
+  "ground_points": 29119310,
+  "nodes_read": 8598,
+  "fetched_file_sha256": "77d4acce54d0a544ce76b2f27706c8b2e69a315076fce3201d1e28107d387ba4",
+  "day_a_points": 5440859,
+  "day_b_points": 23678451,
+  "box_utm_epsg_32605": [
+   298898.69,
+   2152452.21,
+   299898.69,
+   2153452.21
+  ]
+ },
+ "parameters": {
+  "core_spacing_m": 2.0,
+  "cyl_radius_m": 1.0,
+  "normal_radii_m": [
+   2.0,
+   4.0
+  ],
+  "max_distance_m": 5.0,
+  "min_cells": 4,
+  "normal_orientation": "upward (+Z)",
+  "implementation": "py4dgeo M3C2"
+ },
+ "coverage": {
+  "grid_cells": 251001,
+  "cell_area_m2": 4.0,
+  "covered_from": 208714,
+  "covered_to": 230603,
+  "overlap_cells": 206626,
+  "overlap_fraction_of_union": 0.887984494458316,
+  "only_in_from": 2088,
+  "only_in_to": 23977,
+  "compared_cells": 201020,
+  "note": "cells outside the overlap are no_data; they are not assessed"
+ },
+ "alignment": {
+  "method": "vertical_offset",
+  "applied": true,
+  "applied_vertical_offset_m": 0.0,
+  "coregistration": null,
+  "coregistration_rejected": null,
+  "estimated_from": "declared alignment-control cells only",
+  "residual_before_control": {
+   "n": 63414,
+   "median_m": 0.0,
+   "mean_m": -0.006370911786040923,
+   "std_m": 0.19462244668692685,
+   "nmad_m": 0.037065000000008425,
+   "p95_abs_m": 0.20000000000001705
+  },
+  "residual_before_checkpoints": {
+   "n": 63702,
+   "median_m": 0.0,
+   "mean_m": -0.006423503186713156,
+   "std_m": 0.13314984647549896,
+   "nmad_m": 0.037064999999966285,
+   "p95_abs_m": 0.18500000000000227
+  },
+  "residual_after_control": {
+   "n": 61178,
+   "median_m": -0.002498977662850508,
+   "mean_m": -0.006548542245207864,
+   "std_m": 0.07411983352018552,
+   "nmad_m": 0.018403608558903238,
+   "p95_abs_m": 0.10866280136924983
+  },
+  "residual_after_checkpoints": {
+   "n": 61622,
+   "median_m": -0.0024275857567976535,
+   "mean_m": -0.005524709585380022,
+   "std_m": 0.06788607474800878,
+   "nmad_m": 0.017942143845161296,
+   "p95_abs_m": 0.09896485609383582
+  },
+  "horizontal_shift_diagnostic": {
+   "dx_east_m": -0.06674982807055109,
+   "dy_north_m": -0.050597806933419615,
+   "magnitude_m": 0.08375964191613844,
+   "magnitude_cells": 0.04187982095806922,
+   "variance_explained": 0.005697179198560942,
+   "control_cells": 50737,
+   "note": "first-order estimate on stable control cells; reported, never applied"
+  },
+  "horizontal_shift_diagnostic_after": null,
+  "horizontal_alignment": "not applied; horizontal misregistration is diagnosed, not corrected"
+ },
+ "uncertainty": {
+  "source": "empirical: robust spread of M3C2 distances on independent stable checkpoints",
+  "registration_term_m": 0.017942143845161296,
+  "bias_term_m": 0.0024275857567976535,
+  "formula": "LoD95 = 1.96 * (sqrt(s1^2/n1 + s2^2/n2) + reg) + |median residual|",
+  "note": "local roughness and sampling term from py4dgeo; when reg is empirical it already contains some roughness, so the LoD is conservative",
+  "lod_median_m": 0.06391321305414428,
+  "all_checkpoints": {
+   "n": 61622,
+   "median_m": -0.0024275857567976535,
+   "mean_m": -0.005524709585380022,
+   "std_m": 0.06788607474800878,
+   "nmad_m": 0.017942143845161296,
+   "p95_abs_m": 0.09896485609383582
+  },
+  "significance": "reported"
+ },
+ "cells": {
+  "no_data": 49981,
+  "significance_withheld": 13174,
+  "below_detection_limit": 181554,
+  "change_detected": 6292
+ },
+ "held_out_evaluation": {
+  "residual": {
+   "n": 53298,
+   "median_m": -0.004530536965583507,
+   "mean_m": -0.008683993608221478,
+   "std_m": 0.06045343326095285,
+   "nmad_m": 0.024314730883623997,
+   "p95_abs_m": 0.0904477656089015
+  },
+  "cells": 53298,
+  "exceedance_rate": 0.04283632458966099,
+  "nominal_rate": 0.05,
+  "note": "share of held-out stable cells that exceed the detection limit set elsewhere; about 5% is expected if the limit transfers to ground it was not derived from"
+ },
+ "timing": {
+  "compute_seconds": 18.022
+ },
+ "warnings": [],
+ "candidates_all_false_by_construction": {
+  "count": 116,
+  "total_area_m2": 2544.0,
+  "median_area_m2": 20.0,
+  "max_area_m2": 92.0,
+  "by_direction": {
+   "surface_gain": 6,
+   "surface_lowering": 110
+  },
+  "largest_abs_mean_change_m": 1.2891700968764273,
+  "largest_max_abs_change_m": 3.0007784029892175
+ },
+ "sensitivity": [
+  {
+   "lod_multiplier": 0.75,
+   "min_cells": 1,
+   "candidates": 9238,
+   "candidate_area_m2": 54044.0,
+   "detected_cells": 13511
+  },
+  {
+   "lod_multiplier": 0.75,
+   "min_cells": 4,
+   "candidates": 398,
+   "candidate_area_m2": 10412.0,
+   "detected_cells": 13511
+  },
+  {
+   "lod_multiplier": 0.75,
+   "min_cells": 8,
+   "candidates": 81,
+   "candidate_area_m2": 4400.0,
+   "detected_cells": 13511
+  },
+  {
+   "lod_multiplier": 1.0,
+   "min_cells": 1,
+   "candidates": 4906,
+   "candidate_area_m2": 25168.0,
+   "detected_cells": 6292
+  },
+  {
+   "lod_multiplier": 1.0,
+   "min_cells": 4,
+   "candidates": 116,
+   "candidate_area_m2": 2544.0,
+   "detected_cells": 6292
+  },
+  {
+   "lod_multiplier": 1.0,
+   "min_cells": 8,
+   "candidates": 17,
+   "candidate_area_m2": 680.0,
+   "detected_cells": 6292
+  },
+  {
+   "lod_multiplier": 1.5,
+   "min_cells": 1,
+   "candidates": 1516,
+   "candidate_area_m2": 6924.0,
+   "detected_cells": 1731
+  },
+  {
+   "lod_multiplier": 1.5,
+   "min_cells": 4,
+   "candidates": 14,
+   "candidate_area_m2": 268.0,
+   "detected_cells": 1731
+  },
+  {
+   "lod_multiplier": 1.5,
+   "min_cells": 8,
+   "candidates": 1,
+   "candidate_area_m2": 32.0,
+   "detected_cells": 1731
+  }
+ ]
+}

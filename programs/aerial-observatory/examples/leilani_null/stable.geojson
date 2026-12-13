@@ -1,6 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "whole site, inset 20 m",
+ "swort_crs": "EPSG:32605",
  "features": [
   {
    "type": "Feature",

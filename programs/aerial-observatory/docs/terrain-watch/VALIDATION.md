@@ -293,3 +293,65 @@ Consequence for use, added to the list in section 2: do not quote a single
 site-wide detection limit for a real project. Either require stable control
 distributed across the site, including near every area of interest, or report
 a held-out region and widen the limit to what it shows.
+
+## 6. Real point clouds with no change expected (2026-12-13)
+
+Until this section every point-cloud result came from synthetic clouds. This is
+the first run of the `m3c2` backend on real lidar. It is a no-change test: it
+measures how many candidates the pipeline raises when nothing moved. It says
+nothing about whether the pipeline finds real change in point clouds.
+
+**Data (real, public domain).** USGS 3D Elevation Program collection
+`HI_Volcano_B1_2019`, a 1 km square near Leilani Estates, Hawaii, ground class
+only, 29,119,310 points. One campaign, split by flight day: 2019-07-19
+(5,440,859 points) against 2019-07-21 and 22 (23,678,451 points). Details and
+how to fetch it are in [DATA.md](DATA.md).
+
+**Declared first.** The project file, stable area, held-out region (eastern
+quarter, 50 m guard) and all parameters were committed before the comparison
+ran (commit `01465b3`), and it was run once. One file changed after that
+commit: the stable-area file gained the required `swort_crs` member, because
+the intake check refused it without one. No analysis parameter changed.
+
+**Result.** Evidence file:
+[results/leilani_null_evidence.json](results/leilani_null_evidence.json).
+
+| Measure | Value |
+|---|---|
+| Cells compared (2 m) | 201,020 of 251,001 |
+| Vertical offset applied | 0.000 m |
+| Checkpoint residual after alignment | median -0.002 m, robust spread 0.018 m (n = 61,622) |
+| Median detection limit | 0.064 m |
+| Cells above the limit | 6,292 (3.1% of compared) |
+| **Candidates raised (4 or more joined cells)** | **116, all false by construction** |
+| Area of those candidates | 2,544 m2, 0.3% of the compared area; median 20 m2, largest 92 m2 |
+| Direction | 110 lowering, 6 gain |
+| Held-out ground: share above the limit | 4.28% against a nominal 5% (53,298 cells) |
+| Held-out ground: residual | median -0.005 m, robust spread 0.024 m |
+| Compute time for the comparison | 18.0 s |
+
+**What this shows.**
+
+1. The point-cloud path runs on real data at this size in seconds.
+2. The detection limit transfers to ground it was not derived from: 4.28% of
+   held-out stable cells exceed a limit built for 5%. This is the check that
+   failed on the Svalbard grids in section 5; here it passes.
+3. A calibrated limit still leaves false candidates. 116 small patches were
+   raised on ground where nothing is known to have moved. An analyst would have
+   to dismiss every one. Requiring 8 joined cells instead of 4 would have cut
+   this to 17, as the sensitivity table in the evidence file shows, but the
+   threshold was declared at 4 and is not changed after the fact.
+4. The false candidates lean one way (110 lowering, 6 gain). The cause was not
+   investigated. A likely one is that the two days sample vegetation or rough
+   lava edges differently in the ground class. That is a guess, not a finding.
+
+**What this does not show.**
+
+- It is one campaign and one sensor, days apart. A repeat survey years apart,
+  with a different sensor or processing, will have a higher noise floor. This
+  is a best case.
+- No real change was present, so no detection rate can be taken from it.
+- The vertical reference was not read from the collection metadata. Both
+  inputs share it, so it cancels here, but it is unverified.
+- A true repeat pair was sought and not found: the 2017 island-wide collection
+  has no points at this site or at the Kilauea summit box that was tried.
