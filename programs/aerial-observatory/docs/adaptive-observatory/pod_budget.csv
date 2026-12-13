@@ -1,0 +1,12 @@
+item,quantity,mass_g,power_avg_w,power_peak_w,data_rate_kbps,storage_gb_per_hour,unit_cost_usd,status,basis
+Ranging instrument,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,no instrument selected
+Pod processor,1,TBD,TBD,TBD,n/a,n/a,TBD,TBD,no processor selected
+Time source (pulse per second),1,TBD,TBD,TBD,n/a,n/a,TBD,TBD,may come from the aircraft
+Inertial unit for the instrument,1,TBD,TBD,TBD,TBD,TBD,TBD,TBD,needed only if the aircraft attitude stream is insufficient
+Removable storage,1,TBD,TBD,TBD,n/a,TBD,TBD,TBD,
+Power conditioning and fuse,1,TBD,TBD,TBD,n/a,n/a,TBD,TBD,
+Enclosure and mount,1,TBD,n/a,n/a,n/a,n/a,TBD,TBD,no airframe selected
+Harness and connectors,1,TBD,n/a,n/a,n/a,n/a,TBD,TBD,
+Thermal provision,1,TBD,TBD,TBD,n/a,n/a,TBD,TBD,environment not defined
+Margin policy,n/a,placeholder 20 percent,placeholder 20 percent,placeholder 20 percent,n/a,n/a,n/a,placeholder,a common early-design allowance; not derived for this pod
+Planner decision time on target,n/a,n/a,n/a,n/a,n/a,n/a,n/a,TBD,measured only on an x86 cloud host: 20.7 ms maximum
