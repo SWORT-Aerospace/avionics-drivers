@@ -58,7 +58,7 @@ LEGACY = ParamFamily(
     glitch_lon="SIM_GPS_GLITCH_Y",
     byte_loss="SIM_GPS_BYTELOSS",
     num_sats="SIM_GPS_NUMSATS",
-    jam=None,
+    jam="SIM_GPS_JAM",  # seen on ArduCopter 4.6.3; absent on 3.3. Probed, never assumed
 )
 
 CURRENT = ParamFamily(
