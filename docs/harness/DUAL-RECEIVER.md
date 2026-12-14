@@ -116,17 +116,18 @@ have been graded A with no warning. Now:
 - When a second receiver is enabled, every flight record states so and states
   which receivers the faults reached (`second_receiver`, `fault_receivers` in
   the header). Records of single-receiver vehicles are unchanged.
-- The two runs flown before this change (rows 2 and 3) do not carry those
-  header fields; the summary file marks that.
+- The no-affinity run (row 2) was flown before this change and does not carry
+  those header fields; the summary file marks that. The grade A run (row 3)
+  was flown again on 2026-12-14 with the fields recorded: grade A, 14 of 14,
+  the same verdict in every scenario as the first flight.
 
 **The scorecard now says so.** A scorecard for a two-receiver vehicle flown
 under the standard suite carries a scope note beside the grade: "faults
 reached receiver 1 of 2: this grade covers a faulty receiver, not interference
 that reaches both receivers". The note is printed by `srk`, shown in the HTML
 report and stored in the scorecard as `scope_notes`. It never changes the
-letter, so the grading version is unchanged. Three tests cover it. The grade A
-run above was flown before its records carried the receiver fields, so its
-stored scorecard has no note; a new run of the same command does.
+letter, so the grading version is unchanged. Three tests cover it. The stored
+grade A record carries the note.
 
 Still open: whether such a grade should be withheld until the both-receivers
 control has been flown. That would be a grading-version change and deserves

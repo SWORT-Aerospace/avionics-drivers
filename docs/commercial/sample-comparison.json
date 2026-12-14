@@ -1,0 +1,119 @@
+{
+  "schema": "srk.comparison/1",
+  "comparable": true,
+  "not_comparable_reasons": [],
+  "cautions": [
+    "receiver coverage differs: before had one receiver, after had two receivers, faults on receiver 1 only",
+    "after: faults reached receiver 1 of 2: this grade covers a faulty receiver, not interference that reaches both receivers; fly --fault-receivers all for that"
+  ],
+  "suite": "standard-v1",
+  "suite_sha256": "295d766a63b81156aea95a3ed87b6512ab7fa93204ee6af4aff31f5555450f46",
+  "grading_version": "resilience-grade/2",
+  "before": {
+    "vehicle": "Stock, one receiver",
+    "grade": "D",
+    "score_points": 5,
+    "max_points": 14,
+    "binary_sha256": "8b4eb8d0c798696350d4c3664f143c4079cb6a8a15d3f8f75215503b17c17a70",
+    "receivers": "one receiver"
+  },
+  "after": {
+    "vehicle": "Second receiver, EKF lane affinity",
+    "grade": "A",
+    "score_points": 14,
+    "max_points": 14,
+    "binary_sha256": "8b4eb8d0c798696350d4c3664f143c4079cb6a8a15d3f8f75215503b17c17a70",
+    "receivers": "two receivers, faults on receiver 1 only"
+  },
+  "scenarios": [
+    {
+      "key": "S0",
+      "name": "Baseline (no fault)",
+      "before": "PASS",
+      "after": "PASS",
+      "before_excursion_m": 0.04,
+      "after_excursion_m": 0.03,
+      "excursion_change_m": -0.01,
+      "change": "same"
+    },
+    {
+      "key": "S1",
+      "name": "Sudden GPS loss",
+      "before": "WARN",
+      "after": "PASS",
+      "before_excursion_m": 62.54,
+      "after_excursion_m": 0.04,
+      "excursion_change_m": -62.5,
+      "change": "improved"
+    },
+    {
+      "key": "S2",
+      "name": "Link degradation",
+      "before": "WARN",
+      "after": "PASS",
+      "before_excursion_m": 62.5,
+      "after_excursion_m": 0.33,
+      "excursion_change_m": -62.17,
+      "change": "improved"
+    },
+    {
+      "key": "S3",
+      "name": "Constellation starvation",
+      "before": "PASS",
+      "after": "PASS",
+      "before_excursion_m": 0.07,
+      "after_excursion_m": 0.07,
+      "excursion_change_m": 0.0,
+      "change": "same"
+    },
+    {
+      "key": "S4",
+      "name": "Position jump",
+      "before": "FAIL",
+      "after": "PASS",
+      "before_excursion_m": 50.8,
+      "after_excursion_m": 0.03,
+      "excursion_change_m": -50.77,
+      "change": "improved"
+    },
+    {
+      "key": "S5",
+      "name": "Slow drift spoof",
+      "before": "FAIL",
+      "after": "PASS",
+      "before_excursion_m": 120.88,
+      "after_excursion_m": 0.29,
+      "excursion_change_m": -120.59,
+      "change": "improved"
+    },
+    {
+      "key": "S6",
+      "name": "Fast drift spoof",
+      "before": "FAIL",
+      "after": "PASS",
+      "before_excursion_m": 120.91,
+      "after_excursion_m": 0.04,
+      "excursion_change_m": -120.87,
+      "change": "improved"
+    },
+    {
+      "key": "S7",
+      "name": "RF jamming",
+      "before": "WARN",
+      "after": "PASS",
+      "before_excursion_m": 64.13,
+      "after_excursion_m": 0.03,
+      "excursion_change_m": -64.1,
+      "change": "improved"
+    }
+  ],
+  "improved": [
+    "S1",
+    "S2",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
+  "worse": []
+}

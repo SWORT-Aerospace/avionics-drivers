@@ -1,0 +1,46 @@
+name: Assessment request
+description: Ask SWORT to grade a vehicle configuration or study a change. This issue is public.
+title: "Assessment request: "
+labels: ["commercial"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Describe the vehicle class and your question only.
+        Do not post parameter files, program names, export-controlled detail or personal data.
+        For anything private, email contact@swort.net instead.
+  - type: dropdown
+    id: offer
+    attributes:
+      label: What do you want?
+      options:
+        - Configuration assessment (grade one configuration)
+        - Before and after study (grade a change)
+        - Custom scenario pack
+        - Terrain Watch pilot on existing survey data
+        - Not sure yet
+    validations:
+      required: true
+  - type: input
+    id: vehicle
+    attributes:
+      label: Vehicle class and autopilot
+      description: For example "small multirotor, ArduCopter 4.6". No program names.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question you want answered
+      description: For example "does a second GPS receiver change the grade?"
+    validations:
+      required: true
+  - type: checkboxes
+    id: understood
+    attributes:
+      label: Before you submit
+      options:
+        - label: I understand results are from simulation and are not a certification.
+          required: true
+        - label: I have not included sensitive or export-controlled detail.
+          required: true

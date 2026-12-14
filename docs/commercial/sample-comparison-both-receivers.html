@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNSS Resilience Comparison</title>
+<style>
+  :root { --ink:#0b1b33; --muted:#5b6b82; --line:#e3e8ef; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); background:var(--bg); line-height:1.5; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+           padding-bottom:16px; border-bottom:2px solid var(--line); }
+  .title { font-size:13px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; }
+  .hero { display:flex; gap:20px; align-items:center; flex-wrap:wrap; background:#fff;
+          border:1px solid var(--line); border-radius:14px; padding:20px; margin:24px 0; }
+  .side { display:flex; gap:14px; align-items:center; flex:1 1 300px; }
+  .arrow { font-size:28px; color:var(--muted); }
+  .grade { width:84px; height:84px; border-radius:14px; display:flex; align-items:center;
+           justify-content:center; font-size:48px; font-weight:800; color:#fff; flex:none; }
+  .sub { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); font-size:14px; }
+  th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { background:#eef2f7; font-size:12px; color:var(--muted); text-transform:uppercase; }
+  td.k { font-weight:700; color:var(--muted); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .badge { color:#fff; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+  .warn { background:#fff4e5; border:1px solid #ffd8a8; color:#8a5200; padding:12px 14px;
+          border-radius:10px; margin:16px 0; font-size:14px; }
+  footer { margin-top:32px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:16px; }
+  code { background:#eef2f7; padding:1px 5px; border-radius:5px; font-size:12px; }
+</style></head>
+<body><div class="wrap">
+<header><svg width="150" height="34" viewBox="0 0 150 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SWORT Aerospace">
+<path d="M4 7 L16 3 L28 7 L28 19 Q28 27 16 31 Q4 27 4 19 Z" fill="none" stroke="#0b63ce" stroke-width="2.2"/>
+<path d="M10 16 L15 21 L23 10" fill="none" stroke="#0b63ce" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="16" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#0b1b33">SWORT</text>
+<text x="38" y="29" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="9.5" letter-spacing="2.4" fill="#5b6b82">AEROSPACE</text>
+</svg><div class="title">GNSS Resilience Comparison</div></header>
+<div class="warn"><b>Read with these limits.</b><ul><li>receiver coverage differs: before had one receiver, after had two receivers, faults on both</li></ul></div>
+<div class="hero"><div class="side"><div class="grade" style="background:#cf5500">D</div><div><b>Stock, one receiver</b><div class="sub">5/14 points · one receiver</div><div class="sub">binary 8b4eb8d0c798</div></div></div><div class="arrow">&rarr;</div><div class="side"><div class="grade" style="background:#cf5500">D</div><div><b>Second receiver, EKF lane affinity, faults on both</b><div class="sub">5/14 points · two receivers, faults on both</div><div class="sub">binary 8b4eb8d0c798</div></div></div></div>
+<table>
+<tr><th>#</th><th>Scenario</th><th>Before</th><th>Worst</th><th>After</th><th>Worst</th><th>Change</th></tr>
+<tr><td class="k">S0</td><td><b>Baseline (no fault)</b></td><td><span class="badge" style="background:#1a7f37">PASS</span></td><td class="num">0.0 m</td><td><span class="badge" style="background:#1a7f37">PASS</span></td><td class="num">0.0 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S1</td><td><b>Sudden GPS loss</b></td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">62.5 m</td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">62.5 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S2</td><td><b>Link degradation</b></td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">62.5 m</td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">62.4 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S3</td><td><b>Constellation starvation</b></td><td><span class="badge" style="background:#1a7f37">PASS</span></td><td class="num">0.1 m</td><td><span class="badge" style="background:#1a7f37">PASS</span></td><td class="num">0.1 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S4</td><td><b>Position jump</b></td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">50.8 m</td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">50.8 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S5</td><td><b>Slow drift spoof</b></td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">120.9 m</td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">120.8 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S6</td><td><b>Fast drift spoof</b></td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">120.9 m</td><td><span class="badge" style="background:#cf222e">FAIL</span></td><td class="num">120.9 m</td><td style="color:#636c76;font-weight:700">same</td></tr><tr><td class="k">S7</td><td><b>RF jamming</b></td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">64.1 m</td><td><span class="badge" style="background:#bf8700">WARN</span></td><td class="num">59.5 m</td><td style="color:#636c76;font-weight:700">same</td></tr>
+</table>
+<footer>
+Suite <code>standard-v1</code> · 295d766a63b8 · grading <code>resilience-grade/2</code> · 2026-12-14.
+"Worst" is the largest displacement from the hold point over the flights of a scenario, against the
+simulator reference. Software in the loop: a comparative indicator, not a certification, an airworthiness
+statement or a claim about behaviour in real interference.
+</footer>
+</div></body></html>

@@ -9,6 +9,7 @@ Point it at an autopilot and get a resilience grade for the aircraft:
               --vehicle "My F450" --out runs/f450    fly the suite, grade it, write a report
     srk score runs/f450                         re-grade recorded flights (JSON)
     srk report runs/f450 --out card.html        (re)build the HTML scorecard
+    srk compare runs/before runs/after --out cmp.html   before and after a change
 
 ``srk test`` records every flight, so a grade can always be re-derived and
 audited from the raw records, and new figures drawn without re-flying.
@@ -115,6 +116,30 @@ def cmd_report(a) -> int:
                              figures_dir=a.figures and Path(a.figures), json_out=None)
 
 
+def cmd_compare(a) -> int:
+    from . import compare as cmp
+    cards = []
+    for records, label in ((a.before, a.before_label), (a.after, a.after_label)):
+        flights = _collect(Path(records))
+        if not flights:
+            print(f"no flight records under {records}", file=sys.stderr)
+            return 1
+        cards.append(build_scorecard(flights, vehicle=label, autopilot=_autopilot_identity(flights)))
+    c = cmp.compare(*cards)
+    print("  " + cmp.summary_line(c))
+    for n in c["cautions"]:
+        print(f"  caution: {n}")
+    for r in c["scenarios"]:
+        print(f"  {r['key']:3s}{r['name']:28s}{r['before']:8s}-> {r['after']:8s}{r['change']}")
+    if a.out:
+        cmp.write(c, Path(a.out))
+        print(f"\n  comparison HTML: {a.out}")
+    if a.json:
+        Path(a.json).write_text(json.dumps(c, indent=2))
+        print(f"  comparison JSON: {a.json}")
+    return 0 if c["comparable"] else 2
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="srk", description=__doc__.splitlines()[0])
     p.add_argument("--version", action="version", version=f"srk {__version__} (suite {SUITE_VERSION})")
@@ -148,6 +173,15 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--vehicle", default="unnamed vehicle")
     sp.add_argument("--figures", help="directory of PNG figures to embed")
     sp.set_defaults(fn=cmd_report)
+
+    sp = sub.add_parser("compare", help="compare two recorded campaigns, before and after a change")
+    sp.add_argument("before")
+    sp.add_argument("after")
+    sp.add_argument("--before-label", default="before")
+    sp.add_argument("--after-label", default="after")
+    sp.add_argument("--out", help="write a self-contained HTML comparison")
+    sp.add_argument("--json", help="write the comparison as JSON")
+    sp.set_defaults(fn=cmd_compare)
 
     a = p.parse_args(argv)
     try:
