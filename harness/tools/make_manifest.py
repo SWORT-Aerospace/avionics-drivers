@@ -68,7 +68,7 @@ def build_manifest(records: Path, vehicle: str, tarball: Path | None,
                     "tarball": None if tarball is None else {"path": tarball.name, "sha256": _sha256(tarball)},
                     "files": record_hashes},
         "reproduce": [
-            "tar xzf records.tar.gz -C /tmp/run",
+            "mkdir -p /tmp/run && tar xzf records.tar.gz -C /tmp/run",
             f'srk score /tmp/run --vehicle "{vehicle}"',
             "python harness/tools/make_manifest.py /tmp/run "
             f'--vehicle "{vehicle}" --out-md /tmp/MANIFEST.md --out-json /tmp/MANIFEST.json',

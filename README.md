@@ -148,10 +148,21 @@ with no autopilot present:
 srk score runs/f450                      # prints the scorecard
 ```
 
+Compare two recorded campaigns, for example before and after a change:
+
+```sh
+srk compare runs/before runs/after --out compare.html
+```
+
+The comparison refuses to state a change when the two runs flew different
+suites or either grade was withheld, and it lists anything that limits the
+reading, such as a different autopilot binary.
+
 You can grade the committed sample run the same way, without building
 anything:
 
 ```sh
+mkdir -p /tmp/run
 tar xzf results/standard-v1/arducopter-4.7.3-sitl/records.tar.gz -C /tmp/run
 srk score /tmp/run                       # prints the same D
 ```
@@ -275,7 +286,7 @@ Most open GNSS-security work either detects spoofing from the signal (often
 with machine learning) or fuzzes the MAVLink protocol. Those live on the
 monitor and the message. This kit does the thing those skip: it grades the
 flight behaviour of the vehicle under a fixed, reproducible attack suite, with
-real SITL flights and a signed-off scorecard. A natural next step is to drive
+real SITL flights and a scorecard anyone can recompute from the records. A natural next step is to drive
 the same scenarios from recorded real-world spoofing captures, such as the
 public TEXBAT battery, through the hardware bench interposer on the roadmap.
 
@@ -302,11 +313,22 @@ record in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Commercial
 
-The kit, the scenarios and the drivers are open and free. SWORT Aerospace
-offers witnessed certified reports, a hardware bench interposer that runs the
-suite on a real airframe, custom scenario packs, and resilience engineering to
-close the gaps the kit finds. See [docs/COMMERCIAL.md](docs/COMMERCIAL.md).
-Enquiries: contact@swort.net.
+The kit is open and free. If you would rather have the work done, SWORT
+Aerospace takes scoped, quoted engagements:
+
+| Offer | Status today |
+|---|---|
+| Grade your ArduCopter configuration | deliverable now, in simulation |
+| Before and after study of a change (`srk compare`) | deliverable now, in simulation; [sample](docs/commercial/SAMPLE-ASSESSMENT.md) |
+| Custom scenario pack | by arrangement |
+| Hardware bench run | not available; designed, not built |
+| Terrain Watch pilot on your existing surveys | draft scope; no customer pilot yet |
+
+Every deliverable comes with the raw records so the grade can be recomputed.
+No certification is offered and none is implied. Details, the engagement
+steps and what we will not say are in [docs/COMMERCIAL.md](docs/COMMERCIAL.md).
+Enquiries: contact@swort.net, or open an
+[assessment request](https://github.com/SWORT-Aerospace/avionics-drivers/issues/new?template=assessment-request.yml).
 
 ## License
 

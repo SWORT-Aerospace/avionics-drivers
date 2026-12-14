@@ -21,7 +21,7 @@ result and to tell what changed between two reports. The committed example is
 Regenerate it:
 
 ```sh
-tar xzf records.tar.gz -C /tmp/run
+mkdir -p /tmp/run && tar xzf records.tar.gz -C /tmp/run
 srk score /tmp/run --vehicle "ArduCopter 4.7.3 SITL (quad-X reference)"
 python harness/tools/make_manifest.py /tmp/run --vehicle "ArduCopter 4.7.3 SITL (quad-X reference)" \
     --tarball records.tar.gz --out-md /tmp/MANIFEST.md --out-json /tmp/MANIFEST.json

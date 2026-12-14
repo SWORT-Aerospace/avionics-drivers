@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+blank_issues_enabled: true
+contact_links:
+  - name: Commercial enquiry
+    url: https://github.com/SWORT-Aerospace/avionics-drivers/blob/main/docs/COMMERCIAL.md
+    about: Offers, what a result looks like, and how to reach SWORT privately.
+  - name: Report a security problem privately
+    url: https://github.com/SWORT-Aerospace/avionics-drivers/blob/main/SECURITY.md
+    about: Please do not open a public issue for a vulnerability.

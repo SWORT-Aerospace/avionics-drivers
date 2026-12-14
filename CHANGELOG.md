@@ -1,5 +1,19 @@
 # Changelog
 
+## Commercial readiness (2026-12-14)
+
+- **`srk compare`:** a before and after report for two recorded campaigns
+  (HTML and JSON). It refuses to state a change when the suites or grading
+  versions differ or a grade was withheld, and lists what limits the reading.
+- **Sample deliverable:** `docs/commercial/SAMPLE-ASSESSMENT.md`, built from
+  SWORT's own dual-receiver runs. Not customer work.
+- **Commercial page rewritten:** each offer now states what is sent, what is
+  returned and whether it can be delivered today. "Certified" wording removed:
+  no certification is offered.
+- **Issue forms, `SECURITY.md`, `SUPPORT.md`.**
+- **Grade A record re-flown** with receiver fields recorded: A, 14 of 14 again,
+  now carrying its scope note.
+
 ## Follow-up experiments (2026-12-13)
 
 Simulation, replay and public data only. No flight, no hardware.

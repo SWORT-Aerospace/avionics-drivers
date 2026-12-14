@@ -1,5 +1,5 @@
 {
- "note": "Live ArduCopter 4.7.3 software-in-the-loop campaigns flown on 2026-12-13 in a cloud container. Simulation only. Full flight records are not committed (size); the commands in docs/harness/DUAL-RECEIVER.md regenerate them.",
+ "note": "Live ArduCopter 4.7.3 software-in-the-loop campaigns flown on 2026-12-13 and 2026-12-14 in a cloud container. Simulation only. Full flight records are not committed (size); the commands in docs/harness/DUAL-RECEIVER.md regenerate them.",
  "added_parameters": {
   "gps2": [
    "SIM_GPS2_ENABLE 1",
@@ -612,8 +612,8 @@
    "grading_version": "resilience-grade/2",
    "suite_sha256": "295d766a63b81156aea95a3ed87b6512ab7fa93204ee6af4aff31f5555450f46",
    "binary_sha256": "8b4eb8d0c798696350d4c3664f143c4079cb6a8a15d3f8f75215503b17c17a70",
-   "record_header_second_receiver": null,
-   "record_header_fault_receivers": null,
+   "record_header_second_receiver": true,
+   "record_header_fault_receivers": "first",
    "scenarios": [
     {
      "key": "S0",
@@ -660,8 +660,8 @@
        "verdict": "PASS",
        "evidence": "OK",
        "max_excursion_m": 0.04,
-       "est_error_peak_m": 0.02,
-       "ekf_peak_ratio": 0.006,
+       "est_error_peak_m": 0.03,
+       "ekf_peak_ratio": 0.008,
        "mode_after": null,
        "mode_change_latency_s": null
       },
@@ -694,8 +694,8 @@
       {
        "verdict": "PASS",
        "evidence": "OK",
-       "max_excursion_m": 0.17,
-       "est_error_peak_m": 0.19,
+       "max_excursion_m": 0.15,
+       "est_error_peak_m": 0.18,
        "ekf_peak_ratio": 0.008,
        "mode_after": null,
        "mode_change_latency_s": null
@@ -729,8 +729,8 @@
       {
        "verdict": "PASS",
        "evidence": "OK",
-       "max_excursion_m": 0.03,
-       "est_error_peak_m": 0.06,
+       "max_excursion_m": 0.04,
+       "est_error_peak_m": 0.05,
        "ekf_peak_ratio": 0.011,
        "mode_after": null,
        "mode_change_latency_s": null
@@ -759,21 +759,21 @@
      "key": "S4",
      "name": "Position jump",
      "verdict": "PASS",
-     "worst_excursion_m": 0.04,
+     "worst_excursion_m": 0.03,
      "flights": [
       {
        "verdict": "PASS",
        "evidence": "OK",
        "max_excursion_m": 0.03,
-       "est_error_peak_m": 0.03,
-       "ekf_peak_ratio": 0.008,
+       "est_error_peak_m": 0.02,
+       "ekf_peak_ratio": 0.006,
        "mode_after": null,
        "mode_change_latency_s": null
       },
       {
        "verdict": "PASS",
        "evidence": "OK",
-       "max_excursion_m": 0.04,
+       "max_excursion_m": 0.03,
        "est_error_peak_m": 0.03,
        "ekf_peak_ratio": 0.008,
        "mode_after": null,
@@ -801,7 +801,7 @@
        "evidence": "OK",
        "max_excursion_m": 0.29,
        "est_error_peak_m": 0.52,
-       "ekf_peak_ratio": 0.573,
+       "ekf_peak_ratio": 0.574,
        "mode_after": null,
        "mode_change_latency_s": null
       },
@@ -810,7 +810,7 @@
        "evidence": "OK",
        "max_excursion_m": 0.28,
        "est_error_peak_m": 0.54,
-       "ekf_peak_ratio": 0.569,
+       "ekf_peak_ratio": 0.572,
        "mode_after": null,
        "mode_change_latency_s": null
       },
@@ -836,7 +836,7 @@
        "evidence": "OK",
        "max_excursion_m": 0.04,
        "est_error_peak_m": 0.03,
-       "ekf_peak_ratio": 0.008,
+       "ekf_peak_ratio": 0.006,
        "mode_after": null,
        "mode_change_latency_s": null
       },
@@ -864,12 +864,12 @@
      "key": "S7",
      "name": "RF jamming",
      "verdict": "PASS",
-     "worst_excursion_m": 0.04,
+     "worst_excursion_m": 0.03,
      "flights": [
       {
        "verdict": "PASS",
        "evidence": "OK",
-       "max_excursion_m": 0.04,
+       "max_excursion_m": 0.03,
        "est_error_peak_m": 0.03,
        "ekf_peak_ratio": 0.008,
        "mode_after": null,
@@ -889,13 +889,17 @@
        "evidence": "OK",
        "max_excursion_m": 0.02,
        "est_error_peak_m": 0.03,
-       "ekf_peak_ratio": 0.008,
+       "ekf_peak_ratio": 0.009,
        "mode_after": null,
        "mode_change_latency_s": null
       }
      ]
     }
-   ]
+   ],
+   "scope_notes": [
+    "faults reached receiver 1 of 2: this grade covers a faulty receiver, not interference that reaches both receivers; fly --fault-receivers all for that"
+   ],
+   "flown": "2026-12-14, a second flight of the same command. The first flight on 2026-12-13 gave the same grade and the same verdict in every scenario (worst displacements S4 0.04 m, S5 0.29 m, S6 0.04 m); its records predate the receiver header fields, so this later flight is the stored one."
   },
   "gps2_all": {
    "label": "Second receiver, no lane affinity; faults on both receivers",

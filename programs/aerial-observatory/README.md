@@ -39,7 +39,7 @@ hypothesis was not supported. See
 | Review page and exports (JSON, CSV, GeoJSON) | working |
 | Existing-data pilot finance scenario | working; planning figures, not measurements |
 | Pilot statement of work and outreach pack | drafted; **nothing sent** |
-| Adaptive-observation demonstrator (`adaptobs`): interfaces, pod emulator, planner, constraint checker, evaluation harness, replay console | runs; 22 tests; simulation and replay only; integrated design did not beat adaptive-alone on verified coverage |
+| Adaptive-observation demonstrator (`adaptobs`): interfaces, pod emulator, planner, constraint checker, evaluation harness, replay console | runs; 26 tests; simulation and replay only; two protocol versions evaluated; integrated design did not beat adaptive-alone on verified coverage in either |
 | Legacy scalar demo (`obs`) | still runs; 22 tests; an example, not the product |
 
 ## What does not exist
