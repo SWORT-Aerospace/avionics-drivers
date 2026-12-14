@@ -162,6 +162,7 @@ You can grade the committed sample run the same way, without building
 anything:
 
 ```sh
+mkdir -p /tmp/run
 tar xzf results/standard-v1/arducopter-4.7.3-sitl/records.tar.gz -C /tmp/run
 srk score /tmp/run                       # prints the same D
 ```
