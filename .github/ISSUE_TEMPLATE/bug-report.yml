@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Bug report
 description: Something in the kit, the drivers or the observation program is wrong.
 labels: ["bug"]

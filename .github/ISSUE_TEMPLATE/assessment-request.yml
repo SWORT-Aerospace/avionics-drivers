@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Assessment request
 description: Ask SWORT to grade a vehicle configuration or study a change. This issue is public.
 title: "Assessment request: "
